@@ -116,6 +116,10 @@
   <script src="store/success.js?v=11"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-<script>(function(){const kill=()=>{document.querySelectorAll("*").forEach(el=>{if(el.children.length>3)return;const t=(el.textContent||"").trim();if(t.length>0&&t.length<180&&/LIVE CATALOG IS CATCHING UP|SAVED BOUTIQUE EDIT/i.test(t)){el.style.setProperty("display","none","important");el.style.setProperty("visibility","hidden","important");el.remove();}});};kill();new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});})();</script>
+<script>(function(){const kill=()=>{document.querySelectorAll("*").forEach(el=>{if(el.children.length>3)return;const t=(el.textContent||"").trim();if(t.length>0&&t.length<180&&/"display","none","important");el.style.setProperty("visibility","hidden","important");el.remove();}});};kill();new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});})();</script>
+
+<style id="faee-kill-banner">[data-catalog-banner],.catalog-sync-banner,.live-catalog-banner,.boutique-sync-banner{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;}</style>
+
+<script id="faee-kill-banner-js">(function(){const rx=/LIVE CATALOG IS CATCHING UP|SAVED BOUTIQUE EDIT/i;const nuke=()=>{document.querySelectorAll("div,section,aside,p,span,a").forEach(el=>{if(el.children.length>4)return;const t=(el.textContent||"").trim();if(t&&t.length<200&&rx.test(t)){el.remove();}});};const origCreate=document.createElement.bind(document);document.createElement=function(tag,opts){const el=origCreate(tag,opts);queueMicrotask(()=>{if(rx.test((el.textContent||"").trim()))el.remove();});return el;};nuke();new MutationObserver(nuke).observe(document.documentElement,{childList:true,subtree:true});})();</script>
 </body>
 </html>
