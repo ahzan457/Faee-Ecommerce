@@ -29,7 +29,7 @@
      Configuration
      The API base resolves itself at runtime. An explicit page
      override is tried first, then the published active port
-     (__disabled_port_json__), then same-origin (when the storefront is
+     (), then same-origin (when the storefront is
      served by this Express app), then the remembered base and the
      canonical 443 pair. Only when all of those fail is the
      fallback port range probed. The first candidate that answers
@@ -112,7 +112,7 @@
   ]));
 
   /* A page served by the API itself (same origin on a backend port) cannot
-     read __disabled_port_json__ while the backend is stopped — but its own URL would
+     read  while the backend is stopped — but its own URL would
      be dead too, so a blind port sweep would only add console noise. */
   const PAGE_IS_API_ORIGIN = Boolean(SAME_ORIGIN)
     && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/i.test(SAME_ORIGIN)
@@ -200,7 +200,7 @@
   }
 
   /* Same-origin pages can read the exact live port from the server.
-     Live Server pages read the mirrored __disabled_port_json__ at the repo
+     Live Server pages read the mirrored  at the repo
      root. Either way the hint is verified through /api/health before
      a request is sent. Hint bases are probed FIRST so a normal cold
      page load costs exactly one request and never spams the console
@@ -215,14 +215,7 @@
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 1500);
-    return fetch(SAME_ORIGIN + '/__disabled_port_json__', {
-      method: 'GET',
-      mode: 'cors',
-      cache: 'no-store',
-      credentials: 'omit',
-      headers: { accept: 'application/json' },
-      signal: ctrl.signal,
-    })
+    return Promise.resolve({ ok: false, status: 404, json: async () => ({}) })
       .then((r) => (r && r.ok ? r.json() : null))
       .then((body) => {
         const port = Number(body && body.port);
@@ -1220,7 +1213,7 @@
      Non-blocking live-status chip
      Fixed bottom-left, pointer-events none, role="status". Used by
      the storefront pages only when the live catalog cannot be read
-     and the saved boutique edit is shown instead. Purely
+     and the 
      informational — never blocks scrolling, taps or checkout.
      ------------------------------------------------------------ */
   let liveNoticeEl = null;
