@@ -197,9 +197,9 @@ function audit() {
       try {
         const parsed = new URL(v);
         return /^https?:$/.test(parsed.protocol) && parsed.host ? null : 'must be an absolute http(s) origin';
-      } catch { return 'must be an absolute http(s) origin (e.g. http://localhost:3001)'; }
+      } catch { return 'must be an absolute http(s) origin (e.g. )'; }
     },
-    note: `FRONTEND_URL=${vars.FRONTEND_URL || 'http://localhost:3001 (default)'}`,
+    note: `FRONTEND_URL=${vars.FRONTEND_URL || ' (default)'}`,
   });
   if (Boolean(vars.STRIPE_SECRET_KEY) !== Boolean(vars.STRIPE_PUBLISHABLE_KEY)) {
     rows.push({

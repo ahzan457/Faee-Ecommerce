@@ -3,7 +3,7 @@
    The single API layer shared by checkout.html, success.html,
    track.html and the boutique pages (via store/link.js).
 
-   Talks to the FAEE backend (Express + Supabase) on http://localhost:3001:
+   Talks to the FAEE backend (Express + Supabase) on :
      POST /api/auth/register                → 201 { user } | 200 { user, updated }
      POST /api/auth/login                   → 200 { token, user }
      GET  /api/products                     → { data, meta }

@@ -20,7 +20,7 @@
 
    Run:
      node scripts/e2e-orders-payments.js
-       FAEE_E2E_BASE            base URL  (default http://localhost:3001)
+       FAEE_E2E_BASE            base URL  (default )
        FAEE_E2E_EMAIL           test account email (default: auto-generated
                                 fresh account each run; pin one to reuse it)
        FAEE_E2E_PASSWORD        account password   (default FaeeTest2026)
@@ -43,7 +43,7 @@ const C = {
 };
 
 /* ---------- config ---------- */
-const BASE = (process.env.FAEE_E2E_BASE || 'http://localhost:3001').replace(/\/+$/, '');
+const BASE = (process.env.FAEE_E2E_BASE || '').replace(/\/+$/, '');
 const PASSWORD = process.env.FAEE_E2E_PASSWORD || 'FaeeTest2026';
 const AUTO_EMAIL = `qa-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@faee-testing.local`;
 const EMAIL = (process.env.FAEE_E2E_EMAIL || AUTO_EMAIL).toLowerCase();

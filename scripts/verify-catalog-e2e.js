@@ -1,7 +1,7 @@
 /* ============================================================
    FAEE — Catalog Backup & Restore E2E verification
    Run with:  node scripts/verify-catalog-e2e.js
-   Requires the FAEE backend to be running (default http://localhost:3001).
+   Requires the FAEE backend to be running (default ).
 
    Flow verified against the live API + on-disk backup storage:
      login → baseline → Add Product (+ backup stored + checksum verified)
@@ -20,7 +20,7 @@ const ROOT = path.resolve(__dirname, '..');
 const BACKEND_ROOT = path.join(ROOT, 'faee-backend');
 const BACKUP_DIR = path.join(ROOT, 'backups', 'catalog');
 const LATEST_BACKUP = path.join(BACKUP_DIR, 'backup-latest.json');
-const BASE = String(process.env.FAEE_E2E_BASE || 'http://localhost:3001').replace(/\/+$/, '');
+const BASE = String(process.env.FAEE_E2E_BASE || '').replace(/\/+$/, '');
 
 const store = require(path.join(BACKEND_ROOT, 'src', 'services', 'catalogStoreService.js'));
 

@@ -156,7 +156,7 @@ function mailSetupInstructions() {
     '│ Optional: MAIL_PROVIDER=auto|resend|smtp|webhook|none (default: auto)',
     '│ Recipient fallbacks: FAEE_MAIN_INBOX → CONTACT_EMAIL → MAIL_TO →',
     '│   mohamedahzan768@gmail.com',
-    '│ Verify with:  curl http://localhost:3001/api/health  → circleMail',
+    '│ Verify with:  curl /api/health  → circleMail',
     '└──────────────────────────────────────────────────────────────────────',
   ].join('\n');
 }
