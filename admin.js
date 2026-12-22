@@ -5513,3 +5513,70 @@
     init();
   }
 })();
+
+/* FAEE_AZ_LOGIN_BRIDGE_V1 */
+(() => {
+  if (window.__FAEE_AZ_BRIDGE_INSTALLED__) return;
+  window.__FAEE_AZ_BRIDGE_INSTALLED__ = true;
+  const endpoints = ["/api/admin/login", "/api/auth/login"];
+  function els() {
+    return {
+      form: document.querySelector("#adminLoginForm") || document.querySelector("form"),
+      email: document.querySelector("#adminEmail, input[type='email']"),
+      pass: document.querySelector("#adminPassword, input[type='password']"),
+      btn: document.querySelector("#adminLoginBtn, button[type='submit']"),
+      note: document.querySelector("#adminLoginNote, .login-note"),
+      loginView: document.querySelector("#adminLogin"),
+      appView: document.querySelector("#adminApp")
+    };
+  }
+  function note(msg, err = true) {
+    const { note } = els();
+    if (!note) return;
+    note.hidden = false;
+    note.textContent = msg;
+    note.style.color = err ? "#991b1b" : "#166534";
+  }
+  function wire() {
+    const { form, email, pass, btn, loginView, appView } = els();
+    if (!form || form.dataset.faeeAzWired === "1") return;
+    form.dataset.faeeAzWired = "1";
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      const u = (email?.value || "").trim();
+      const pw = pass?.value || "";
+      if (!u || !pw) return note("Enter email and password.");
+      if (btn) { btn.disabled = true; btn.textContent = "Signing in..."; }
+      note("Verifying...", false);
+      let last = "No endpoint responded";
+      for (const ep of endpoints) {
+        try {
+          const r = await fetch(ep, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({ email: u, password: pw })
+          });
+          const txt = await r.text();
+          let data = null; try { data = JSON.parse(txt); } catch {}
+          if (r.ok && (data?.token || data?.ok || data?.success || data?.role === "admin" || data?.user)) {
+            if (data?.token) { localStorage.setItem("faee_admin_token", data.token); localStorage.setItem("adminToken", data.token); }
+            if (loginView) loginView.hidden = true;
+            if (appView) appView.hidden = false;
+            note("Signed in.", false);
+            if (btn) { btn.disabled = false; btn.textContent = "Sign in to Dashboard"; }
+            return;
+          }
+          last = r.status + " @ " + ep;
+          if (r.status === 401 || r.status === 403) break;
+        } catch (err) { last = (err && err.message) || "Network error"; }
+      }
+      if (btn) { btn.disabled = false; btn.textContent = "Sign in to Dashboard"; }
+      note(last);
+    }, true);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire, { once: true });
+  else wire();
+  setTimeout(wire, 400);
+})();
