@@ -875,5 +875,31 @@
     <div class="adm-toast" id="adminToast" role="status" aria-live="polite"></div>
   </div>
 
-  </body>
+  
+<script id="faee-clean-auth-guard">
+(()=>{
+try {
+const u = new URL(window.location.href);
+if (u.searchParams.has("admin_email") || u.searchParams.has("admin_password")) {
+  u.searchParams.delete("admin_email");
+  u.searchParams.delete("admin_password");
+  window.history.replaceState({}, "", u.pathname + (u.search ? u.search : "") + u.hash);
+}
+} catch {}
+document.addEventListener("submit", (e) => {
+const form = e.target;
+if (!form || !form.closest) return;
+if (form.querySelector('input[type="password"], input[name*="password" i], #adminPassword')) {
+  e.preventDefault();
+  e.stopPropagation();
+}
+}, true);
+})();
+</script>
+</body>
 </html>
+
+<style>
+/* FAEE_ADMIN_INPUT_UNLOCK */
+input[type="email"], input[type="password"], form[id*="login"] input, form[id*="auth"] input { pointer-events: auto !important; user-select: text !important; -webkit-user-select: text !important; position: relative; z-index: 5; }
+</style>
