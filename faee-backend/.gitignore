@@ -12,3 +12,6 @@ coverage/
 .tmp/
 # generated at boot — active port discovery
 runtime.json
+
+.vercel
+.env*

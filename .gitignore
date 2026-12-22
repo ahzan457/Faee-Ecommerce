@@ -13,3 +13,6 @@ faee-watchdog.log
 # catalog versioned backups + primary persistent mirror (runtime data)
 backups/
 faee-backend/data/
+
+.vercel
+.env*
