@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FAEE — Secure checkout. Pay by card with Stripe or choose Cash on Delivery across the UAE." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <title>FAEE — Checkout</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800;900&family=Jost:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="store/store.css?v=14" />
+</head>
+<body>
+
+  <header class="st-header">
+    <a class="st-brand" href="index.html">FAEE</a>
+    <div class="st-header-actions">
+      <div class="st-profile" id="stProfile" hidden>
+        <span class="st-profile-avatar" id="stProfileAvatar" aria-hidden="true">F</span>
+        <span class="st-profile-meta">
+          <span class="st-profile-name" id="stProfileName"></span>
+          <span class="st-profile-email" id="stProfileEmail"></span>
+        </span>
+      </div>
+      <button class="st-chip st-signout" id="stSignOut" type="button" data-faee-signout hidden>Sign out</button>
+      <a class="st-chip is-solid" href="track.html">Track order</a>
+      <a class="st-chip" href="orders.html">Your Orders</a>
+      <a class="st-chip" href="index.html">Back to Store</a>
+      <a class="st-chip st-admin-link" href="admin.html">Admin</a>
+      <a class="st-chip" href="collections.html">Collections</a>
+    </div>
+  </header>
+
+  <main class="st-main">
+
+    <!-- AUTH GATE — shown until the session exists -->
+    <section class="st-auth" id="authGate" hidden>
+      <div class="st-auth-head">
+        <p class="st-kicker">FAEE · MEMBER ACCESS</p>
+        <h1 class="st-h1 st-auth-title">YOUR ACCOUNT</h1>
+        <div class="st-rule"><span class="st-star" aria-hidden="true">✦</span></div>
+        <p class="st-auth-intro">Sign in to continue to secure checkout — or create your FAEE account to keep every order, address and receipt in one place.</p>
+      </div>
+
+      <div class="st-card st-card-auth">
+        <div class="st-auth-tabs" role="tablist" aria-label="Account access">
+          <button class="st-auth-tab is-active" id="authTabSignIn" type="button" role="tab" aria-selected="true" aria-controls="authFormSignIn">SIGN IN</button>
+          <button class="st-auth-tab" id="authTabRegister" type="button" role="tab" aria-selected="false" aria-controls="authFormRegister">CREATE ACCOUNT</button>
+        </div>
+
+        <!-- sign in -->
+        <form id="authFormSignIn" role="tabpanel" aria-labelledby="authTabSignIn" novalidate>
+          <div class="st-auth-form-head">
+            <p class="st-auth-form-title">Welcome back</p>
+            <p class="st-auth-form-sub">Enter the email and password of your FAEE account.</p>
+          </div>
+          <p class="st-auth-cred-note">Note: Please remember your password. To sign in or track your orders, you must enter your exact email and exact password.</p>
+          <div class="st-grid2">
+            <div class="st-field co-span">
+              <label for="inEmail">EMAIL</label>
+              <input id="inEmail" name="email" type="email" inputmode="email" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-faee-auth-field="checkout" data-faee-name-base="in_email" readonly placeholder="you@example.com" required />
+            </div>
+            <div class="st-field co-span">
+              <label for="inPassword">PASSWORD</label>
+              <div class="st-pw-field">
+                <input id="inPassword" name="password" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-faee-auth-field="checkout" data-faee-name-base="in_password" readonly placeholder="Your password" required />
+                <button class="st-pw-toggle" type="button" data-pw-toggle="inPassword" aria-label="Show password" aria-controls="inPassword" aria-pressed="false" title="Show password">
+                  <svg class="st-pw-icon st-pw-icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="st-pw-icon st-pw-icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.2 0 10 7 10 7a18.6 18.6 0 0 1-3.2 4.1" />
+                    <path d="M6.4 6.6C3.5 8.4 2 12 2 12s3.8 7 10 7a10.6 10.6 0 0 0 4.2-.9" />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+          <button class="st-cta" type="submit">SIGN IN</button>
+        </form>
+
+        <!-- register -->
+        <form id="authFormRegister" role="tabpanel" aria-labelledby="authTabRegister" hidden novalidate>
+          <div class="st-auth-form-head">
+            <p class="st-auth-form-title">Create your account</p>
+            <p class="st-auth-form-sub">Use a valid email and a strong password — then sign in with the same details. If this email already has a FAEE account, its password is refreshed to the one you enter here.</p>
+          </div>
+          <div class="st-grid2">
+            <div class="st-field co-span">
+              <label for="regName">FULL NAME <span class="st-opt">· OPTIONAL</span></label>
+              <input id="regName" name="name" type="text" autocomplete="name" maxlength="100" placeholder="e.g. Ayesha Khan" />
+            </div>
+            <div class="st-field co-span">
+              <label for="regEmail">EMAIL</label>
+              <input id="regEmail" name="email" type="email" inputmode="email" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-faee-auth-field="checkout" data-faee-name-base="reg_email" readonly placeholder="you@example.com" required />
+            </div>
+            <div class="st-field co-span">
+              <label for="regPassword">PASSWORD</label>
+              <div class="st-pw-field">
+                <input id="regPassword" name="password" type="password" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other" data-faee-auth-field="checkout" data-faee-name-base="reg_password" readonly placeholder="Create a strong password" required aria-describedby="pwRules" />
+                <button class="st-pw-toggle" type="button" data-pw-toggle="regPassword" aria-label="Show password" aria-controls="regPassword" aria-pressed="false" title="Show password">
+                  <svg class="st-pw-icon st-pw-icon-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M2 12s3.8-7 10-7 10 7 10 7-3.8 7-10 7S2 12 2 12Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                  <svg class="st-pw-icon st-pw-icon-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                    <path d="M3 3l18 18" />
+                    <path d="M10.6 5.2A10.9 10.9 0 0 1 12 5c6.2 0 10 7 10 7a18.6 18.6 0 0 1-3.2 4.1" />
+                    <path d="M6.4 6.6C3.5 8.4 2 12 2 12s3.8 7 10 7a10.6 10.6 0 0 0 4.2-.9" />
+                    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                  </svg>
+                </button>
+              </div>
+              <div class="st-pw-meter" id="pwMeter">
+                <span class="st-pw-track" aria-hidden="true"><span class="st-pw-fill" id="pwBarFill"></span></span>
+                <span class="st-pw-label" id="pwLabel" aria-live="polite">Password strength</span>
+              </div>
+              <ul class="st-pw-rules" id="pwRules" aria-label="Password requirements">
+                <li data-rule="length">At least 8 characters</li>
+                <li data-rule="upper">One uppercase letter</li>
+                <li data-rule="lower">One lowercase letter</li>
+                <li data-rule="digit">One number</li>
+              </ul>
+            </div>
+          </div>
+          <button class="st-cta" type="submit">CREATE ACCOUNT</button>
+        </form>
+
+        <div class="st-inline-note" id="authNote" role="alert" aria-live="polite"></div>
+        <p class="st-secure">YOUR SESSION IS PROTECTED · HS256 JWT · ENCRYPTED CHECKOUT</p>
+      </div>
+    </section>
+
+    <!-- MAIN CHECKOUT -->
+    <section id="checkoutZone" hidden>
+      <p class="st-kicker">FAEE</p>
+      <h1 class="st-h1">SECURE CHECKOUT</h1>
+      <div class="st-rule"></div>
+
+      <div class="st-cols">
+        <!-- LEFT: bag + shipping + payment -->
+        <div>
+          <p class="st-legend">YOUR BAG</p>
+          <div class="st-card">
+            <div id="bagList"></div>
+
+            <div class="st-totals">
+              <div><span class="t-label">Subtotal</span><strong id="tSubtotal">AED 0</strong></div>
+              <div><span class="t-label">Delivery</span><span class="t-free" id="tDelivery">COMPLIMENTARY</span></div>
+              <div class="t-grand"><span class="t-label">TOTAL</span><strong id="tTotal">AED 0</strong></div>
+            </div>
+            <p class="st-secure">COMPLIMENTARY DELIVERY ON ORDERS OF AED 500+</p>
+
+            <div class="st-inline-note" id="bagEmptyNote">
+              Your bag is empty — <a href="index.html#shop" style="text-decoration: underline;">explore the edit</a> to choose your pieces.
+            </div>
+          </div>
+
+          <p class="st-legend" style="margin-top: 26px;">DELIVERY DETAILS</p>
+          <div class="st-card">
+            <form id="checkoutForm" novalidate>
+              <div class="st-grid2">
+                <div class="st-field">
+                  <label for="fName">FULL NAME</label>
+                  <input id="fName" type="text" autocomplete="name" placeholder="e.g. Ayesha Khan" required />
+                </div>
+                <div class="st-field">
+                  <label for="fEmail">EMAIL</label>
+                  <input id="fEmail" type="email" autocomplete="email" placeholder="you@example.com" required />
+                </div>
+                <div class="st-field">
+                  <label for="fPhone">MOBILE NUMBER</label>
+                  <input id="fPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+971 55 428 5498" data-default-dial="+971" aria-describedby="fPhoneHint" required />
+                  <p class="st-field-hint" id="fPhoneHint">UAE / Dubai default (+971) · 9-digit mobile, e.g. +971 55 428 5498</p>
+                </div>
+                <div class="st-field">
+                  <label for="fCity">EMIRATE / CITY</label>
+                  <input id="fCity" type="text" autocomplete="address-level2" placeholder="Dubai" value="Dubai" required />
+                </div>
+                <div class="st-field co-span">
+                  <label for="fAddress1">DELIVERY ADDRESS</label>
+                  <input id="fAddress1" type="text" autocomplete="street-address" placeholder="Building, street, landmark" required />
+                </div>
+                <div class="st-field co-span">
+                  <label for="fAddress2">ADDRESS LINE 2 <span class="st-opt">· OPTIONAL</span></label>
+                  <input id="fAddress2" type="text" autocomplete="address-line2" placeholder="Apartment, villa, floor" />
+                </div>
+                <div class="st-field">
+                  <label for="fCountry">COUNTRY</label>
+                  <input id="fCountry" type="text" autocomplete="country-name" value="United Arab Emirates" required />
+                </div>
+                <div class="st-field">
+                  <label for="fPostal">POSTAL CODE <span class="st-opt">· OPTIONAL</span></label>
+                  <input id="fPostal" type="text" autocomplete="postal-code" placeholder="00000" />
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <p class="st-legend" style="margin-top: 26px;">PAYMENT METHOD</p>
+          <div class="st-card">
+            <div class="pay-choice">
+              <label class="pay-option is-active" id="payCodOption">
+                <input type="radio" name="stPayment" value="cod" checked />
+                <span>
+                  <span class="pay-title">Cash on Delivery (AED)</span>
+                  <span class="pay-desc" style="display:block;">Pay in cash when your parcel arrives — your order is placed instantly.</span>
+                </span>
+                <span class="pay-tag">Instant</span>
+              </label>
+              <label class="pay-option" id="payStripeOption">
+                <input type="radio" name="stPayment" value="stripe" />
+                <span>
+                  <span class="pay-title">Pay Online (Card / Apple Pay / Google Pay)</span>
+                  <span class="pay-desc" style="display:block;">Secure Stripe Checkout in AED — your card is verified by Stripe before the order is confirmed.</span>
+                </span>
+                <span class="pay-tag">Secure</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: sticky summary -->
+        <div style="position: sticky; top: 96px;">
+          <p class="st-legend">ORDER SUMMARY</p>
+          <div class="st-card">
+            <div id="summaryList"></div>
+            <div class="st-totals">
+              <div><span class="t-label">Subtotal</span><strong id="sSubtotal">AED 0</strong></div>
+              <div><span class="t-label">Delivery</span><span class="t-free" id="sDelivery">COMPLIMENTARY</span></div>
+              <div class="t-grand"><span class="t-label">TOTAL</span><strong id="sTotal">AED 0</strong></div>
+            </div>
+
+            <button class="st-cta" id="placeOrderBtn" type="button" style="margin-top: 20px;">
+              PLACE ORDER
+            </button>
+            <div class="st-inline-note" id="placeNote"></div>
+            <p class="st-secure">ENCRYPTED CHECKOUT · SERVER-SIDE PRICE VERIFICATION · FREE DELIVERY ACROSS THE UAE</p>
+          </div>
+
+          <div class="st-card" style="margin-top: 18px;">
+            <p class="st-kicker">THE FAEE PROMISE</p>
+            <ul style="margin: 10px 0 0 18px; line-height: 2; font-size: 0.8rem; color: rgba(43, 7, 11,0.75);">
+              <li>Dispatched from Dubai within 24 hours</li>
+              <li>Order number issued the moment your order is placed — track it live</li>
+              <li>Card details are handled entirely by Stripe — never seen or stored by FAEE</li>
+            </ul>
+            <p class="st-wa-help">
+              <a class="st-wa-link" href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" data-faee-whatsapp>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+                  <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+                </svg>
+                <span>Need help? WhatsApp our care team</span>
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="st-footer-note">
+    <div class="ft-social" aria-label="Follow and contact FAEE">
+      <a href="https://www.instagram.com/_faee_fathima" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-faee-social="instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+          <circle cx="12" cy="12" r="4"></circle>
+          <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none"></circle>
+        </svg>
+      </a>
+      <a href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" data-faee-social="whatsapp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+          <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+        </svg>
+      </a>
+    </div>
+    <span>FAEE LUXURY · DRESS YOUR MOMENT</span>
+  </footer>
+
+  <div class="st-toast" id="stToast" role="status" aria-live="polite"></div>
+
+  <script src="store/auth-guard.js?v=1"></script>
+  <script src="store/phone.js?v=1"></script>
+  <script src="store/social.js?v=1"></script>
+  <script src="store/api.js?v=19"></script>
+  <script src="store/checkout.js?v=9"></script>
+</body>
+</html>

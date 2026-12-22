@@ -1,0 +1,14 @@
+# FAEE backend — never commit secrets or dependency folders
+.env
+.env.local
+.env.*.local
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+.DS_Store
+coverage/
+.tmp/
+# generated at boot — active port discovery
+runtime.json

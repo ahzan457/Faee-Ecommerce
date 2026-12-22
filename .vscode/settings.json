@@ -1,0 +1,18 @@
+{
+  "liveServer.settings.ignoreFiles": [
+    ".vscode/**",
+    "**/*.scss",
+    "**/*.sass",
+    "**/*.ts",
+    "**/*.coffee",
+    "**/*.jsx",
+    "faee-port.json",
+    "faee-backend/runtime.json",
+    "faee-watchdog.log",
+    ".faee-watchdog.lock.json",
+    "faee-backend/**/*.log",
+    "faee-backend/data/**",
+    "backups/**",
+    "**/*.tmp"
+  ]
+}

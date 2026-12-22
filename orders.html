@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FAEE — Your order history. Revisit any order and track it live." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <title>FAEE — Your Orders</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800;900&family=Jost:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="store/store.css?v=14" />
+</head>
+<body class="od-orders-page">
+
+  <header class="st-header">
+    <a class="st-brand" href="index.html">FAEE</a>
+    <div class="st-header-actions">
+      <div class="st-profile" id="stProfile" hidden>
+        <span class="st-profile-avatar" id="stProfileAvatar" aria-hidden="true">F</span>
+        <span class="st-profile-meta">
+          <span class="st-profile-name" id="stProfileName"></span>
+          <span class="st-profile-email" id="stProfileEmail"></span>
+        </span>
+      </div>
+      <button class="st-chip st-signout" id="stSignOut" type="button" data-faee-signout hidden>Sign out</button>
+      <a class="st-chip" href="checkout.html">Your Bag</a>
+      <a class="st-chip is-solid" href="track.html">Track order</a>
+      <a class="st-chip" href="index.html">Back to Store</a>
+      <a class="st-chip st-admin-link" href="admin.html">Admin</a>
+      <a class="st-chip" href="collections.html">Collections</a>
+    </div>
+  </header>
+
+  <main class="st-main">
+
+    <!-- SIGN-IN GATE — order history is owner-only -->
+    <section class="st-auth od-auth" id="authGate">
+      <h1 class="od-title">YOUR ORDERS</h1>
+      <div class="od-rule"></div>
+
+      <div class="st-card st-card-auth" style="margin-top: 26px;">
+        <p>Sign in to view your order history — every order you place can be tracked live by its number.</p>
+        <p class="st-secure">YOUR SESSION IS PROTECTED · HS256 JWT</p>
+        <p style="margin-top: 14px;">
+          <a href="checkout.html" style="text-decoration: underline; color: var(--burgundy); font-weight: 600;">SIGN IN</a>
+        </p>
+      </div>
+    </section>
+
+    <!-- ORDER LIST -->
+    <section class="od-orders" id="ordersZone" hidden>
+      <header class="od-head">
+        <h1 class="od-title">YOUR ORDERS</h1>
+        <div class="od-rule"></div>
+      </header>
+
+      <nav class="od-tabs" id="ordersTabs" role="tablist" aria-label="Order status filters">
+        <button class="od-tab is-active" type="button" role="tab" aria-selected="true" data-filter="all">
+          All <span class="od-tab-count" data-count="all">0</span>
+        </button>
+        <button class="od-tab" type="button" role="tab" aria-selected="false" data-filter="progress">
+          In Progress <span class="od-tab-count" data-count="progress">0</span>
+        </button>
+        <button class="od-tab" type="button" role="tab" aria-selected="false" data-filter="cancelled">
+          Cancelled <span class="od-tab-count" data-count="cancelled">0</span>
+        </button>
+        <button class="od-tab" type="button" role="tab" aria-selected="false" data-filter="completed">
+          Completed <span class="od-tab-count" data-count="completed">0</span>
+        </button>
+      </nav>
+
+      <div class="st-inline-note" id="ordersNote"></div>
+      <div class="od-list" id="ordersList"></div>
+      <p id="ordersEmpty" class="st-empty" hidden>
+        <span class="st-empty-title">No orders yet</span><br />
+        Your placed orders appear here — open any order to track it live.
+      </p>
+    </section>
+
+  </main>
+
+  <footer class="st-footer-note">FAEE LUXURY · DRESS YOUR MOMENT</footer>
+
+  <div class="st-toast" id="stToast" role="status" aria-live="polite"></div>
+
+  <!-- FAEE order cancellation / return confirmation -->
+  <dialog class="od-dialog" id="orderActionDialog" aria-labelledby="odDialogTitle">
+    <form class="od-dialog-form" id="orderActionForm">
+      <p class="od-dialog-kicker" id="odDialogKicker">ORDER ACTION</p>
+      <h2 class="od-dialog-title" id="odDialogTitle">CANCEL ORDER</h2>
+      <p class="od-dialog-copy" id="odDialogCopy"></p>
+
+      <label class="od-dialog-field" id="odDialogReasonField" for="odDialogReason">
+        <span class="od-dialog-label">Reason <em>(optional)</em></span>
+        <textarea id="odDialogReason" name="reason" rows="3" maxlength="240"
+          placeholder="Tell us briefly why — this helps FAEE improve."></textarea>
+      </label>
+
+      <p class="od-dialog-note" id="odDialogNote"></p>
+
+      <div class="od-dialog-actions">
+        <button type="button" class="od-dialog-btn is-ghost" id="odDialogDismiss">BACK</button>
+        <button type="submit" class="od-dialog-btn is-solid" id="odDialogConfirm">CONFIRM CANCEL</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="store/api.js?v=19"></script>
+  <script src="store/orders.js?v=10"></script>
+</body>
+</html>

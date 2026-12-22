@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>lookbook mobile preview</title>
+<style>html,body{margin:0;padding:0;background:#120103}iframe{display:block;width:390px;border:0}</style>
+</head><body>
+<iframe id="frame" src="http://127.0.0.1:3210/lookbook.html"></iframe>
+<script>
+  const frame = document.getElementById('frame');
+  frame.addEventListener('load', () => {
+    const doc = frame.contentDocument;
+    const resize = () => { frame.style.height = doc.documentElement.scrollHeight + 'px'; };
+    resize();
+    setTimeout(resize, 600);
+    setTimeout(resize, 1600);
+  });
+</script>
+</body></html>

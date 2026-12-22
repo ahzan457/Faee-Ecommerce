@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="The FAEE Journal — considered stories on modest style, breathable nightwear, hijab draping, prayer wear care and everyday comfort and fit for maternity and kids." />
+  <meta name="theme-color" content="#2B070B" />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <title>FAEE — The Journal</title>
+
+  <!-- Playfair Display for editorial titles · Inter for journal copy · Jost for the shared navbar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=Jost:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css?v=11" />
+  <link rel="stylesheet" href="journal.css?v=8" />
+</head>
+<body class="jr-page">
+
+  <a class="jr-skip" id="jrSkip" href="#journalGrid">Skip to journal stories</a>
+
+  <!-- ============ NAVBAR — shared FAEE storefront chrome ============ -->
+  <header class="navbar jr-nav" id="navbar">
+    <div class="nav-inner">
+
+      <a href="index.html" class="brand jr-brand" aria-label="FAEE Home">FAEE</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">HOME</a>
+        <a href="collections.html">COLLECTIONS</a>
+        <a href="new-in.html">NEW IN</a>
+        <a href="lookbook.html">LOOKBOOK</a>
+        <a href="journal.html" class="is-active" aria-current="page">JOURNAL</a>
+        <a href="index.html#story">ABOUT US</a>
+        <a href="orders.html">YOUR ORDERS</a>
+        <a href="admin.html" class="nav-admin-mobile">ADMIN LOGIN</a>
+      </nav>
+
+      <div class="nav-icons">
+        <button class="icon-btn" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="Account" data-faee-account>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"></path>
+          </svg>
+        </button>
+        <a class="icon-btn admin-gate-btn" href="admin.html" aria-label="Admin Login" title="Admin Login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 3.2 5 6v5.4c0 4.2 2.9 7.6 7 9.4 4.1-1.8 7-5.2 7-9.4V6l-7-2.8z"></path>
+            <path d="M9.4 12.1 11.2 14l3.5-3.8"></path>
+          </svg>
+        </a>
+        <button class="icon-btn cart-btn" id="cartBtn" aria-label="Shopping bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"></path>
+            <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-drawer" id="searchDrawer">
+      <input type="text" id="searchInput" placeholder="SEARCH THE JOURNAL…" autocomplete="off" />
+      <button id="searchClose" aria-label="Close search">✕</button>
+    </div>
+  </header>
+
+  <!-- ============ THE FAEE JOURNAL ============ -->
+  <main class="jr-main" id="jrMain">
+
+    <!-- Masthead -->
+    <header class="jr-masthead" aria-labelledby="jrTitle">
+      <div class="jr-crest" aria-hidden="true">
+        <span class="jr-crest-rule jr-crest-rule--left"></span>
+        <span class="jr-crest-kicker">THE FAEE JOURNAL <span>·</span> ISSUE 01</span>
+        <span class="jr-crest-rule jr-crest-rule--right"></span>
+      </div>
+
+      <h1 class="jr-masthead-title" id="jrTitle">Journal</h1>
+      <p class="jr-masthead-copy">Notes on modest style, considered fabrics and the quiet rituals of getting dressed.</p>
+
+      <ul class="jr-masthead-stats" aria-label="The Journal at a glance">
+        <li><strong>5</strong><span>Stories</span></li>
+        <li><strong>8</strong><span>Collections</span></li>
+        <li><strong>6–7</strong><span>Min reads</span></li>
+      </ul>
+    </header>
+
+    <!-- Stories -->
+    <section class="jr-stories" id="journalGrid" aria-labelledby="jrEditTitle">
+      <div class="jr-toolbar" data-reveal>
+        <div class="jr-toolbar-heading">
+          <p class="jr-toolbar-kicker">THE JOURNAL EDIT</p>
+          <h2 id="jrEditTitle">Stories for the Season</h2>
+        </div>
+
+        <div class="jr-toolbar-filter">
+          <div class="jr-chips" role="group" aria-label="Filter journal stories">
+            <button type="button" class="jr-chip" data-filter="all" aria-pressed="true">All Stories</button>
+            <button type="button" class="jr-chip" data-filter="co-ords" aria-pressed="false">Co-Ords</button>
+            <button type="button" class="jr-chip" data-filter="nightwear" aria-pressed="false">Nightwear</button>
+            <button type="button" class="jr-chip" data-filter="hijabs" aria-pressed="false">Hijabs</button>
+            <button type="button" class="jr-chip" data-filter="prayer-wear" aria-pressed="false">Prayer Wear</button>
+            <button type="button" class="jr-chip" data-filter="maternity-kids" aria-pressed="false">Maternity &amp; Kids</button>
+          </div>
+          <p class="jr-result" id="jrResult" role="status" aria-live="polite" aria-atomic="true">Showing 5 of 5 stories</p>
+        </div>
+      </div>
+
+      <div class="jr-grid" id="jrGrid" aria-live="off"></div>
+
+      <noscript>
+        <p class="jr-noscript">Please enable JavaScript to read the Journal stories, or <a href="collections.html">explore all collections</a>.</p>
+      </noscript>
+    </section>
+
+    <!-- Shop the Stories -->
+    <section class="jr-shop" aria-labelledby="jrShopTitle">
+      <div class="jr-shop-inner">
+        <header class="jr-shop-head" data-reveal>
+          <div>
+            <p class="jr-shop-kicker">SHOP THE STORIES</p>
+            <h2 class="jr-shop-title" id="jrShopTitle">Eight Collections, One Edit</h2>
+            <p class="jr-shop-copy">The pieces behind every story — from fluid cordsets to prayer wear and little ones’ favourites.</p>
+          </div>
+          <a class="jr-shop-all" href="collections.html">
+            <span>View All Collections</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </header>
+
+        <div class="jr-shop-grid" id="jrShopGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="jr-footer" id="jrFooter">
+    <div class="jr-footer-grid">
+      <div class="jr-footer-brand">
+        <p class="jr-footer-logo">FAEE</p>
+        <p class="jr-footer-tag">UAE · CLOTHING</p>
+        <p class="jr-footer-mission">Luxury modest wear for every moment — designed in Dubai, delivered across the Emirates.</p>
+      </div>
+
+      <nav class="jr-footer-col" aria-label="Shop">
+        <p class="jr-footer-h">SHOP</p>
+        <ul>
+          <li><a href="new-in.html">New Arrivals</a></li>
+          <li><a href="collections.html">All Collections</a></li>
+          <li><a href="collections.html?cat=CORDSETS">Cordsets</a></li>
+          <li><a href="collections.html?cat=KAFTAN">Kaftans</a></li>
+          <li><a href="collections.html?cat=HIJABS">Hijabs</a></li>
+        </ul>
+      </nav>
+
+      <nav class="jr-footer-col" aria-label="Help">
+        <p class="jr-footer-h">HELP</p>
+        <ul>
+          <li><a href="orders.html">Your Orders</a></li>
+          <li><a href="track.html">Track Order</a></li>
+          <li><a href="index.html#faqModal">FAQ</a></li>
+          <li><a href="mailto:support@faee.com">Contact Us</a></li>
+        </ul>
+      </nav>
+
+      <div class="jr-footer-offer">
+        <p class="jr-footer-h">THE WEEKLY EDIT</p>
+        <p>New drops, styling notes and private offers, straight from the FAEE studio.</p>
+        <a href="collections.html">EXPLORE COLLECTIONS <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="jr-footer-bar">
+      <span>© 2026 FAEE · DUBAI, UAE</span>
+      <span>CRAFTED IN THE NAME OF STYLE</span>
+    </div>
+  </footer>
+
+  <!-- ============ FULL-ARTICLE READER ============ -->
+  <div class="jr-reader" id="jrReader" aria-hidden="true">
+    <div class="jr-reader-backdrop" data-jr-close aria-hidden="true"></div>
+
+    <section
+      class="jr-reader-panel"
+      id="jrReaderPanel"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="jrReaderTitle"
+      tabindex="-1"
+    >
+      <div class="jr-reader-progress" aria-hidden="true"><span id="jrReaderProgress"></span></div>
+
+      <header class="jr-reader-bar">
+        <button type="button" class="jr-reader-back" id="jrReaderBack" aria-label="Back to Journal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m11 6-6 6 6 6"></path>
+          </svg>
+          <span class="jr-reader-back-text">Back to Journal</span>
+        </button>
+
+        <p class="jr-reader-brand" aria-hidden="true">FAEE <span>·</span> JOURNAL</p>
+        <span class="jr-reader-count" id="jrReaderCount">01 / 05</span>
+
+        <div class="jr-reader-nav" role="group" aria-label="Article navigation">
+          <button type="button" id="jrReaderPrev" aria-label="Previous article">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7"></path>
+            </svg>
+          </button>
+          <button type="button" id="jrReaderNext" aria-label="Next article">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+
+        <button type="button" class="jr-reader-close" id="jrReaderClose" aria-label="Close article">✕</button>
+      </header>
+
+      <p class="jr-sr-only" id="jrReaderLive" aria-live="polite"></p>
+
+      <div class="jr-reader-scroll" id="jrReaderScroll">
+        <article class="jr-reader-article" id="jrArticle"></article>
+        <nav class="jr-reader-pager" id="jrReaderPager" aria-label="More stories from the Journal"></nav>
+        <p class="jr-reader-foot">FAEE JOURNAL · ISSUE 01 · CRAFTED IN THE NAME OF STYLE</p>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Journal content · shared storefront chrome + bag API · Journal reader -->
+  <script src="journal-data.js?v=1" defer></script>
+  <script src="script.js?v=7" defer></script>
+  <script src="store/api.js?v=19" defer></script>
+  <script src="journal.js?v=6" defer></script>
+</body>
+</html>

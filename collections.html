@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FAEE Collections — luxury wear, crafted for every moment." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <title>FAEE — Collections</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,500&family=Playfair+Display:ital,wght@0,500;0,700;0,800;0,900;1,700&family=Jost:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css?v=13" />
+
+  <!-- Deep-link guard: remove an arriving collection fragment (#our-collections
+       or one of the 8 collection section anchors) before the browser performs
+       its instant native jump. The boot controller in collections.js then
+       glides smoothly and restores the shareable hash afterwards. -->
+  <script>
+    (function () {
+      try {
+        var raw = window.location.hash || '';
+        if (!raw || raw === '#') return;
+        var id = raw.replace(/^#/, '');
+        try { id = decodeURIComponent(id); } catch (e) { /* keep raw */ }
+        var key = id.toLowerCase().replace(/[^a-z0-9]+/g, '');
+        var sections = {
+          kaftan: 'kaftan',
+          maternity: 'maternity',
+          cordsets: 'cordsets',
+          nightwear: 'nightwear',
+          hijabs: 'hijabs',
+          prayerwear: 'prayerwear',
+          accessories: 'accessories',
+          kids: 'kids'
+        };
+        if (id === 'our-collections') {
+          window.__faDeepLinkSection = 'our-collections';
+        } else if (sections[key]) {
+          window.__faDeepLinkSection = sections[key];
+        } else {
+          return;
+        }
+        window.history.replaceState(
+          window.history.state,
+          '',
+          window.location.pathname + window.location.search
+        );
+      } catch (e) {
+        /* restricted history — the native anchor jump still works */
+      }
+    })();
+  </script>
+</head>
+<body class="ch-page">
+
+  <!-- ============ NAVBAR — distinct in-flow block, sits ABOVE the hero ============ -->
+  <header class="navbar ch-nav" id="navbar">
+    <div class="nav-inner">
+
+      <a href="index.html" class="brand ch-brand" aria-label="FAEE Home">
+        <span class="brand-star" aria-hidden="true"></span>
+        FAEE
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html" class="">HOME</a>
+        <a href="collections.html" class="is-active">COLLECTIONS<span class="nav-caret" aria-hidden="true">▾</span></a>
+        <a href="new-in.html">NEW IN</a>
+        <a href="index.html#story">ABOUT</a>
+        <a href="journal.html">JOURNAL</a>
+        <a href="orders.html">YOUR ORDERS</a>
+        <a href="admin.html" class="nav-admin-mobile">ADMIN LOGIN</a>
+      </nav>
+
+      <div class="nav-icons">
+        <button class="icon-btn" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="Account" data-faee-account>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"></path>
+          </svg>
+        </button>
+        <a class="icon-btn admin-gate-btn" href="admin.html" aria-label="Admin Login" title="Admin Login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 3.2 5 6v5.4c0 4.2 2.9 7.6 7 9.4 4.1-1.8 7-5.2 7-9.4V6l-7-2.8z"></path>
+            <path d="M9.4 12.1 11.2 14l3.5-3.8"></path>
+          </svg>
+        </a>
+        <button class="icon-btn heart-btn" data-wish aria-label="Wishlist">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M12 20.5C7 16.5 3 13 3 9.2 3 6.3 5.2 4 8 4c1.6 0 3.1.8 4 2 0.9-1.2 2.4-2 4-2 2.8 0 5 2.3 5 5.2 0 3.8-4 7.3-9 11.3z"></path>
+          </svg>
+        </button>
+        <button class="icon-btn cart-btn bag-trigger" id="cartBtn" type="button" aria-label="Open bag, 0 items" aria-haspopup="dialog" aria-controls="faeeBagDrawer" aria-expanded="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"></path>
+            <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"></path>
+          </svg>
+          <span class="bag-trigger-label">BAG</span>
+          <span class="cart-badge" id="cartBadge" aria-hidden="true">0</span>
+        </button>
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-drawer" id="searchDrawer">
+      <input type="text" id="searchInput" placeholder="SEARCH THE COLLECTIONS…" autocomplete="off" />
+      <button id="searchClose" aria-label="Close search">✕</button>
+    </div>
+  </header>
+
+  <!-- ============ COLLECTIONS — TOP HERO ============ -->
+  <section class="ch-hero" id="collectionsHero">
+
+    <!-- Full-width palace portrait — model rests on the right third -->
+    <div class="ch-media">
+      <img
+        src="./Collections/hero.jpg"
+        alt="Regal burgundy velvet portrait in a palace interior"
+        onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='./Collections/Regal Burgundy Portrait in a Palace Interior.png';}"
+      />
+    </div>
+
+    <!-- Left → right burgundy scrim keeps every word razor-sharp -->
+    <div class="ch-gradient" role="presentation"></div>
+
+    <div class="ch-inner">
+      <!-- Vertical gold accent with diamond flourishes -->
+      <div class="ch-accent" role="presentation">
+        <span class="ch-star"></span>
+        <span class="ch-accent-line"></span>
+        <span class="ch-diamond">◆</span>
+      </div>
+
+      <div class="ch-copy">
+        <p class="ch-kicker">THE FAEE COLLECTIONS<span class="ch-rule" role="presentation"></span></p>
+
+        <h1 class="ch-title">Timeless Elegance,<br />Forever Yours</h1>
+
+        <p class="ch-sub">
+          Discover our exquisite collection of luxury wear, crafted for every you.
+        </p>
+
+        <a href="#our-collections" class="ch-cta">EXPLORE COLLECTIONS <span class="cta-arrow">→</span></a>
+      </div>
+    </div>
+
+    <!-- Bottom ivory arch transition -->
+    <svg class="ch-arch" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,120 L0,96 C420,30 1020,30 1440,96 L1440,120 Z" fill="#FAF6F0" />
+      <path d="M0,96 C420,30 1020,30 1440,96" fill="none" stroke="rgba(212, 175, 55, 0.55)" stroke-width="1.4" />
+    </svg>
+  </section>
+
+  <style>
+    /* Tactile per-card hover — the marquee never pauses. Transform is used
+       (not layout properties) so the track's scrollWidth stays rock-steady. */
+    #our-collections .oc-card {
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    #our-collections .oc-card:hover {
+      transform: translateY(-4px) scale(1.02);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Collection deep-link anchors — zero-height targets sitting just above
+       the Dynasty showcase; each of the 8 categories owns a unique id. */
+    .collection-anchors {
+      position: relative;
+      height: 0;
+    }
+    .collection-anchor {
+      display: block;
+      height: 0;
+      scroll-margin-top: calc(var(--nav-h) + 14px);
+    }
+    #dynasty:focus { outline: none; }
+  </style>
+
+  <!-- ============ OUR COLLECTIONS — infinite R→L marquee (self-contained) ============ -->
+  <div id="our-collections" style="width: 100%; background: #FAF6F0; padding: 40px 0; overflow: hidden; position: relative;">
+    <h2 style="text-align: center; font-family: 'Playfair Display', serif; color: #2B070B; margin-bottom: 30px; letter-spacing: 2px;">OUR COLLECTIONS</h2>
+
+    <div style="width: 100%; overflow: hidden; position: relative; padding: 12px 0; margin: -12px 0;">
+      <div id="collectionsMarquee" style="display: flex; gap: 24px; width: max-content; will-change: transform; white-space: nowrap;">
+
+        <!-- CARD 1 -->
+        <div class="oc-card" data-cat="KAFTAN" role="button" tabindex="0" aria-label="Shop the Kaftan collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+          <img src="./Collections/Name/kaftancollection.jpg" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="Kaftan">
+          <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+            <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+            <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">KAFTAN</span>
+          </div>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="oc-card" data-cat="MATERNITY" role="button" tabindex="0" aria-label="Shop the Maternity collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+          <img src="./Collections/Name/maternitycollection.jpg" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="Maternity">
+          <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+            <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+            <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">MATERNITY COLLECTIONS</span>
+          </div>
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="oc-card" data-cat="CORDSETS" role="button" tabindex="0" aria-label="Shop the Cordsets collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+          <img src="./Collections/Name/cordsetcollection.jpg" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="Cordsets">
+          <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+            <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+            <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">CORDSETS</span>
+          </div>
+        </div>
+
+        <!-- CARD 4 -->
+        <div class="oc-card" data-cat="NIGHTWEAR" role="button" tabindex="0" aria-label="Shop the Nightwear collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+          <img src="./Collections/Name/nightwearcollection.jpg" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="Nightwear">
+          <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+            <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+            <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">NIGHTWEAR</span>
+          </div>
+        </div>
+
+        <!-- CARD 5 -->
+        <div class="oc-card" data-cat="HIJABS" role="button" tabindex="0" aria-label="Shop the Hijabs collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+          <img src="./Collections/Name/hijabscollection.jpg" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="Hijabs">
+          <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+            <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+            <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">HIJABS</span>
+          </div>
+        </div>
+
+        <!-- CARD 6 -->
+        <div class="oc-card" data-cat="PRAYER WEAR" role="button" tabindex="0" aria-label="Shop the Prayer Wear collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+          <img src="./Collections/Name/prayerwearcollection.jpg" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="Prayer Wear">
+          <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+            <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+            <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">PRAYER WEAR</span>
+          </div>
+        </div>
+
+        <!-- CARD 7 -->
+        <div class="oc-card" data-cat="ACCESSORIES" role="button" tabindex="0" aria-label="Shop the Accessories collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+          <img src="./Collections/Name/accessoriescollection.jpg" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="Accessories">
+          <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+            <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+            <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">ACCESSORIES</span>
+          </div>
+        </div>
+
+        <!-- CARD 8 -->
+        <div class="oc-card" data-cat="KIDS" role="button" tabindex="0" aria-label="Shop the Kids collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+          <img src="./Collections/Name/kidscollection.jpg" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="Kids">
+          <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+            <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+            <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">KIDS</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const track = document.getElementById('collectionsMarquee');
+      if (track) {
+        track.innerHTML += track.innerHTML;
+        let currentX = 0;
+        const speed = 0.8;
+
+        function stepAnimation() {
+          currentX += speed;
+          if (currentX >= track.scrollWidth / 2) {
+            currentX = 0;
+          }
+          track.style.transform = `translateX(-${currentX}px)`;
+          requestAnimationFrame(stepAnimation);
+        }
+        requestAnimationFrame(stepAnimation);
+      }
+    })();
+  </script>
+
+  <!-- ============ COLLECTION SECTION ANCHORS — one per collection (8) ============ -->
+  <div class="collection-anchors" aria-hidden="true">
+    <span class="collection-anchor" id="kaftan" data-collection-anchor="kaftan"></span>
+    <span class="collection-anchor" id="maternity" data-collection-anchor="maternity"></span>
+    <span class="collection-anchor" id="cordsets" data-collection-anchor="cordsets"></span>
+    <span class="collection-anchor" id="nightwear" data-collection-anchor="nightwear"></span>
+    <span class="collection-anchor" id="hijabs" data-collection-anchor="hijabs"></span>
+    <span class="collection-anchor" id="prayerwear" data-collection-anchor="prayerwear"></span>
+    <span class="collection-anchor" id="accessories" data-collection-anchor="accessories"></span>
+    <span class="collection-anchor" id="kids" data-collection-anchor="kids"></span>
+  </div>
+
+  <!-- ============ DYNASTY SHOWCASE — 8-category auto-looping 50/50 (rendered by script.js) ============ -->
+  <section class="dynasty" id="dynasty" aria-label="Collection categories rotating showcase">
+
+    <!-- LEFT 50% — DYNAMIC HERO PANEL · slides + dots injected by script.js -->
+    <div class="dynasty-stage" id="dynastyStage">
+      <div class="d-dots" role="tablist" aria-label="Collection slides"></div>
+    </div>
+
+    <!-- RIGHT 50% — SUB-CATEGORIES PANEL · titles + cards injected by script.js -->
+    <aside class="dynasty-panel" aria-live="polite">
+      <div class="d-panel-head">
+        <p class="d-panel-kicker">CURATED FOR YOU</p>
+        <div class="d-panel-titles" id="subCatTitles"></div>
+        <div class="d-panel-line" role="presentation"><span></span><span></span></div>
+      </div>
+      <div class="d-cards" id="subCatCardsContainer"></div>
+      <p class="d-panel-note">HANDPICKED PIECES · NEW STYLES WEEKLY</p>
+    </aside>
+
+  </section>
+
+  <!-- ============ BREADCRUMB TRAIL — kept in step with the selection ============ -->
+  <nav class="crumb-bar" id="breadcrumbBar" aria-label="Breadcrumb">
+    <a href="index.html" class="crumb-link">HOME</a>
+    <span class="crumb-sep" aria-hidden="true"></span>
+    <a href="#dynasty" class="crumb-link">COLLECTIONS</a>
+    <span class="crumb-sep" id="crumbCatSep" aria-hidden="true" hidden></span>
+    <a href="#dynasty" class="crumb-link" id="crumbCategory" hidden>KAFTAN</a>
+    <span class="crumb-sep" id="crumbSubSep" aria-hidden="true" hidden></span>
+    <span class="crumb-current" id="crumbCurrent" aria-current="page">ALL PIECES</span>
+  </nav>
+
+  <!-- ============ PRODUCT LISTING — filter bar + grid, filtered from the banner above ============ -->
+  <section class="pl" id="productListing" aria-label="Product listing">
+    <!-- sub-category filter bar — sits above the grid in this same section;
+         chips re-render on every category/sub selection and filter instantly -->
+    <div class="pl-sub-bar" id="plSubBar" aria-label="Sub-category filters" hidden></div>
+
+    <div class="pl-head">
+      <p class="pl-kicker">THE BOUTIQUE</p>
+      <p class="pl-count" id="plCount">12 PIECES</p>
+      <button class="pl-reset" id="plReset" type="button" hidden>VIEW ALL ✕</button>
+    </div>
+    <!-- graceful empty state — never a blank stage when an edit has
+         no stocked pieces (label mirrors the active filter) -->
+    <p class="pl-empty" id="plEmpty" hidden>
+      <span class="pl-empty-star" aria-hidden="true"></span>
+      NOTHING TO SHOW IN <strong id="plEmptyLabel">THIS EDIT</strong> YET
+    </p>
+    <div class="pl-grid" id="plGrid"></div>
+  </section>
+
+  <!-- ============ DIRECT CHECKOUT — BUY NOW → order confirmation ============ -->
+  <div class="co-modal" id="checkoutModal" aria-hidden="true">
+    <div class="co-backdrop" data-co-close></div>
+
+    <div class="co-panel" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+      <button class="co-close" id="coClose" type="button" aria-label="Close checkout">✕</button>
+
+      <div class="co-body">
+
+        <!-- STEP 1 — checkout -->
+        <div id="coFormView">
+          <p class="co-kicker">DIRECT CHECKOUT</p>
+          <h2 class="co-title" id="coTitle">Complete Your <em>Order</em></h2>
+          <div class="co-rule" role="presentation"><span></span><span></span></div>
+
+          <form id="coForm" novalidate>
+            <!-- order summary — filled live from the card you tapped -->
+            <div class="co-item">
+              <img id="coThumb" src="./Products/Cordset/cordset (1).jpg" alt="Selected piece" />
+              <div class="co-item-info">
+                <p class="co-item-sub" id="coSub">PREMIUM CORDSET</p>
+                <h3 class="co-item-name" id="coName">Mauve Muse Cordset</h3>
+                <p class="co-item-meta" id="coMeta">SIZE —</p>
+                <div class="co-qty" aria-label="Quantity">
+                  <button type="button" id="coQtyMinus" aria-label="Decrease quantity">−</button>
+                  <output id="coQtyValue">1</output>
+                  <button type="button" id="coQtyPlus" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+              <div class="co-item-price">
+                <strong id="coSubtotal">AED 55</strong>
+                <span>LINE TOTAL</span>
+              </div>
+            </div>
+
+            <!-- product specifications — populated from the card's data-* mapping -->
+            <div class="co-specs" id="coSpecs" hidden>
+              <p class="co-specs-title">PIECE DETAILS</p>
+              <dl class="co-spec-list">
+                <div class="co-spec-row" id="coSpecFabricRow"><dt id="coSpecFabricLabel">Fabric</dt><dd id="coSpecFabric">—</dd></div>
+                <div class="co-spec-row" id="coSpecSizeRow"><dt>Size</dt><dd id="coSpecSize">—</dd></div>
+                <div class="co-spec-row" id="coSpecFeaturesRow"><dt>Features</dt><dd id="coSpecFeatures">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="co-totals">
+              <div><span>Subtotal</span><span id="coSubtotalRow">AED 55</span></div>
+              <div><span>Delivery</span><span class="co-free">COMPLIMENTARY</span></div>
+              <div class="co-grand"><span>TOTAL</span><span id="coTotal">AED 55</span></div>
+            </div>
+
+            <p class="co-legend">DELIVERY DETAILS</p>
+            <div class="co-grid">
+              <div class="co-field">
+                <label for="coFieldName">FULL NAME</label>
+                <input id="coFieldName" name="coName" type="text" placeholder="e.g. Ayesha Khan" autocomplete="name" required />
+              </div>
+              <div class="co-field">
+                <label for="coFieldEmail">EMAIL</label>
+                <input id="coFieldEmail" name="coEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+              <div class="co-field">
+                <label for="coFieldPhone">MOBILE NUMBER</label>
+                <input id="coFieldPhone" name="coPhone" type="tel" inputmode="tel" placeholder="+971 55 428 5498" autocomplete="tel" data-default-dial="+971" aria-describedby="coPhoneHint" required />
+                <p class="co-field-hint" id="coPhoneHint">UAE / Dubai default (+971) · 9-digit mobile, e.g. +971 55 428 5498</p>
+              </div>
+              <div class="co-field co-span">
+                <label for="coFieldAddress">DELIVERY ADDRESS</label>
+                <input id="coFieldAddress" name="coAddress" type="text" placeholder="Building, street, landmark" autocomplete="street-address" required />
+              </div>
+              <div class="co-field co-span">
+                <label for="coFieldCity">EMIRATE / CITY</label>
+                <input id="coFieldCity" name="coCity" type="text" placeholder="Dubai" value="Dubai" autocomplete="address-level2" required />
+              </div>
+              <div class="co-field co-span">
+                <label for="coFieldCountry">COUNTRY</label>
+                <input id="coFieldCountry" name="coCountry" type="text" value="United Arab Emirates" autocomplete="country-name" required />
+              </div>
+            </div>
+
+            <p class="co-legend" style="margin-top: 14px;">PAYMENT METHOD</p>
+            <div class="co-pay-row">
+              <label class="co-pay"><input type="radio" name="coPayment" value="cod" checked /> Cash on Delivery</label>
+              <label class="co-pay"><input type="radio" name="coPayment" value="razorpay" /> Card / Online &mdash; UPI / NetBanking</label>
+            </div>
+
+            <button class="co-pay-btn" id="coPayButton" type="submit">PLACE ORDER — AED 55</button>
+            <p class="co-secure-note">ENCRYPTED CHECKOUT · FREE DELIVERY ACROSS THE UAE</p>
+          </form>
+          <p class="co-note" id="coNote"></p>
+          <p class="co-help">
+            <span>Questions about this order?</span>
+            <a class="co-whatsapp" id="coWhatsApp" href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" data-faee-whatsapp="product">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+                <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+              </svg>
+              <span>Chat on WhatsApp</span>
+            </a>
+          </p>
+        </div>
+
+        <!-- STEP 2 — order confirmation -->
+        <div class="co-done" id="coDoneView" hidden>
+          <div class="co-done-seal" aria-hidden="true">✓</div>
+          <h2 class="co-done-title">Order <em>Confirmed</em></h2>
+          <p class="co-done-order">ORDER No. <strong id="coOrderId">FAEE-000000</strong></p>
+          <p class="co-done-summary" id="coDoneSummary">Your piece is being prepared for dispatch.</p>
+          <p class="co-done-note">Our team will reach out shortly to arrange delivery. Track your order live with the number above.</p>
+          <button class="co-continue" id="coContinue" type="button">CONTINUE SHOPPING</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PRODUCT DETAIL VIEW — luxury slide-over drawer ============ -->
+  <div class="pd-modal" id="productDetail" aria-hidden="true">
+    <div class="pd-backdrop" data-pd-close></div>
+
+    <aside class="pd-panel" role="dialog" aria-modal="true" aria-labelledby="pdName">
+      <button class="pd-close" id="pdClose" type="button" aria-label="Close product view">✕</button>
+
+      <div class="pd-media">
+        <img id="pdImg" src="" alt="Product detail" />
+        <span class="pd-flag" id="pdFlag"></span>
+      </div>
+
+      <div class="pd-body">
+        <p class="pd-crumb" id="pdCrumb">—</p>
+        <h2 class="pd-name" id="pdName">—</h2>
+        <p class="pd-price">AED <strong id="pdPrice">0</strong></p>
+        <p class="pd-sku" id="pdSku" hidden>SKU · —</p>
+
+        <div class="pd-rule" role="presentation"></div>
+
+        <p class="pd-desc" id="pdDesc">—</p>
+
+        <dl class="pd-specs" id="pdSpecs">
+          <div class="pd-spec-row" id="pdSpecMaterialRow">
+            <dt id="pdSpecMaterialLabel">Material</dt>
+            <dd id="pdSpecMaterial">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecSizeRow">
+            <dt>Fit / Size</dt>
+            <dd id="pdSpecSize">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecAgeRow" hidden>
+            <dt>Age Group</dt>
+            <dd id="pdSpecAge">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecLengthRow" hidden>
+            <dt>Length</dt>
+            <dd id="pdSpecLength">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecSleeveRow" hidden>
+            <dt>Sleeves</dt>
+            <dd id="pdSpecSleeve">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecFeaturesRow">
+            <dt>Features</dt>
+            <dd id="pdSpecFeatures">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecDimsRow" hidden>
+            <dt>Dimensions</dt>
+            <dd id="pdSpecDims">—</dd>
+          </div>
+        </dl>
+
+        <!-- Size options live ONLY here — the outer card stays minimal -->
+        <div class="pd-size-picker" id="pdSizePicker">
+          <span class="pd-size-picker-label">SELECT SIZE</span>
+          <div id="pdSizeOptions"></div>
+        </div>
+
+        <div class="pd-actions">
+          <button class="pd-add" id="pdAdd" type="button">ADD TO CART</button>
+          <button class="pd-buy" id="pdBuy" type="button">BUY NOW</button>
+        </div>
+
+        <a class="pd-whatsapp" id="pdWhatsApp" href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" data-faee-whatsapp="product" aria-label="Ask FAEE about this piece on WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+            <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+          </svg>
+          <span>Ask about this piece on WhatsApp</span>
+        </a>
+
+        <p class="pd-note">HAND-FINISHED | COMPLIMENTARY DELIVERY ACROSS THE UAE</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ FOOTER — left brand column + social links ============ -->
+  <footer class="ch-footer" aria-label="FAEE footer">
+    <div class="ch-footer-inner">
+      <div class="ch-footer-brand">
+        <p class="ch-footer-logo">FAEE</p>
+        <p class="ch-footer-tag">UAE · CLOTHING</p>
+        <p class="ch-footer-mission">Luxury modest wear for every moment — designed in Dubai, delivered across the Emirates.</p>
+        <div class="ft-social" aria-label="Follow and contact FAEE">
+          <a href="https://www.instagram.com/_faee_fathima" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-faee-social="instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </a>
+          <a href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" data-faee-social="whatsapp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+              <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+      <p class="ch-footer-copy">&copy; 2026 FAEE · Dubai, UAE · All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- ============ TOAST ============ -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true"></div>
+
+  <script src="store/api.js?v=19"></script>
+  <script src="store/phone.js?v=1"></script>
+  <script src="store/social.js?v=1"></script>
+  <script src="script.js?v=7"></script>
+  <script src="collections.js?v=6"></script>
+  <script src="store/link.js"></script>
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+</body>
+</html>

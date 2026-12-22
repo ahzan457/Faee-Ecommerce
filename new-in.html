@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FAEE New In — the latest arrivals in fluid co-ords, airy kaftans, prayer wear and chiffon. Selected premium co-ords at AED 50." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <title>FAEE — New In</title>
+
+  <!-- Luxury Serif + Clean Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;0,900;1,500;1,600;1,700&family=Jost:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="new-in.css?v=10" />
+</head>
+<body class="ni-page">
+
+  <!-- ============ NAVBAR — static burgundy bar ============ -->
+  <header class="navbar ni-nav" id="navbar">
+    <div class="nav-inner">
+
+      <a href="index.html" class="brand ni-brand" aria-label="FAEE Home">FAEE</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">HOME</a>
+        <a href="collections.html">COLLECTIONS</a>
+        <a href="new-in.html" class="is-active" aria-current="page">NEW IN</a>
+        <a href="lookbook.html">LOOKBOOK</a>
+        <a href="index.html#story">ABOUT US</a>
+        <a href="orders.html">YOUR ORDERS</a>
+        <a href="admin.html" class="nav-admin-mobile">ADMIN LOGIN</a>
+      </nav>
+
+      <div class="nav-icons">
+        <button class="icon-btn" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="Account" data-faee-account>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"></path>
+          </svg>
+        </button>
+        <a class="icon-btn admin-gate-btn" href="admin.html" aria-label="Admin Login" title="Admin Login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 3.2 5 6v5.4c0 4.2 2.9 7.6 7 9.4 4.1-1.8 7-5.2 7-9.4V6l-7-2.8z"></path>
+            <path d="M9.4 12.1 11.2 14l3.5-3.8"></path>
+          </svg>
+        </a>
+        <button class="icon-btn cart-btn" id="cartBtn" aria-label="Shopping bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"></path>
+            <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-drawer" id="searchDrawer">
+      <input type="text" id="searchInput" placeholder="SEARCH THE NEW EDIT…" autocomplete="off" />
+      <button id="searchClose" aria-label="Close search">✕</button>
+    </div>
+  </header>
+
+  <!-- ============ NEW COLLECTIONS — centered page heading ============ -->
+  <section class="ni-showcase" id="new-in-grid" aria-labelledby="niCollectionsTitle">
+
+    <header class="ni-page-head" id="top">
+      <h1 class="ni-page-title" id="niCollectionsTitle">NEW COLLECTIONS</h1>
+      <span class="ni-page-rule" aria-hidden="true"></span>
+    </header>
+
+    <!-- product listing: filter tabs + straight-aligned grid -->
+    <div class="ni-toolbar" data-reveal>
+      <div class="ni-tabs" role="tablist" aria-label="Filter new arrivals">
+        <button class="ni-tab is-active" type="button" role="tab" aria-selected="true" data-filter="all">ALL <span data-count="all">16</span></button>
+        <button class="ni-tab" type="button" role="tab" aria-selected="false" data-filter="co-ords">CO-ORDS <span data-count="co-ords">04</span></button>
+        <button class="ni-tab" type="button" role="tab" aria-selected="false" data-filter="kaftan">KAFTAN <span data-count="kaftan">04</span></button>
+        <button class="ni-tab" type="button" role="tab" aria-selected="false" data-filter="prayer">PRAYER <span data-count="prayer">03</span></button>
+        <button class="ni-tab" type="button" role="tab" aria-selected="false" data-filter="hijabs">HIJABS <span data-count="hijabs">03</span></button>
+        <button class="ni-tab" type="button" role="tab" aria-selected="false" data-filter="nightwear">NIGHTWEAR <span data-count="nightwear">02</span></button>
+      </div>
+      <p class="ni-result-count"><span id="niResultCount">08</span> OF <span id="niResultTotal">16</span> PIECES</p>
+    </div>
+
+    <div class="ni-grid" id="niGrid" aria-live="polite"></div>
+
+    <p class="ni-empty" id="niEmpty" hidden>No pieces in this edit just yet — <a href="collections.html">explore all collections</a>.</p>
+
+    <noscript>
+      <p class="ni-empty">Please enable JavaScript to browse the new edit, or <a href="collections.html">explore all collections</a>.</p>
+    </noscript>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="ni-footer">
+    <div class="ni-footer-grid">
+      <div class="ni-footer-brand">
+        <p class="ni-footer-logo">FAEE</p>
+        <p class="ni-footer-tag">UAE · CLOTHING</p>
+        <p class="ni-footer-mission">Luxury modest wear for every moment — designed in Dubai, delivered across the Emirates.</p>
+        <div class="ft-social is-light" aria-label="Follow and contact FAEE">
+          <a href="https://www.instagram.com/_faee_fathima" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-faee-social="instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </a>
+          <a href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" data-faee-social="whatsapp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+              <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <nav class="ni-footer-col" aria-label="Shop">
+        <p class="ni-footer-h">SHOP</p>
+        <ul>
+          <li><a href="new-in.html">New Arrivals</a></li>
+          <li><a href="collections.html">All Collections</a></li>
+          <li><a href="collections.html?cat=CORDSETS">Cordsets</a></li>
+          <li><a href="collections.html?cat=KAFTAN">Kaftans</a></li>
+          <li><a href="collections.html?cat=HIJABS">Hijabs</a></li>
+        </ul>
+      </nav>
+
+      <nav class="ni-footer-col" aria-label="Help">
+        <p class="ni-footer-h">HELP</p>
+        <ul>
+          <li><a href="orders.html">Your Orders</a></li>
+          <li><a href="track.html">Track Order</a></li>
+          <li><a href="index.html#faqModal">FAQ</a></li>
+          <li><a href="mailto:support@faee.com">Contact Us</a></li>
+        </ul>
+      </nav>
+
+      <div class="ni-footer-offer">
+        <p class="ni-footer-h">THE WEEKLY EDIT</p>
+        <p>New drops and private offers, straight from the FAEE studio.</p>
+        <a href="collections.html">EXPLORE COLLECTIONS <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+
+    <div class="ni-footer-bar">
+      <span>© 2026 FAEE · DUBAI, UAE</span>
+      <span>CRAFTED IN THE NAME OF STYLE</span>
+    </div>
+  </footer>
+
+  <!-- ============ SIZE MODAL ============ -->
+  <div class="ni-size-modal" id="niSizeModal" aria-hidden="true">
+    <div class="ni-size-backdrop" data-size-close></div>
+
+    <div class="ni-size-panel" role="dialog" aria-modal="true" aria-labelledby="niSizeTitle">
+      <button class="ni-size-close" type="button" data-size-close aria-label="Close size selector">✕</button>
+
+      <p class="ni-size-kicker">SELECT YOUR FIT</p>
+      <h2 class="ni-size-title" id="niSizeTitle">Lilac Velvet Cordset</h2>
+      <p class="ni-size-sub" id="niSizeSub">Premium Cordset · M–XXL</p>
+      <p class="ni-size-price" id="niSizePrice">AED 50 <s>AED 70</s></p>
+
+      <div class="ni-size-options" id="niSizeOptions" role="group" aria-label="Available sizes"></div>
+      <p class="ni-size-error" id="niSizeError" role="alert" hidden></p>
+
+      <button class="ni-size-confirm" id="niSizeConfirm" type="button" disabled>ADD TO BAG</button>
+      <p class="ni-size-note">Free exchanges within 30 days · Complimentary delivery on orders of AED 500+</p>
+    </div>
+  </div>
+
+  <!-- ============ TOAST ============ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- shared storefront chrome + new-in page controller -->
+  <script src="new-in-data.js?v=4"></script>
+  <script src="store/social.js?v=1"></script>
+  <script src="script.js?v=7"></script>
+  <script src="store/api.js?v=19"></script>
+  <script src="new-in.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Lookbook responsive test</title>
+<style>
+  body { margin: 0; background: #555; font-family: sans-serif; }
+  .row { margin: 10px; display: inline-block; vertical-align: top; }
+  .row h3 { color: #fff; font-size: 13px; margin: 4px 0; }
+  iframe { border: 2px solid #fff; display: block; background: #fff; height: 640px; }
+  #w480 iframe { width: 480px; }
+  #w760 iframe { width: 760px; }
+  #w1020 iframe { width: 1020px; }
+</style>
+</head>
+<body>
+  <div class="row" id="w480"><h3>480px (mobile)</h3><iframe src="lookbook.html"></iframe></div>
+  <div class="row" id="w760"><h3>760px (tablet)</h3><iframe src="lookbook.html"></iframe></div>
+  <div class="row" id="w1020"><h3>1020px (desktop 3-col)</h3><iframe src="lookbook.html"></iframe></div>
+</body>
+</html>

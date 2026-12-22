@@ -1,0 +1,28 @@
+{
+  "name": "faee-ecommerce",
+  "version": "1.1.0",
+  "private": true,
+  "description": "FAEE luxury storefront + Express/Supabase API",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "prestart": "node scripts/ensure-backend.js",
+    "start": "node scripts/start.js",
+    "start:backend": "node faee-backend/src/server.js",
+    "predev": "node scripts/ensure-backend.js",
+    "dev": "npm --prefix faee-backend run dev",
+    "dev:watch": "node scripts/watchdog.js",
+    "keepalive": "node scripts/watchdog.js",
+    "autostart:install": "node scripts/install-autostart.js",
+    "autostart:uninstall": "node scripts/uninstall-autostart.js",
+    "postinstall": "node scripts/ensure-backend.js",
+    "install:backend": "node scripts/ensure-backend.js --force",
+    "check:env": "npm --prefix faee-backend run check:env",
+    "verify": "npm --prefix faee-backend run verify && node scripts/verify-ui.js",
+    "verify:backend": "npm --prefix faee-backend run verify",
+    "verify:ui": "node scripts/verify-ui.js",
+    "reset:accounts": "node faee-backend/scripts/reset-accounts.js",
+    "health": "node scripts/health.js"
+  }
+}

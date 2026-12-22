@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="The FAEE Wardrobe lookbook — step into elegance, browse curated Cordsets, Nightwear, Hijabs, Prayer Wear, Accessories, Kids, Kaftan and Maternity Collections, and shop the exact look in AED." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <title>FAEE — The Wardrobe Lookbook</title>
+
+  <!-- Playfair Display for the house titles · Jost for clean sans details -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=Jost:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="lookbook.css?v=19" />
+</head>
+<body class="lb-page">
+
+  <!-- ============ NAVBAR — unchanged shared FAEE storefront chrome ============ -->
+  <header class="navbar lb-nav" id="navbar">
+    <div class="nav-inner">
+
+      <a href="index.html" class="brand lb-brand" aria-label="FAEE Home">FAEE</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="index.html">HOME</a>
+        <a href="collections.html">COLLECTIONS</a>
+        <a href="new-in.html">NEW IN</a>
+        <a href="lookbook.html" class="is-active" aria-current="page">LOOKBOOK</a>
+        <a href="index.html#story">ABOUT US</a>
+        <a href="orders.html">YOUR ORDERS</a>
+        <a href="admin.html" class="nav-admin-mobile">ADMIN LOGIN</a>
+      </nav>
+
+      <div class="nav-icons">
+        <button class="icon-btn" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="Account" data-faee-account>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"></path>
+          </svg>
+        </button>
+        <a class="icon-btn admin-gate-btn" href="admin.html" aria-label="Admin Login" title="Admin Login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 3.2 5 6v5.4c0 4.2 2.9 7.6 7 9.4 4.1-1.8 7-5.2 7-9.4V6l-7-2.8z"></path>
+            <path d="M9.4 12.1 11.2 14l3.5-3.8"></path>
+          </svg>
+        </a>
+        <button class="icon-btn cart-btn" id="cartBtn" aria-label="Shopping bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"></path>
+            <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-drawer" id="searchDrawer">
+      <input type="text" id="searchInput" placeholder="SEARCH THE LOOKBOOK…" autocomplete="off" />
+      <button id="searchClose" aria-label="Close search">✕</button>
+    </div>
+  </header>
+
+  <!-- ============ THE FAEE WARDROBE / LOOKBOOK ============ -->
+  <main class="lb-world" id="lookbook">
+
+    <header class="lb-crest">
+      <span class="lb-crest-rule lb-crest-rule--left" aria-hidden="true"></span>
+      <p class="lb-crest-kicker">THE FAEE WARDROBE</p>
+      <span class="lb-crest-rule lb-crest-rule--right" aria-hidden="true"></span>
+      <h1 class="lb-crest-title">Lookbook</h1>
+      <p class="lb-crest-copy">Curated collections. Shop the exact look.</p>
+    </header>
+
+    <div class="lb-grid">
+
+      <!-- ============ LEFT COLLECTION RAIL ============ -->
+      <nav class="lb-collection-rail" aria-labelledby="lbCollectionsLabel">
+        <div class="lb-rail-frame">
+          <header class="lb-rail-head">
+            <p id="lbCollectionsLabel">OUR COLLECTIONS</p>
+          </header>
+
+          <ul class="lb-collection-list" id="lbCollectionList" aria-label="Browse collections">
+            <!-- built by lookbook.js -->
+          </ul>
+
+          <footer class="lb-rail-foot">
+            <strong>8 Collections</strong>
+            <em>Endless Elegance</em>
+          </footer>
+        </div>
+      </nav>
+
+      <!-- ============ CENTER WARDROBE CABINET — vertical scroll ============ -->
+      <section class="lb-cabinet" id="lbCabinet" aria-labelledby="lbCollectionTitle">
+        <div class="lb-cabinet-frame">
+          <header class="lb-cabinet-head">
+            <div class="lb-cabinet-heading">
+              <p class="lb-cabinet-eyebrow">THE COLLECTION</p>
+              <h2 class="lb-cabinet-title" id="lbCollectionTitle">Cordsets</h2>
+              <p class="lb-cabinet-sub" id="lbCollectionSub">Effortless style, unmatched comfort.</p>
+            </div>
+            <a class="lb-viewall" id="lbViewAll" href="collections.html?cat=CORDSETS">
+              <span>View All</span>
+              <span class="lb-viewall-arrow" aria-hidden="true">→</span>
+            </a>
+          </header>
+
+          <div class="lb-sub-bar" id="lbSubBar" role="group" aria-label="Sub-category edits">
+            <!-- built by lookbook.js -->
+          </div>
+
+          <!-- wardrobe edit: every piece of the selected collection, listed vertically -->
+          <div class="lb-bays" id="lbBays" role="listbox" tabindex="0" aria-orientation="vertical" aria-label="Wardrobe edit — browse garments vertically">
+            <!-- built by lookbook.js -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ RIGHT SHOWCASE — mirror (75%) + compact details (25%) ============ -->
+      <section class="lb-presentation" aria-label="Selected look presentation">
+
+        <!-- 75% · Arched virtual mirror -->
+        <figure class="lb-mirror" id="lbMirror" aria-label="Virtual mirror">
+          <div class="lb-mirror-arch" aria-hidden="true"></div>
+          <div class="lb-mirror-inner">
+            <span class="lb-mirror-mono" aria-hidden="true">FAEE</span>
+
+            <div class="lb-mirror-stage" id="lbMirrorStage">
+              <!-- 360° interactive turntable — shown only when “View 360” is on -->
+              <div class="lb-turntable" id="lbTurntable" aria-label="360° dress view">
+                <div class="lb-turntable-ring" id="lbTurntableRing"></div>
+                <div class="lb-turntable-hint" aria-hidden="true">Drag to rotate · 360°</div>
+              </div>
+
+              <!-- Selected dress in the mirror — pre-filled with the first
+                   card so the gold arch is never an empty black box, even
+                   before the lookbook script runs -->
+              <img
+                id="lbMirrorImg"
+                class="lb-mirror-img is-loaded"
+                src="./Products/Cordset/cordset (1).jpg"
+                alt="Mauve Muse Cordset in the FAEE virtual mirror"
+              />
+
+              <!-- Empty / prompt state — shown until a wardrobe dress is picked -->
+              <div id="lbMirrorEmpty" class="lb-mirror-empty">
+                <span class="lb-mirror-mono" aria-hidden="true">FAEE</span>
+                <p class="lb-mirror-prompt">Select a dress from the wardrobe</p>
+              </div>
+
+              <!-- View 360 toggle -->
+              <button type="button" class="lb-view360-btn" id="lbView360Btn" aria-pressed="false" aria-label="Toggle 360° view">
+                <svg class="lb-view360-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+                  <path d="M21 3v6h-6" />
+                </svg>
+                <span>VIEW 360</span>
+              </button>
+            </div>
+          </div>
+        </figure>
+
+        <!-- Compact info strip below mirror: name, price, size, add to cart -->
+        <div class="lb-info-strip">
+          <aside class="lb-card" aria-live="polite">
+            <p class="lb-card-eyebrow" id="lbCardEyebrow">CORDSETS</p>
+            <h2 class="lb-card-title" id="lbCardTitle">Mauve Muse Cordset</h2>
+
+            <div class="lb-card-price-row">
+              <span class="lb-card-price" id="lbCardPrice">AED 55</span>
+              <span class="lb-card-fit" id="lbCardFit">M – XXL</span>
+            </div>
+
+            <div class="lb-card-sizes-wrap">
+              <p class="lb-card-label">Size</p>
+              <div class="lb-sizes" id="lbSizes" role="group" aria-label="Select a size">
+                <!-- built by lookbook.js -->
+              </div>
+            </div>
+
+            <button class="lb-add" id="lbAdd" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"></path>
+                <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"></path>
+              </svg>
+              <span>Add to Cart</span>
+            </button>
+
+              <div class="lb-card-empty" id="lbCardEmpty">— Select a dress from the wardrobe —</div>
+
+          </aside>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============ BOTTOM LOOK SWITCHER ============ -->
+    <footer class="lb-bottom">
+      <p class="lb-bottom-title">Discover Your Perfect Look</p>
+
+      <div class="lb-pager" aria-label="Look navigation">
+        <button class="lb-pager-btn" id="lbPrev" type="button" aria-label="Previous look">←</button>
+        <span class="lb-counter" id="lbCounter">01 / 09</span>
+        <button class="lb-pager-btn" id="lbNext" type="button" aria-label="Next look">→</button>
+      </div>
+
+      <div class="lb-bottom-end">
+        <a class="lb-bottom-link" href="collections.html">
+          <span>Explore More Collections</span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </footer>
+
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true" aria-hidden="true"></div>
+
+  <!-- shared storefront chrome (navbar, bag drawer, badge) + FAEE API core -->
+  <script src="script.js?v=7" defer></script>
+  <script src="store/api.js?v=19" defer></script>
+  <script src="store/link.js" defer></script>
+
+  <script src="lookbook.js?v=17" defer></script>
+</body>
+</html>

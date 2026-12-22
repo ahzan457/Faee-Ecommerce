@@ -1,0 +1,893 @@
+/* ============================================================
+   FAEE — NEW IN · Drop 01
+   A quiet editorial showcase built only on the house palette:
+   Royal Burgundy #2B070B · Warm Beige #FAF6F0 · Gold #D4AF37
+   Typography: Playfair Display (editorial serif) + Jost (sans)
+   ------------------------------------------------------------
+   This sheet is loaded ONLY by new-in.html. Nothing here reaches
+   the shared navbar, the homepage hero, checkout, orders or bills.
+   ============================================================ */
+
+.ni-page {
+  --ni-burgundy: #2B070B;
+  --ni-beige: #FAF6F0;
+  --ni-paper: #FFFDFA;
+  --ni-gold: #D4AF37;
+  --ni-ink-soft: rgba(43, 7, 11, 0.66);
+  --ni-ink-faint: rgba(43, 7, 11, 0.62);
+  --ni-line: rgba(43, 7, 11, 0.14);
+  --ni-gold-line: rgba(212, 175, 55, 0.55);
+  --ni-ivory-soft: rgba(250, 246, 240, 0.68);
+  --ni-serif: 'Playfair Display', Georgia, serif;
+  --ni-sans: 'Jost', 'Segoe UI', sans-serif;
+  --ni-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ni-max: 1280px;
+
+  background: var(--ni-beige);
+  color: var(--ni-burgundy);
+  font-family: var(--ni-sans);
+}
+
+/* The NEW IN bar is an in-flow block — never an overlay hiding the
+   editorial opener. Inner navbar design is left untouched. */
+.ni-page .ni-nav,
+.ni-page .ni-nav.scrolled {
+  position: relative;
+  top: auto;
+  transform: none;
+  background: var(--ni-burgundy);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.22);
+}
+
+.ni-page .nav-links a.is-active { color: var(--ni-gold); }
+.ni-page .nav-links a.is-active::after { transform: scaleX(1); }
+
+/* ------------------------------------------------------------
+   SHARED EDITORIAL BITS
+   ------------------------------------------------------------ */
+.ni-kicker {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-family: var(--ni-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--ni-ink-soft);
+}
+
+.ni-kicker-line {
+  width: 36px;
+  height: 1px;
+  flex: 0 0 36px;
+  background: var(--ni-gold);
+}
+
+.ni-kicker-dark { color: var(--ni-ink-soft); }
+
+.ni-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 26px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-family: var(--ni-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  line-height: 1;
+  text-transform: uppercase;
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.35s var(--ni-ease), color 0.35s var(--ni-ease),
+    border-color 0.35s var(--ni-ease), transform 0.35s var(--ni-ease),
+    box-shadow 0.35s var(--ni-ease);
+}
+
+.ni-btn-ivory {
+  background: var(--ni-burgundy);
+  border-color: var(--ni-burgundy);
+  color: var(--ni-beige);
+}
+
+.ni-btn-ivory:hover {
+  background: #431017;
+  border-color: #431017;
+  color: #F3E7C8;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(43, 7, 11, 0.2);
+}
+
+.ni-btn-outline {
+  background: transparent;
+  border-color: rgba(43, 7, 11, 0.34);
+  color: var(--ni-burgundy);
+}
+
+.ni-btn-outline:hover {
+  background: rgba(43, 7, 11, 0.05);
+  border-color: var(--ni-burgundy);
+}
+
+.ni-btn:focus-visible,
+.ni-tab:focus-visible,
+.ni-card:focus-visible,
+.ni-card-actions button:focus-visible,
+.ni-size-option:focus-visible,
+.ni-size-confirm:focus-visible,
+.ni-size-close:focus-visible {
+  outline: 2px solid var(--ni-gold);
+  outline-offset: 3px;
+}
+
+/* ------------------------------------------------------------
+   NEW COLLECTIONS — centered page heading
+   Royal Burgundy #2B070B on Warm Beige #FAF6F0, Playfair Display
+   ------------------------------------------------------------ */
+.ni-page-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: clamp(12px, 2vw, 24px);
+  text-align: center;
+}
+
+.ni-page-title {
+  margin: 0;
+  font-family: var(--ni-serif);
+  font-size: clamp(1.95rem, 4.1vw, 3.05rem);
+  font-weight: 600;
+  line-height: 1.14;
+  letter-spacing: 0.012em;
+  text-align: center;
+  color: #2B070B;
+}
+
+.ni-page-rule {
+  display: block;
+  width: 64px;
+  height: 1px;
+  background: var(--ni-gold);
+}
+
+/* ------------------------------------------------------------
+   SHOWCASE — centered heading, filter toolbar and product grid
+   ------------------------------------------------------------ */
+.ni-showcase {
+  max-width: 1400px;
+  margin: 0 auto;
+  /* banner removed — NEW COLLECTIONS now opens the page with
+     comfortable breathing room under the static navbar */
+  padding: clamp(40px, 5vw, 72px) clamp(20px, 5vw, 64px) clamp(40px, 5vw, 64px);
+}
+
+.ni-toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ni-line);
+}
+
+.ni-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.ni-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 8px 13px;
+  border: 1px solid rgba(43, 7, 11, 0.18);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ni-burgundy);
+  font-family: var(--ni-sans);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.3s var(--ni-ease), color 0.3s var(--ni-ease),
+    border-color 0.3s var(--ni-ease);
+}
+
+.ni-tab span {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--ni-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-tab:hover {
+  border-color: rgba(43, 7, 11, 0.45);
+}
+
+.ni-tab.is-active {
+  background: var(--ni-burgundy);
+  border-color: var(--ni-burgundy);
+  color: var(--ni-beige);
+}
+
+.ni-tab.is-active span { color: var(--ni-gold); }
+
+.ni-result-count {
+  margin: 0 0 2px;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--ni-ink-faint);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ------------------------------------------------------------
+   PRODUCT GRID + CARDS
+   ------------------------------------------------------------ */
+.ni-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  margin-top: clamp(16px, 2.5vw, 30px);
+  align-items: stretch;
+  transition: opacity 0.34s var(--ni-ease), transform 0.34s var(--ni-ease);
+}
+
+/* the 8-piece window cross-fades out, swaps, and cross-fades back */
+.ni-grid.is-swapping {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.ni-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ni-paper);
+  border: 1px solid var(--ni-line);
+  border-radius: 0;
+  transition: transform 0.45s var(--ni-ease), box-shadow 0.45s var(--ni-ease),
+    border-color 0.45s var(--ni-ease);
+  animation: niCardIn 0.55s var(--ni-ease) backwards;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+
+.ni-card:hover,
+.ni-card:focus-within {
+  transform: translateY(-4px);
+  border-color: rgba(212, 175, 55, 0.72);
+  box-shadow: 0 20px 42px rgba(43, 7, 11, 0.1);
+}
+
+.ni-card.is-hidden { display: none; }
+
+.ni-card-media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  background: #EFE5D8;
+  cursor: pointer;
+}
+
+.ni-card-media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(43, 7, 11, 0.05) 0%, transparent 24%, transparent 76%, rgba(43, 7, 11, 0.08) 100%);
+}
+
+.ni-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transition: transform 0.9s var(--ni-ease);
+}
+
+.ni-card[data-collection="hijabs"] .ni-card-media img {
+  height: 118%;
+  object-position: top center;
+}
+
+.ni-card:hover .ni-card-media img { transform: scale(1.035); }
+
+.ni-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  border: 1px solid transparent;
+  border-radius: 0;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  line-height: 1;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-badge::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  flex: 0 0 4px;
+  border-radius: 50%;
+  background: var(--ni-gold);
+}
+
+.ni-badge--offer {
+  background: rgba(250, 246, 240, 0.94);
+  border-color: rgba(212, 175, 55, 0.9);
+  color: var(--ni-burgundy);
+}
+
+.ni-badge--new {
+  background: rgba(43, 7, 11, 0.88);
+  border-color: rgba(43, 7, 11, 0.88);
+  color: var(--ni-beige);
+}
+
+.ni-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  gap: 8px;
+  padding: 15px 16px 16px;
+}
+
+.ni-card-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 8.5px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  line-height: 1.4;
+  text-transform: uppercase;
+  color: var(--ni-ink-faint);
+}
+
+.ni-card-label span { color: #8A691C; }
+
+.ni-card-title {
+  min-height: 2.62em;
+  margin: 0;
+  font-family: var(--ni-serif);
+  font-size: clamp(1rem, 1.35vw, 1.13rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.005em;
+  color: var(--ni-burgundy);
+}
+
+.ni-card-pricing {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-price-now {
+  font-family: var(--ni-sans);
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: #2B070B;
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-price-cur {
+  margin-right: 3px;
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--ni-ink-soft);
+}
+
+.ni-price-was {
+  font-family: var(--ni-sans);
+  font-size: 0.83rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--ni-ink-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-save {
+  margin-left: auto;
+  font-size: 7.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #8A691C;
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.ni-card-actions button {
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 6px;
+  border: 1px solid var(--ni-burgundy);
+  border-radius: 0;
+  font-family: var(--ni-sans);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background 0.3s var(--ni-ease), color 0.3s var(--ni-ease),
+    border-color 0.3s var(--ni-ease), transform 0.3s var(--ni-ease);
+}
+
+.ni-add {
+  background: transparent;
+  color: var(--ni-burgundy);
+}
+
+.ni-add:hover {
+  background: var(--ni-burgundy);
+  color: var(--ni-beige);
+}
+
+.ni-buy {
+  background: var(--ni-burgundy);
+  color: #F3E7C8;
+}
+
+.ni-buy:hover {
+  background: #431017;
+  border-color: #431017;
+  color: var(--ni-beige);
+}
+
+.ni-card-actions button:active { transform: translateY(1px); }
+
+.ni-empty {
+  margin: 32px 0 0;
+  padding: 38px 24px;
+  border: 1px solid var(--ni-line);
+  background: var(--ni-paper);
+  text-align: center;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  color: var(--ni-ink-soft);
+}
+
+.ni-empty a {
+  color: var(--ni-burgundy);
+  border-bottom: 1px solid var(--ni-gold);
+}
+
+@keyframes niCardIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ------------------------------------------------------------
+   FOOTER
+   ------------------------------------------------------------ */
+.ni-footer {
+  padding: clamp(48px, 7vw, 76px) clamp(20px, 5vw, 64px) 0;
+  background: #210508;
+  color: var(--ni-beige);
+  border-top: 1px solid rgba(212, 175, 55, 0.28);
+}
+
+.ni-footer-grid {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr 1fr 1.35fr;
+  gap: clamp(28px, 4vw, 52px);
+  max-width: var(--ni-max);
+  margin: 0 auto;
+  padding-bottom: 48px;
+}
+
+.ni-footer-logo {
+  margin: 0;
+  font-family: var(--ni-serif);
+  font-size: 1.9rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1;
+  color: var(--ni-beige);
+}
+
+.ni-footer-tag {
+  margin: 10px 0 0;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ni-gold);
+}
+
+.ni-footer-mission {
+  max-width: 34ch;
+  margin: 18px 0;
+  font-size: 0.86rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: rgba(250, 246, 240, 0.72);
+}
+
+/* Social row stays inside the left brand column and centers on the mission
+   copy's content box (34ch) — not the full footer width. */
+.ni-footer-brand .ft-social {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 34ch;
+  margin-inline: 0;
+  font-size: 0.86rem; /* same em basis as .ni-footer-mission so 34ch matches its box */
+  font-weight: 300;
+}
+
+.ni-footer-h {
+  margin: 0 0 16px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ni-gold);
+}
+
+.ni-footer-col ul {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ni-footer-col a,
+.ni-footer-offer a {
+  font-size: 0.82rem;
+  font-weight: 300;
+  letter-spacing: 0.04em;
+  color: rgba(250, 246, 240, 0.72);
+  transition: color 0.3s var(--ni-ease);
+}
+
+.ni-footer-col a:hover,
+.ni-footer-offer a:hover { color: var(--ni-gold); }
+
+.ni-footer-offer p:not(.ni-footer-h) {
+  max-width: 32ch;
+  margin: 0 0 16px;
+  font-size: 0.84rem;
+  font-weight: 300;
+  line-height: 1.75;
+  color: rgba(250, 246, 240, 0.72);
+}
+
+.ni-footer-offer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ni-beige);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.5);
+  padding-bottom: 5px;
+}
+
+.ni-footer-offer a span { color: var(--ni-gold); }
+
+.ni-footer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  max-width: var(--ni-max);
+  margin: 0 auto;
+  padding: 20px 0;
+  border-top: 1px solid rgba(250, 246, 240, 0.12);
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  color: rgba(250, 246, 240, 0.66);
+}
+
+/* ------------------------------------------------------------
+   SIZE / QUICK-VIEW MODAL
+   ------------------------------------------------------------ */
+.ni-size-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.35s var(--ni-ease), visibility 0.35s var(--ni-ease);
+}
+
+.ni-size-modal.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.ni-size-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(20, 3, 6, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.ni-size-panel {
+  position: relative;
+  z-index: 1;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  padding: clamp(28px, 4vw, 42px);
+  background: var(--ni-beige);
+  border: 1px solid rgba(212, 175, 55, 0.62);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.36);
+  transform: translateY(18px);
+  transition: transform 0.42s var(--ni-ease);
+}
+
+.ni-size-modal.is-open .ni-size-panel { transform: translateY(0); }
+
+.ni-size-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(43, 7, 11, 0.18);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ni-burgundy);
+  font-size: 0.8rem;
+  line-height: 1;
+  transition: background 0.3s var(--ni-ease), color 0.3s var(--ni-ease);
+}
+
+.ni-size-close:hover {
+  background: var(--ni-burgundy);
+  color: var(--ni-beige);
+}
+
+.ni-size-kicker {
+  margin: 0 0 14px;
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #8A691C;
+}
+
+.ni-size-title {
+  margin: 0 0 6px;
+  padding-right: 34px;
+  font-family: var(--ni-serif);
+  font-size: clamp(1.55rem, 3vw, 1.95rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ni-burgundy);
+}
+
+.ni-size-sub {
+  margin: 0;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ni-ink-faint);
+}
+
+.ni-size-price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin: 20px 0;
+  padding: 16px 0;
+  border-top: 1px solid var(--ni-line);
+  border-bottom: 1px solid var(--ni-line);
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ni-burgundy);
+  font-variant-numeric: tabular-nums;
+}
+
+.ni-size-price s {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--ni-ink-faint);
+  text-decoration-thickness: 1px;
+}
+
+.ni-size-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(64px, 1fr));
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.ni-size-option {
+  min-height: 46px;
+  padding: 10px 8px;
+  border: 1px solid rgba(43, 7, 11, 0.22);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ni-burgundy);
+  font-family: var(--ni-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  transition: background 0.25s var(--ni-ease), color 0.25s var(--ni-ease),
+    border-color 0.25s var(--ni-ease);
+}
+
+.ni-size-option:hover { border-color: var(--ni-burgundy); }
+
+.ni-size-option.is-selected {
+  background: var(--ni-burgundy);
+  border-color: var(--ni-burgundy);
+  color: var(--ni-beige);
+}
+
+.ni-size-error {
+  margin: -6px 0 14px;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: #992f2f;
+}
+
+.ni-size-confirm {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 18px;
+  border: 1px solid var(--ni-burgundy);
+  border-radius: 0;
+  background: var(--ni-burgundy);
+  color: var(--ni-beige);
+  font-family: var(--ni-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  transition: background 0.3s var(--ni-ease), color 0.3s var(--ni-ease),
+    opacity 0.3s var(--ni-ease);
+}
+
+.ni-size-confirm:hover:not(:disabled) {
+  background: #431017;
+  border-color: #431017;
+  color: #F3E7C8;
+}
+
+.ni-size-confirm:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.ni-size-note {
+  margin: 16px 0 0;
+  font-size: 8px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  line-height: 1.7;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ni-ink-faint);
+}
+
+/* Toast pick up the house gold hairline on this page only */
+.ni-page .toast {
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 0;
+}
+
+/* ------------------------------------------------------------
+   RESPONSIVE
+   ------------------------------------------------------------ */
+@media (max-width: 1180px) {
+  .ni-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 1020px) {
+  .ni-footer-grid { grid-template-columns: 1.6fr 1fr 1fr; }
+  .ni-footer-offer { grid-column: 1 / -1; padding-top: 8px; border-top: 1px solid rgba(250, 246, 240, 0.1); }
+}
+
+@media (max-width: 820px) {
+  .ni-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ni-card-title { min-height: 0; }
+  .ni-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+  }
+  .ni-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .ni-tabs::-webkit-scrollbar { display: none; }
+  .ni-result-count { align-self: flex-end; }
+  .ni-footer-grid { grid-template-columns: 1fr 1fr; }
+  .ni-footer-brand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 560px) {
+  .ni-btn { width: 100%; }
+  .ni-grid { grid-template-columns: minmax(0, 1fr); }
+  .ni-card-media { aspect-ratio: 4 / 5; }
+  .ni-card-title { font-size: 1.12rem; }
+  .ni-card-body { padding: 16px 16px 18px; }
+  .ni-footer-grid { grid-template-columns: 1fr; gap: 30px; padding-bottom: 34px; }
+  .ni-footer-brand,
+  .ni-footer-offer { grid-column: auto; }
+  .ni-footer-bar { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ni-page *,
+  .ni-page *::before,
+  .ni-page *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="FAEE — Luxury women's fashion. Timeless pieces, made for you." />
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <title>FAEE — Dress Your Moment</title>
+
+  <!-- Brand pairing: Playfair Display (editorial serif) · Inter (story copy) · Jost (storefront chrome) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Jost:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;0,800;0,900;1,700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="style.css?v=13" />
+</head>
+<body>
+  <style>
+    /* === FAEE HOMEPAGE LOAD SAFETY === */
+    /* The curtain is decorative and must never block input. */
+    #curtainLoader {
+      pointer-events: none !important;
+    }
+
+    /* Safety net: if the JS reveal never runs (slow network, script error),
+       fade the curtain away on its own so the page is never hidden. */
+    #curtainLoader {
+      animation: faeeCurtainSafetyClear 0.7s ease 2.6s forwards;
+    }
+    @keyframes faeeCurtainSafetyClear {
+      to { opacity: 0; visibility: hidden; }
+    }
+
+    /* Hero content is always readable even before the curtain parts. */
+    .hero-subtitle, .hero-headline, .hero-divider, .hero-tagline, .hero-cta {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+  <noscript>
+    <style>
+      #curtainLoader { display: none !important; }
+    </style>
+  </noscript>
+
+  <!-- ============ CURTAIN ENTRY REVEAL ============ -->
+  <div class="curtain-loader" id="curtainLoader">
+    <div class="curtain-panel left-curtain"></div>
+    <div class="curtain-panel right-curtain"></div>
+    <div class="curtain-brand">FAEE</div>
+  </div>
+
+  <!-- ============ STICKY NAVBAR ============ -->
+  <header class="navbar" id="navbar">
+    <div class="nav-inner">
+
+      <a href="#hero" class="brand" aria-label="FAEE Home">FAEE</a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#hero">HOME</a>
+        <a href="collections.html">COLLECTIONS</a>
+        <a href="new-in.html">NEW IN</a>
+        <a href="lookbook.html">LOOKBOOK</a>
+        <a href="#story">ABOUT US</a>
+        <a href="orders.html">YOUR ORDERS</a>
+        <a href="journal.html" class="nav-sale">JOURNAL</a>
+        <a href="admin.html" class="nav-admin-mobile">ADMIN LOGIN</a>
+      </nav>
+
+      <div class="nav-icons">
+        <button class="icon-btn" id="searchBtn" aria-label="Search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" type="button" aria-label="Account" data-faee-account>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="8" r="4"></circle>
+            <path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5"></path>
+          </svg>
+        </button>
+        <a class="icon-btn admin-gate-btn" href="admin.html" aria-label="Admin Login" title="Admin Login">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 3.2 5 6v5.4c0 4.2 2.9 7.6 7 9.4 4.1-1.8 7-5.2 7-9.4V6l-7-2.8z"></path>
+            <path d="M9.4 12.1 11.2 14l3.5-3.8"></path>
+          </svg>
+        </a>
+        <button class="icon-btn cart-btn" id="cartBtn" aria-label="Shopping bag">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M5 8h14l-1.2 12.2a1.5 1.5 0 0 1-1.5 1.3H7.7a1.5 1.5 0 0 1-1.5-1.3L5 8z"></path>
+            <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button class="icon-btn nav-toggle" id="navToggle" aria-label="Menu">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="search-drawer" id="searchDrawer">
+      <input type="text" id="searchInput" placeholder="SEARCH THE COLLECTION…" autocomplete="off" />
+      <button id="searchClose" aria-label="Close search">✕</button>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="hero" id="hero">
+
+    <!-- Right-side full-height static image with masked fade -->
+    <div class="hero-media">
+      <img
+        src="./hero/Beige Elegance in Window Light.png"
+        alt="FAEE Hero Collection"
+        class="hero-bg-img"
+        onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='./Collections/kaftanhero.jpg';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='./Categories/kaftan.jpg';}"
+      />
+    </div>
+
+    <!-- Left-side content -->
+    <div class="hero-content">
+      <p class="hero-subtitle">SILENT MAJESTY</p>
+
+      <h1 class="hero-headline">REDEFINING<br />ELEGANCE</h1>
+
+      <div class="hero-divider" role="presentation">
+        <span class="divider-line"></span>
+        <span class="divider-star"></span>
+        <span class="divider-line"></span>
+      </div>
+
+      <p class="hero-tagline">Where refined aesthetics meet<br />unparalleled craftsmanship.</p>
+
+      <a href="collections.html#kaftan" class="hero-cta" data-discover-collections>DISCOVER THE COLLECTION <span class="cta-arrow">→</span></a>
+
+      <div class="hero-badges">
+        <div class="badge">
+          <span class="badge-icon"></span>
+          <div class="badge-text">
+            <strong>CURATED STYLES</strong>
+            <span>Hand-selected edits</span>
+          </div>
+        </div>
+        <div class="badge">
+          <span class="badge-icon"></span>
+          <div class="badge-text">
+            <strong>PREMIUM QUALITY</strong>
+            <span>Fine fabrics, always</span>
+          </div>
+        </div>
+        <div class="badge">
+          <span class="badge-icon"></span>
+          <div class="badge-text">
+            <strong>WORLDWIDE SHIPPING</strong>
+            <span>Delivered to you</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true">
+      <span>SCROLL</span>
+      <span class="scroll-line"></span>
+    </div>
+  </section>
+
+  <!-- ============ ROYAL ARCHWAY CATEGORY GALLERY ============ -->
+  <section class="gallery" id="gallery">
+    <div class="gallery-banner" data-reveal>
+      <h2 class="gallery-title">BEYOND ELEGANCE<span class="title-sep" aria-hidden="true">•</span>ROYAL COLLECTION</h2>
+    </div>
+    <p class="gallery-subquote" data-reveal>Find the perfect look for every unforgettable moment.</p>
+
+    <div class="arch-carousel" data-reveal>
+      <button class="arch-nav arch-prev" type="button" aria-label="Previous categories">&#8592;</button>
+
+      <div class="arch-viewport">
+        <div class="arch-track" id="archTrack">
+
+          <div class="arch-slide">
+            <a href="collections.html?cat=KAFTAN" class="arch-card" data-cat="KAFTAN" aria-label="Explore the Kaftan Collection">
+              <span class="arch-media">
+                <img src="./Categories/kaftan.jpg" alt="Royal navy velvet kaftan with crystal embellishment" />
+              </span>
+            </a>
+            <span class="arch-name">Kaftan Collection</span>
+            <span class="arch-sub">Regal drapes, timeless grace</span>
+          </div>
+
+          <div class="arch-slide">
+            <a href="collections.html?cat=MATERNITY" class="arch-card" data-cat="MATERNITY" aria-label="Explore Maternity Collections">
+              <span class="arch-media">
+                <img src="./Categories/maternity.jpg" alt="Burgundy velvet maternity gown with cape" />
+              </span>
+            </a>
+            <span class="arch-name">Maternity Collections</span>
+            <span class="arch-sub">Grace for every stage</span>
+          </div>
+
+          <div class="arch-slide">
+            <a href="collections.html?cat=CORDSETS" class="arch-card" data-cat="CORDSETS" aria-label="Explore Cordsets">
+              <span class="arch-media">
+                <img src="./Categories/cordset.jpg" alt="Champagne ivory embroidered cordset" />
+              </span>
+            </a>
+            <span class="arch-name">Cordsets</span>
+            <span class="arch-sub">Tailored two-piece harmony</span>
+          </div>
+
+          <div class="arch-slide">
+            <a href="collections.html?cat=NIGHTWEAR" class="arch-card" data-cat="NIGHTWEAR" aria-label="Explore Nightwear">
+              <span class="arch-media">
+                <img src="./Categories/nightwear.jpg" alt="Rich brown cozy luxury nightwear" />
+              </span>
+            </a>
+            <span class="arch-name">Nightwear</span>
+            <span class="arch-sub">Silk nights, soft dreams</span>
+          </div>
+
+          <div class="arch-slide">
+            <a href="collections.html?cat=HIJABS" class="arch-card" data-cat="HIJABS" aria-label="Explore Hijabs">
+              <span class="arch-media">
+                <img src="./Categories/hijabs.jpg" alt="Warm brown silky hijab styled with cream knitwear" />
+              </span>
+            </a>
+            <span class="arch-name">Hijabs</span>
+            <span class="arch-sub">Veils of quiet luxury</span>
+          </div>
+
+          <div class="arch-slide">
+            <a href="collections.html?cat=PRAYER%20WEAR" class="arch-card" data-cat="PRAYER WEAR" aria-label="Explore Prayer Wear">
+              <span class="arch-media">
+                <img src="./Categories/prayerwear.jpg" alt="Burgundy satin prayer abaya" />
+              </span>
+            </a>
+            <span class="arch-name">Prayer Wear</span>
+            <span class="arch-sub">Serenity in every fold</span>
+          </div>
+
+          <div class="arch-slide">
+            <a href="collections.html?cat=ACCESSORIES" class="arch-card" data-cat="ACCESSORIES" aria-label="Explore Accessories">
+              <span class="arch-media">
+                <img src="./Categories/accessories.jpg" alt="Beige and gold luxury accessories flat-lay" />
+              </span>
+            </a>
+            <span class="arch-name">Accessories</span>
+            <span class="arch-sub">Finishing touches, perfected</span>
+          </div>
+
+          <div class="arch-slide">
+            <a href="collections.html?cat=KIDS" class="arch-card" data-cat="KIDS" aria-label="Explore Kids collections">
+              <span class="arch-media">
+                <img src="./Categories/kids.jpg" alt="Young boy in elegant black formal suit" />
+              </span>
+            </a>
+            <span class="arch-name">Kids collections</span>
+            <span class="arch-sub">Little royalty, dressed fine</span>
+          </div>
+
+        </div>
+      </div>
+
+      <button class="arch-nav arch-next" type="button" aria-label="Next categories">&#8594;</button>
+    </div>
+  </section>
+
+  <!-- ============ BEST SELLERS — 4×4 LUXURY GRID ============ -->
+  <section class="bs-section" id="bestsellers">
+    <div class="bs-head" data-reveal>
+      <p class="bs-eyebrow">BEST SELLERS</p>
+      <h2 class="bs-heading">One Of The Most Loved Picks</h2>
+    </div>
+
+    <div class="bs-viewport" aria-label="Best sellers showcase">
+      <div class="bs-track" id="bsTrack">
+
+                  <!-- Ivory Zebra Kaftan Cordset · slide kaftan -->
+      <article class="bs-card" data-group="kaftan" data-cat="kaftan">
+        <div class="bs-media">
+          <img src="./Products/Kaftan/Kaftan Cordset/kaftancordset (1).jpg"
+               alt="Ivory Zebra Kaftan Cordset" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/kaftan.jpg';" />
+          <span class="bs-flag">Best Seller</span>
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Ivory Zebra Kaftan Cordset</h3>
+          <p class="bs-price">AED 35</p>
+        </div>
+      </article>
+      <!-- Azure Diamond Kaftan Cordset · slide kaftan -->
+      <article class="bs-card" data-group="kaftan" data-cat="kaftan">
+        <div class="bs-media">
+          <img src="./Products/Kaftan/Kaftan Cordset/kaftancordset (3).jpg"
+               alt="Azure Diamond Kaftan Cordset" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/kaftan.jpg';" />
+          <span class="bs-flag">New</span>
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Azure Diamond Kaftan Cordset</h3>
+          <p class="bs-price">AED 35</p>
+        </div>
+      </article>
+      <!-- Ruby Regale Cordset · slide cordset -->
+      <article class="bs-card" data-group="cordset" data-cat="cordset">
+        <div class="bs-media">
+          <img src="./Products/Cordset/cordset (2).jpg"
+               alt="Ruby Regale Cordset" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/cordset.jpg';" />
+          <span class="bs-flag">Best Seller</span>
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Ruby Regale Cordset</h3>
+          <p class="bs-price">AED 55</p>
+        </div>
+      </article>
+      <!-- Lilac Velvet Cordset · slide cordset -->
+      <article class="bs-card" data-group="cordset" data-cat="cordset">
+        <div class="bs-media">
+          <img src="./Products/Cordset/cordset (3).jpg"
+               alt="Lilac Velvet Cordset" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/cordset.jpg';" />
+          <span class="bs-flag">New</span>
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Lilac Velvet Cordset</h3>
+          <p class="bs-price">AED 55</p>
+        </div>
+      </article>
+      <!-- Beige Bow Maternity Nighty · slide maternity -->
+      <article class="bs-card" data-group="maternity" data-cat="maternity">
+        <div class="bs-media">
+          <img src="./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (1).jpeg"
+               alt="Beige Bow Maternity Nighty" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/maternity.jpg';" />
+          <span class="bs-flag">Best Seller</span>
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Beige Bow Maternity Nighty</h3>
+          <p class="bs-price">AED 35</p>
+        </div>
+      </article>
+      <!-- Blue Bloom Maternity Nighty · slide maternity -->
+      <article class="bs-card" data-group="maternity" data-cat="maternity">
+        <div class="bs-media">
+          <img src="./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (2).jpeg"
+               alt="Blue Bloom Maternity Nighty" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/maternity.jpg';" />
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Blue Bloom Maternity Nighty</h3>
+          <p class="bs-price">AED 35</p>
+        </div>
+      </article>
+      <!-- Pink Geometric Ribbed Nightwear Set · slide nightwear -->
+      <article class="bs-card" data-group="nightwear" data-cat="nightwear">
+        <div class="bs-media">
+          <img src="./Products/Nightwear/nightdress (1).jpeg"
+               alt="Pink Geometric Ribbed Nightwear Set" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/nightwear.jpg';" />
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Pink Geometric Ribbed Nightwear Set</h3>
+          <p class="bs-price">AED 25</p>
+        </div>
+      </article>
+      <!-- Green Maze Ribbed Nightwear Set · slide nightwear -->
+      <article class="bs-card" data-group="nightwear" data-cat="nightwear">
+        <div class="bs-media">
+          <img src="./Products/Nightwear/nightdress (2).jpeg"
+               alt="Green Maze Ribbed Nightwear Set" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/nightwear.jpg';" />
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Green Maze Ribbed Nightwear Set</h3>
+          <p class="bs-price">AED 25</p>
+        </div>
+      </article>
+      <!-- MOJA Mocha Brown Tie Back Cap · slide accessories -->
+      <article class="bs-card" data-group="accessories" data-cat="accessories">
+        <div class="bs-media">
+          <img src="./Products/Accessories/Other Accessories/otheraccessories (1).jpeg"
+               alt="MOJA Mocha Brown Tie Back Cap" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/accessories.jpg';" />
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">MOJA Mocha Brown Tie Back Cap</h3>
+          <p class="bs-price">AED 10</p>
+        </div>
+      </article>
+      <!-- MOJA Oak Brown Tie Back Cap · slide accessories -->
+      <article class="bs-card" data-group="accessories" data-cat="accessories">
+        <div class="bs-media">
+          <img src="./Products/Accessories/Other Accessories/otheraccessories (2).jpeg"
+               alt="MOJA Oak Brown Tie Back Cap" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/accessories.jpg';" />
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">MOJA Oak Brown Tie Back Cap</h3>
+          <p class="bs-price">AED 10</p>
+        </div>
+      </article>
+      <!-- Burgundy · slide hijab -->
+      <article class="bs-card" data-group="hijab" data-cat="hijab">
+        <div class="bs-media">
+          <img src="./Products/Hijabs/Jersey Hijabs/hijab (1).jpeg"
+               alt="Burgundy" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/hijabs.jpg';" />
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Burgundy</h3>
+          <p class="bs-price">AED 15</p>
+        </div>
+      </article>
+      <!-- Pearl Grey · slide hijab -->
+      <article class="bs-card" data-group="hijab" data-cat="hijab">
+        <div class="bs-media">
+          <img src="./Products/Hijabs/Jersey Hijabs/hijab (2).jpeg"
+               alt="Pearl Grey" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/hijabs.jpg';" />
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Pearl Grey</h3>
+          <p class="bs-price">AED 15</p>
+        </div>
+      </article>
+      <!-- Women's Lace Cuff Prayer Dress – Navy Blue · slide prayer -->
+      <article class="bs-card" data-group="prayer" data-cat="prayer">
+        <div class="bs-media">
+          <img src="./Products/Prayer Wear/prayerwear (6).jpeg"
+               alt="Women's Lace Cuff Prayer Dress – Navy Blue" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/prayerwear.jpg';" />
+          <span class="bs-flag">Best Seller</span>
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Women's Lace Cuff Prayer Dress – Navy Blue</h3>
+          <p class="bs-price">AED 45</p>
+        </div>
+      </article>
+      <!-- Women's Lace Cuff Prayer Dress – Dusty Lavender · slide prayer -->
+      <article class="bs-card" data-group="prayer" data-cat="prayer">
+        <div class="bs-media">
+          <img src="./Products/Prayer Wear/prayerwear (5).jpeg"
+               alt="Women's Lace Cuff Prayer Dress – Dusty Lavender" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/prayerwear.jpg';" />
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Women's Lace Cuff Prayer Dress – Dusty Lavender</h3>
+          <p class="bs-price">AED 45</p>
+        </div>
+      </article>
+      <!-- Colour Splash Kids Frock · slide kids -->
+      <article class="bs-card" data-group="kids" data-cat="kids">
+        <div class="bs-media">
+          <img src="./Products/Kids/Frocks/kidsfrocks (1).jpeg"
+               alt="Colour Splash Kids Frock" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/kids.jpg';" />
+          <span class="bs-flag">New</span>
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Colour Splash Kids Frock</h3>
+          <p class="bs-price">AED 25</p>
+        </div>
+      </article>
+      <!-- Blush Stripe Kids Frock · slide kids -->
+      <article class="bs-card" data-group="kids" data-cat="kids">
+        <div class="bs-media">
+          <img src="./Products/Kids/Frocks/kidsfrocks (2).jpeg"
+               alt="Blush Stripe Kids Frock" loading="lazy"
+               onerror="this.onerror=null;this.src='./Categories/kids.jpg';" />
+          <span class="bs-flag">New</span>
+        </div>
+        <div class="bs-body">
+          <h3 class="bs-name">Blush Stripe Kids Frock</h3>
+          <p class="bs-price">AED 25</p>
+        </div>
+      </article>
+      </div>
+    </div>
+
+    <div class="bs-nav" role="group" aria-label="Featured slides navigation">
+      <button class="bs-arrow" type="button" data-bs-prev aria-label="Previous slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M15 5l-7 7 7 7"></path>
+        </svg>
+      </button>
+      <div class="bs-dots" role="tablist" aria-label="Featured slides">
+        <button class="bs-dot is-active" type="button" data-slide="0" aria-selected="true" aria-label="Slide 1 — Kaftans & Cordsets"></button>
+        <button class="bs-dot" type="button" data-slide="1" aria-selected="false" aria-label="Slide 2 — Maternity & Nightwear"></button>
+        <button class="bs-dot" type="button" data-slide="2" aria-selected="false" aria-label="Slide 3 — Accessories & Hijabs"></button>
+        <button class="bs-dot" type="button" data-slide="3" aria-selected="false" aria-label="Slide 4 — Prayer Wear & Kids"></button>
+      </div>
+      <button class="bs-arrow" type="button" data-bs-next aria-label="Next slide">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+
+  <!-- ============ LUXURY VIDEO CAMPAIGN — native 20s sequential loop ============ -->
+  <section class="campaign" id="campaign">
+
+    <!-- Editorial section header — cinematic overture -->
+    <header class="campaign-head" data-reveal>
+      <p class="campaign-kicker">THE CURATED EDIT</p>
+      <h2 class="campaign-heading">The Royal <span>Showcase</span></h2>
+      <div class="campaign-divider" role="presentation">
+        <span class="divider-line"></span>
+        <span class="divider-gem">◆</span>
+        <span class="divider-line"></span>
+      </div>
+    </header>
+
+    <div class="campaign-frame" data-reveal>
+
+      <div class="campaign-media">
+        <!-- Reel I — ~10s · starts the loop the moment the stage scrolls in -->
+        <video class="campaign-video is-active" src="./assets/luxury_campaign_1.mp4"
+               muted playsinline preload="auto" poster="./assets/frames/campaign_1/0001.jpg"></video>
+
+        <!-- Reel II — ~10s · hidden twin stays preloaded; handover on 'ended'
+             is instant, so the written playlist feels like one 20s master reel -->
+        <video class="campaign-video" src="./assets/luxury_campaign_2.mp4"
+               muted playsinline preload="auto" poster="./assets/frames/campaign_2/0001.jpg"></video>
+
+        <!-- Editorial legibility veil -->
+        <div class="campaign-veil" role="presentation"></div>
+
+        <!-- Whole-stage shortcut to the looping collections section -->
+        <a class="campaign-hotspot" href="collections.html#our-collections"
+           aria-label="Explore our collections" tabindex="-1"></a>
+      </div>
+
+      <div class="campaign-overlay">
+        <p class="campaign-eyebrow">THE ROYAL ATTIRE EDIT</p>
+        <h2 class="campaign-quote">Elegance Beyond Time.<br />Wear The Grace of Royalty.</h2>
+        <p class="campaign-sub">Discover hand-crafted couture designed for your most cherished moments.</p>
+        <div class="campaign-actions">
+          <a href="collections.html#our-collections" class="campaign-btn is-primary">SHOP NOW</a>
+          <a href="collections.html#our-collections" class="campaign-btn is-ghost">EXPLORE COLLECTION</a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ BRAND STORY / ABOUT US — THE LEGACY BEHIND FAEE ============ -->
+  <section class="story" id="story" aria-labelledby="story-heading">
+    <div class="story-card" data-reveal>
+
+      <!-- STORY VISUAL — arched portrait -->
+      <figure class="story-visual">
+        <img
+          src="./assets/story/left_rack.jpg"
+          alt="Curated FAEE wardrobe of elegant modest dresses arranged in a warmly lit walk-in closet"
+          width="736"
+          height="736"
+          loading="lazy"
+          decoding="async"
+          onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='./assets/story/left_rack.jpg.jpg';}"
+        />
+      </figure>
+
+      <!-- THE FOUNDER'S STORY — centred editorial letter -->
+      <div class="story-content">
+        <p class="story-eyebrow">OUR STORY</p>
+
+        <h2 class="story-heading" id="story-heading">The Legacy Behind FAEE</h2>
+
+        <div class="story-body">
+          <p>
+            Every great brand starts with a simple dream. For FAEE, it began with a love for fashion and one honest thought: what if getting dressed every day felt a little easier? On busy mornings, we all want clothes we can trust—comfortable, modest pieces that feel soft to wear and help us feel neat, calm, and ready for whatever the day brings. That small idea stayed quietly in my heart, growing stronger with time, until I finally decided to turn my personal passion into something real of my own.
+          </p>
+          <p>
+            That is how FAEE came to life. I wanted to build a warm, welcoming place where women could find everyday clothes they truly love and reach for again and again—whether they are stepping out for quick errands, meeting a close friend for coffee, or relaxing comfortably at home. What started as a simple dream slowly grew into a brand made for real life, built around honest, easy-to-wear pieces that fit naturally into a woman’s everyday routine.
+          </p>
+          <p>
+            Today, FAEE is about much more than just clothes. It is a gentle reminder that you do not need to try too hard to look and feel your best—just wear what feels right, stay true to yourself, feel comfortable in your own skin, and step out with quiet confidence every single day.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="footer">
+    <div class="footer-props">
+      <div class="prop">
+        <span class="prop-icon"></span>
+        <div class="prop-text">
+          <strong>SECURE PAYMENT</strong>
+          <span>Encrypted checkout</span>
+        </div>
+      </div>
+      <div class="prop">
+        <span class="prop-icon"></span>
+        <div class="prop-text">
+          <strong>EASY RETURNS</strong>
+          <span>30-day promise</span>
+        </div>
+      </div>
+      <div class="prop">
+        <span class="prop-icon"></span>
+        <div class="prop-text">
+          <strong>FREE SHIPPING</strong>
+          <span>On orders over $150</span>
+        </div>
+      </div>
+      <div class="prop">
+        <span class="prop-icon"></span>
+        <div class="prop-text">
+          <strong>24/7 SUPPORT</strong>
+          <span>Always here for you</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top FAQ / help strip — minimal luxury banner above the columns -->
+    <div class="ft-help">
+      <p class="ft-help-copy">NEED HELP OR HAVE QUESTIONS?</p>
+      <a class="ft-help-link" href="#faqModal" data-faq-open>
+        EXPLORE FREQUENTLY ASKED QUESTIONS <span class="ft-help-arrow">&rarr;</span>
+      </a>
+    </div>
+
+    <!-- Multi-column footer grid — newsletter / shop / company / brand -->
+    <div class="ft-grid-wrap">
+      <div class="ft-grid">
+        <!-- Column 1 · Join the FAEE Circle -->
+        <div class="ft-col ft-news">
+          <h3 class="ft-h-script">Join the <em>FAEE</em> Circle</h3>
+          <p class="ft-news-sub">Receive early access to new drops, private sales &amp; styling notes.</p>
+          <form class="ft-form-card" id="ftClubForm" novalidate aria-describedby="ftClubStatus">
+            <input class="ft-field" id="ftName" type="text" name="name"
+                   placeholder="Your Name" aria-label="Your name"
+                   autocomplete="name" minlength="2" maxlength="100"
+                   autocapitalize="words" required />
+            <div class="ft-email-row">
+              <input class="ft-field" id="ftClubEmail" type="email" name="email"
+                     placeholder="Your Email address" aria-label="Your email address"
+                     autocomplete="email" inputmode="email" maxlength="254" required />
+              <button class="ft-send" type="submit" aria-label="Subscribe to the FAEE Circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path d="M3 12h16M13 6l6 6-6 6"></path>
+                </svg>
+              </button>
+            </div>
+            <p class="ft-form-status" id="ftClubStatus" role="status" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <!-- Column 2 · Shop -->
+        <nav class="ft-col" aria-label="Shop">
+          <h3 class="ft-h">Shop</h3>
+          <ul>
+            <li><a href="new-in.html">New Arrivals</a></li>
+            <li><a href="collections.html">All Collections</a></li>
+            <li><a href="collections.html?cat=KAFTAN">Kaftans</a></li>
+            <li><a href="collections.html?cat=CORDSETS">Cordsets</a></li>
+            <li><a href="collections.html?cat=MATERNITY">Maternity</a></li>
+            <li><a href="collections.html?cat=HIJABS">Hijabs</a></li>
+            <li><a href="collections.html?cat=ACCESSORIES">Accessories</a></li>
+          </ul>
+        </nav>
+
+        <!-- Column 3 · Company & help -->
+        <nav class="ft-col" aria-label="Company and help">
+          <h3 class="ft-h">Company</h3>
+          <ul>
+            <li><a href="#story">About Us</a></li>
+            <li><a href="mailto:support@faee.com">Contact Us</a></li>
+            <li><a href="#faqModal" data-faq-open>Customer Care</a></li>
+            <li><a href="#faqModal" data-faq-open>FAQ</a></li>
+            <li><a href="#bestsellers">Shipping &amp; Returns</a></li>
+          </ul>
+        </nav>
+
+        <!-- Column 4 · Brand info & direct contact -->
+        <div class="ft-col ft-brand" aria-label="About FAEE">
+          <p class="ft-logo">FAEE</p>
+          <p class="ft-tag">UAE &bull; CLOTHING</p>
+          <p class="ft-mission">Luxury modest wear for every moment — designed in Dubai, delivered across the Emirates.</p>
+          <div class="ft-social" aria-label="Follow and contact FAEE">
+            <a href="https://www.instagram.com/_faee_fathima" target="_blank" rel="noopener noreferrer" aria-label="Instagram" data-faee-social="instagram">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                <circle cx="12" cy="12" r="4"></circle>
+                <circle cx="17.2" cy="6.8" r="0.9" fill="currentColor" stroke="none"></circle>
+              </svg>
+            </a>
+            <a href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" data-faee-social="whatsapp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+                <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+              </svg>
+            </a>
+          </div>
+          <p class="ft-craft">&copy; 2026 FAEE &bull; Dubai, UAE. All rights reserved.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="ft-bar">
+      <p class="ft-made">CRAFTED IN THE NAME OF STYLE</p>
+    </div>
+  </footer>
+
+  <!-- ============ FAQ MODAL — opened from the footer help strip ============ -->
+  <div class="faq-modal" id="faqModal" aria-hidden="true">
+    <div class="faq-backdrop" data-faq-close></div>
+    <div class="faq-panel" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
+      <button class="faq-close" type="button" data-faq-close aria-label="Close FAQ">&times;</button>
+      <p class="faq-eyebrow">CUSTOMER CARE</p>
+      <h2 class="faq-title" id="faqTitle">Frequently <em>Asked</em> Questions</h2>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>How long does delivery take?</summary>
+          <p>Orders are dispatched from Dubai within 24 hours and arrive across the Emirates in 1–3 working days. You receive a tracking link the moment your parcel leaves us.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What is your return &amp; exchange policy?</summary>
+          <p>Unworn pieces with tags enjoy a 30-day easy return or exchange. Our team arranges the pickup — you never touch a courier queue.</p>
+        </details>
+        <details class="faq-item">
+          <summary>How do I choose the right size?</summary>
+          <p>Every piece carries its fit notes in the detail view — fabric, cut and measurements included. Still unsure? Message us on WhatsApp and our stylist replies within hours.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Are the pieces true to the photos?</summary>
+          <p>Each product is photographed in its true colour and quality-checked by hand before it is stocked. What you see is the piece that arrives.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Can I change my order after checkout?</summary>
+          <p>Changes are possible within one hour of ordering — send us your order number on WhatsApp and we will amend it before dispatch.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do you deliver outside the UAE?</summary>
+          <p>Currently we deliver across the Emirates only, with nationwide free shipping on qualifying orders. Regional delivery is on its way.</p>
+        </details>
+      </div>
+      <a class="faq-more" href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" aria-label="WhatsApp our care team">
+        Still curious? WhatsApp our care team <span>&rarr;</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- ============ DIRECT CHECKOUT — BUY NOW → order confirmation ============ -->
+  <div class="co-modal" id="checkoutModal" aria-hidden="true">
+    <div class="co-backdrop" data-co-close></div>
+
+    <div class="co-panel" role="dialog" aria-modal="true" aria-labelledby="coTitle">
+      <button class="co-close" id="coClose" type="button" aria-label="Close checkout">✕</button>
+
+      <div class="co-body">
+
+        <!-- STEP 1 — checkout -->
+        <div id="coFormView">
+          <p class="co-kicker">DIRECT CHECKOUT</p>
+          <h2 class="co-title" id="coTitle">Complete Your <em>Order</em></h2>
+          <div class="co-rule" role="presentation"><span></span><span></span></div>
+
+          <form id="coForm" novalidate>
+            <!-- order summary — filled live from the card you tapped -->
+            <div class="co-item">
+              <img id="coThumb" src="./Categories/kaftan.jpg" alt="Selected piece" />
+              <div class="co-item-info">
+                <p class="co-item-sub" id="coSub">PREMIUM CORDSET</p>
+                <h3 class="co-item-name" id="coName">Mauve Muse Cordset</h3>
+                <p class="co-item-meta" id="coMeta">SIZE —</p>
+                <div class="co-qty" aria-label="Quantity">
+                  <button type="button" id="coQtyMinus" aria-label="Decrease quantity">−</button>
+                  <output id="coQtyValue">1</output>
+                  <button type="button" id="coQtyPlus" aria-label="Increase quantity">+</button>
+                </div>
+              </div>
+              <div class="co-item-price">
+                <strong id="coSubtotal">AED 55</strong>
+                <span>LINE TOTAL</span>
+              </div>
+            </div>
+
+            <!-- product specifications — populated from the card's data-* mapping -->
+            <div class="co-specs" id="coSpecs" hidden>
+              <p class="co-specs-title">PIECE DETAILS</p>
+              <dl class="co-spec-list">
+                <div class="co-spec-row" id="coSpecFabricRow"><dt id="coSpecFabricLabel">Fabric</dt><dd id="coSpecFabric">—</dd></div>
+                <div class="co-spec-row" id="coSpecSizeRow"><dt>Size</dt><dd id="coSpecSize">—</dd></div>
+                <div class="co-spec-row" id="coSpecFeaturesRow"><dt>Features</dt><dd id="coSpecFeatures">—</dd></div>
+              </dl>
+            </div>
+
+            <div class="co-totals">
+              <div><span>Subtotal</span><span id="coSubtotalRow">AED 55</span></div>
+              <div><span>Delivery</span><span class="co-free">COMPLIMENTARY</span></div>
+              <div class="co-grand"><span>TOTAL</span><span id="coTotal">AED 55</span></div>
+            </div>
+
+            <p class="co-legend">DELIVERY DETAILS</p>
+            <div class="co-grid">
+              <div class="co-field">
+                <label for="coFieldName">FULL NAME</label>
+                <input id="coFieldName" name="coName" type="text" placeholder="e.g. Ayesha Khan" autocomplete="name" required />
+              </div>
+              <div class="co-field">
+                <label for="coFieldEmail">EMAIL</label>
+                <input id="coFieldEmail" name="coEmail" type="email" placeholder="you@example.com" autocomplete="email" required />
+              </div>
+              <div class="co-field">
+                <label for="coFieldPhone">MOBILE NUMBER</label>
+                <input id="coFieldPhone" name="coPhone" type="tel" inputmode="tel" placeholder="+971 55 428 5498" autocomplete="tel" data-default-dial="+971" aria-describedby="coPhoneHint" required />
+                <p class="co-field-hint" id="coPhoneHint">UAE / Dubai default (+971) · 9-digit mobile, e.g. +971 55 428 5498</p>
+              </div>
+              <div class="co-field">
+                <label for="coFieldCity">EMIRATE / CITY</label>
+                <input id="coFieldCity" name="coCity" type="text" placeholder="Dubai" value="Dubai" autocomplete="address-level2" required />
+              </div>
+              <div class="co-field co-span">
+                <label for="coFieldAddress">DELIVERY ADDRESS</label>
+                <input id="coFieldAddress" name="coAddress" type="text" placeholder="Building, street, landmark" autocomplete="street-address" required />
+              </div>
+              <div class="co-field co-span">
+                <label for="coFieldCountry">COUNTRY</label>
+                <input id="coFieldCountry" name="coCountry" type="text" value="United Arab Emirates" autocomplete="country-name" required />
+              </div>
+            </div>
+
+            <p class="co-legend" style="margin-top: 14px;">PAYMENT METHOD</p>
+            <div class="co-pay-row">
+              <label class="co-pay"><input type="radio" name="coPayment" value="cod" checked /> Cash on Delivery</label>
+              <label class="co-pay"><input type="radio" name="coPayment" value="stripe" /> Pay Online / Card / Apple Pay / Google Pay</label>
+            </div>
+
+            <button class="co-pay-btn" id="coPayButton" type="submit">PLACE ORDER — AED 55</button>
+            <p class="co-secure-note">ENCRYPTED CHECKOUT · SERVER-SIDE PRICE VERIFICATION · FREE DELIVERY ACROSS THE UAE</p>
+          </form>
+          <p class="co-note" id="coNote"></p>
+          <p class="co-help">
+            <span>Questions about this order?</span>
+            <a class="co-whatsapp" id="coWhatsApp" href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" data-faee-whatsapp="product">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+                <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+              </svg>
+              <span>Chat on WhatsApp</span>
+            </a>
+          </p>
+        </div>
+
+        <!-- STEP 2 — order confirmation -->
+        <div class="co-done" id="coDoneView" hidden>
+          <div class="co-done-seal" aria-hidden="true">✓</div>
+          <h2 class="co-done-title">Order <em>Confirmed</em></h2>
+          <p class="co-done-order">ORDER No. <strong id="coOrderId">FAEE-····-XXXXXXXX</strong></p>
+          <p class="co-done-summary" id="coDoneSummary">Your piece is being prepared for dispatch.</p>
+          <p class="co-done-note">Our team will reach out shortly to arrange delivery. Track your order live with the number above.</p>
+          <div class="co-done-actions" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+            <a class="co-continue" id="coTrackLink" href="track.html">Track This Order</a>
+            <button class="co-continue" id="coContinue" type="button">Continue Shopping</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PRODUCT DETAIL VIEW — luxury slide-over drawer ============ -->
+  <div class="pd-modal" id="productDetail" aria-hidden="true">
+    <div class="pd-backdrop" data-pd-close></div>
+
+    <aside class="pd-panel" role="dialog" aria-modal="true" aria-labelledby="pdName">
+      <button class="pd-close" id="pdClose" type="button" aria-label="Close product view">✕</button>
+
+      <div class="pd-media">
+        <img id="pdImg" src="" alt="Product detail" />
+        <span class="pd-flag" id="pdFlag"></span>
+      </div>
+
+      <div class="pd-body">
+        <p class="pd-crumb" id="pdCrumb">—</p>
+        <h2 class="pd-name" id="pdName">—</h2>
+        <p class="pd-price">AED <strong id="pdPrice">0</strong></p>
+        <p class="pd-sku" id="pdSku" hidden>SKU · —</p>
+
+        <div class="pd-rule" role="presentation"></div>
+
+        <p class="pd-desc" id="pdDesc">—</p>
+
+        <dl class="pd-specs" id="pdSpecs">
+          <div class="pd-spec-row" id="pdSpecMaterialRow">
+            <dt id="pdSpecMaterialLabel">Material</dt>
+            <dd id="pdSpecMaterial">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecSizeRow">
+            <dt>Fit / Size</dt>
+            <dd id="pdSpecSize">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecAgeRow" hidden>
+            <dt>Age Group</dt>
+            <dd id="pdSpecAge">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecLengthRow" hidden>
+            <dt>Length</dt>
+            <dd id="pdSpecLength">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecSleeveRow" hidden>
+            <dt>Sleeves</dt>
+            <dd id="pdSpecSleeve">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecFeaturesRow">
+            <dt>Features</dt>
+            <dd id="pdSpecFeatures">—</dd>
+          </div>
+          <div class="pd-spec-row" id="pdSpecDimsRow" hidden>
+            <dt>Dimensions</dt>
+            <dd id="pdSpecDims">—</dd>
+          </div>
+        </dl>
+
+        <!-- Size options live ONLY here — the outer card stays minimal -->
+        <div class="pd-size-picker" id="pdSizePicker">
+          <span class="pd-size-picker-label">SELECT SIZE</span>
+          <div id="pdSizeOptions"></div>
+        </div>
+
+        <div class="pd-actions">
+          <button class="pd-add" id="pdAdd" type="button">ADD TO CART</button>
+          <button class="pd-buy" id="pdBuy" type="button">BUY NOW</button>
+        </div>
+
+        <a class="pd-whatsapp" id="pdWhatsApp" href="https://wa.me/971554285498?text=Hi%20FAEE%2C%20I%20have%20a%20question%20about%20an%20order." target="_blank" rel="noopener noreferrer" data-faee-whatsapp="product" aria-label="Ask FAEE about this piece on WhatsApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+            <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.7-1.2A9 9 0 1 0 12 3z"></path>
+            <path d="M8.7 9.3c.3 2.6 3.4 5.6 6 6l1.5-1.5-2.2-1.1-1 .7c-1-.5-2-1.5-2.4-2.4l.7-1-1.1-2.2z"></path>
+          </svg>
+          <span>Ask about this piece on WhatsApp</span>
+        </a>
+
+        <p class="pd-note">HAND-FINISHED | COMPLIMENTARY DELIVERY ACROSS THE UAE</p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ============ TOAST ============ -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Pay Online / Card / Apple Pay / Google Pay -->
+  <script src="store/phone.js?v=1"></script>
+  <script src="store/social.js?v=1"></script>
+  <script src="script.js?v=7"></script>
+  <!-- storefront core + boutique ⇄ API link layer (live checkout) -->
+  <script src="store/api.js?v=19"></script>
+  <script src="store/link.js"></script>
+</body>
+</html>
