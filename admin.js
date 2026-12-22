@@ -689,12 +689,8 @@
          hint first avoids probing /api/health on a static frontend port,
          which would log a noisy 404 in the browser console. */
       if (!found && same && !expired()) {
-        const port = await readPortHint(same, deadline);
-        if (port) {
-          if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1") { found = ""; } else { found = await tryOne(`:${port}`); if (!found) found = await tryOne(`:${port}`); }
-        }
-      }
-      if (!found) found = await tryOne(stored);
+        const port = (location.hostname === "localhost" || location.hostname === "127.0.0.1") ? await readPortHint(same, deadline) : "";
+        if ((location.hostname === "localhost" || location.hostname === "127.0.0.1") && port) { found = await tryOne(`:${port}`); }
       if (!found) found = await tryOne(same);
       if (!found) found = await tryOne('');
       if (!found) found = await tryOne('');
