@@ -49,8 +49,8 @@
 
   const stripBase = (value) => String(value || '').replace(/\/+$/, '');
   const localBases = (port) => [
-    `http://localhost:${port}`,
-    `http://127.0.0.1:${port}`,
+    `:${port}`,
+    `:${port}`,
   ];
 
   /* file:// and sandboxed frames report a null origin — never probe them. */
@@ -66,7 +66,7 @@
 
   const SAME_ORIGIN = sameOriginBase();
   const EXPLICIT_BASE = window.FAEE_API_BASE ? stripBase(window.FAEE_API_BASE) : null;
-  const LOCAL_BACKEND = `http://localhost:${DEV_PORT}`;
+  const LOCAL_BACKEND = `:${DEV_PORT}`;
   const TOKEN_KEY = 'faee_token';
   const USER_KEY = 'faee_user';
   const BAG_KEY = 'faee_bag_v1';
