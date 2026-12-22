@@ -3,27 +3,27 @@
    Dependency-free dashboard controller for admin.html.
 
    Security & data flow:
-   · Admin sign-in goes through POST /api/admin/login (credentials are
+   Â· Admin sign-in goes through POST /api/admin/login (credentials are
      verified on the server against faee-backend/.env). Only responses
      carrying a strict role: "admin" user are accepted. The returned
      HS256 admin JWT is kept in MEMORY ONLY for the current page and
      sent as Authorization: Bearer on every admin request. It is never
      written to localStorage, sessionStorage or cookies, so the
      storefront cannot read it.
-   · Admin sessions are never auto-restored. Reloading, re-entering
+   Â· Admin sessions are never auto-restored. Reloading, re-entering
      admin.html or returning via back/forward (pageshow) always purges
      any legacy admin auth state and requires fresh Email + Password
      authentication.
-   · Sign-out revokes the token server-side (POST /api/auth/logout),
+   Â· Sign-out revokes the token server-side (POST /api/auth/logout),
      clears accessible auth cookies and every legacy admin auth key in
      localStorage/sessionStorage, then returns to the Admin login screen.
-   · Login fields are hardened by store/auth-guard.js: readonly until
+   Â· Login fields are hardened by store/auth-guard.js: readonly until
      the first gesture, autocomplete="new-password", data-lpignore and
      unique rotating names, with value="" on mount, focus, pageshow
      (including e.persisted) and sign-out.
-   · 401/403 responses immediately clear the local session and return
+   Â· 401/403 responses immediately clear the local session and return
      to the login gate â€” customer tokens never unlock this console.
-   · Every dashboard number is rendered from live API responses:
+   Â· Every dashboard number is rendered from live API responses:
        GET   /api/admin/overview
        GET   /api/admin/orders          (live orders)
        GET   /api/admin/archive         (History / Monthly Summary)
@@ -32,10 +32,10 @@
        PATCH /api/admin/orders/:id/archive   (Move to History / Restore)
        DELETE /api/admin/orders/:id          (Permanent Delete from History)
        PATCH /api/admin/orders/:id/eta
-   · Moving an order to History never deletes it: Shipped / Delivered rows
+   Â· Moving an order to History never deletes it: Shipped / Delivered rows
      leave Live Orders, keep their product + delivery details and stay in
      monthly analytics until an admin permanently deletes them from History.
-   · All dynamic strings are HTML-escaped before insertion.
+   Â· All dynamic strings are HTML-escaped before insertion.
    ============================================================ */
 
 (() => {
@@ -140,10 +140,10 @@
   const CATALOG_BACKUP_SEARCH_DEBOUNCE_MS = 140;
   const CATALOG_UPLOAD_TIMEOUT_MS = 180000;
   /* Smart quality-safe image pipeline (mirrors backend imageStorageService):
-     · files â‰¤ 4 MB and â‰¤ 2048 px longest side are uploaded untouched
-     · only very large (> 4 MB) or oversized (> 2048 px) photos are resized
+     Â· files â‰¤ 4 MB and â‰¤ 2048 px longest side are uploaded untouched
+     Â· only very large (> 4 MB) or oversized (> 2048 px) photos are resized
        to 2048 px max and re-encoded at 0.92 quality
-     · any optimization failure keeps the original file for upload */
+     Â· any optimization failure keeps the original file for upload */
   const IMAGE_OPTIMIZE_THRESHOLD_BYTES = 4 * 1024 * 1024;
   const IMAGE_MAX_DIMENSION = 2048;
   const IMAGE_OPTIMIZE_QUALITY = 0.92;
@@ -689,6 +689,7 @@
          hint first avoids probing /api/health on a static frontend port,
          which would log a noisy 404 in the browser console. */
       if (!found && same && !expired()) {
+        }
         const port = (location.hostname === "localhost" || location.hostname === "127.0.0.1") ? await readPortHint(same, deadline) : "";
         if ((location.hostname === "localhost" || location.hostname === "127.0.0.1") && port) { found = await tryOne(`:${port}`); }
       if (!found) found = await tryOne(same);
@@ -696,7 +697,7 @@
       if (!found) found = await tryOne('');
 
       return found ? rememberBase(found) : '';
-    })();
+  });
 
     try { return await resolvingBase; } finally { resolvingBase = null; }
   }
@@ -805,9 +806,9 @@
       if (typeof rawMessage === 'string') messageText = rawMessage;
       else if (rawMessage && typeof rawMessage === 'object') {
         if (typeof rawMessage.message === 'string') messageText = rawMessage.message;
-        else if (Array.isArray(rawMessage.errors)) messageText = rawMessage.errors.join(' · ');
+        else if (Array.isArray(rawMessage.errors)) messageText = rawMessage.errors.join(' Â· ');
       }
-      if (!messageText && payload && Array.isArray(payload.errors)) messageText = payload.errors.join(' · ');
+      if (!messageText && payload && Array.isArray(payload.errors)) messageText = payload.errors.join(' Â· ');
       const failure = new Error(messageText || `Request failed with status ${res.status}.`);
       failure.status = res.status;
       failure.code = (payload && payload.code) || 'request_failed';
@@ -1169,14 +1170,14 @@
         icon: ICONS.revenue,
         tone: 'is-gold',
         value: `${esc(money(k.total_revenue))}<span class="adm-kpi-unit">AED</span>`,
-        sub: `Live AED ${esc(money(k.live_revenue))} · Archived AED ${esc(money(k.archived_revenue))} · excludes cancelled`,
+        sub: `Live AED ${esc(money(k.live_revenue))} Â· Archived AED ${esc(money(k.archived_revenue))} Â· excludes cancelled`,
       }),
       kpiCard({
         label: 'Live Orders',
         icon: ICONS.orders,
         tone: 'is-blue',
         value: esc(count(k.live_orders)),
-        sub: `${esc(count(k.pending_processing))} pending · ${esc(count(k.in_transit))} in transit`,
+        sub: `${esc(count(k.pending_processing))} pending Â· ${esc(count(k.in_transit))} in transit`,
       }),
       kpiCard({
         label: 'Pending / Processing',
@@ -1190,14 +1191,14 @@
         icon: ICONS.archive,
         tone: 'is-gold',
         value: esc(count(archivedOrders)),
-        sub: `AED ${esc(money(k.archived_revenue))} archived revenue · ${esc(count(archivedDelivered))} delivered`,
+        sub: `AED ${esc(money(k.archived_revenue))} archived revenue Â· ${esc(count(archivedDelivered))} delivered`,
       }),
       kpiCard({
         label: 'Monthly Revenue',
         icon: ICONS.calendar,
         tone: 'is-green',
         value: `${esc(money(k.monthly_revenue))}<span class="adm-kpi-unit">AED</span>`,
-        sub: `${esc(monthlyLabel)} · ${esc(count(monthlyOrders))} ${plural(monthlyOrders, 'order', 'orders')} · ${esc(count(monthlyArchived))} archived`,
+        sub: `${esc(monthlyLabel)} Â· ${esc(count(monthlyOrders))} ${plural(monthlyOrders, 'order', 'orders')} Â· ${esc(count(monthlyArchived))} archived`,
       }),
       kpiCard({
         label: 'Delivered',
@@ -1216,8 +1217,8 @@
         label: 'COD vs Online',
         icon: ICONS.split,
         tone: 'is-gold',
-        value: `${esc(count(codCount))}<span class="adm-kpi-unit">COD</span> · ${esc(count(onlineCount))}<span class="adm-kpi-unit">Online</span>`,
-        sub: `COD AED ${esc(money(cod.amount))} · Online AED ${esc(money(online.amount))}`,
+        value: `${esc(count(codCount))}<span class="adm-kpi-unit">COD</span> Â· ${esc(count(onlineCount))}<span class="adm-kpi-unit">Online</span>`,
+        sub: `COD AED ${esc(money(cod.amount))} Â· Online AED ${esc(money(online.amount))}`,
         extra: splitBar,
       }),
     ].join('');
@@ -1241,7 +1242,7 @@
     const hasData = toNumber(ins.order_count) > 0;
     if (dom.insightMonthNote) {
       dom.insightMonthNote.textContent = ins.month_label
-        ? `${ins.month_label} · ${ins.is_current_month ? 'current month' : 'latest active month'}`
+        ? `${ins.month_label} Â· ${ins.is_current_month ? 'current month' : 'latest active month'}`
         : '';
     }
 
@@ -1273,7 +1274,7 @@
         cls: 'is-best',
         tag: 'Best Product',
         name: bp ? String(bp.name || 'FAEE Piece') : 'â€”',
-        meta: bp ? `${count(bp.units)} ${plural(toNumber(bp.units), 'piece', 'pieces')} · ${moneyFine(bp.revenue)}` : (hasData ? 'No product-level sales recorded' : 'No product sales yet'),
+        meta: bp ? `${count(bp.units)} ${plural(toNumber(bp.units), 'piece', 'pieces')} Â· ${moneyFine(bp.revenue)}` : (hasData ? 'No product-level sales recorded' : 'No product sales yet'),
         extra: bp && bp.category_label ? String(bp.category_label) : '',
         title: bp ? String(bp.name || '') : '',
       }),
@@ -1281,7 +1282,7 @@
         cls: 'is-slow',
         tag: 'Slower Product',
         name: sp ? String(sp.name || 'FAEE Piece') : (hasData && bp ? 'Only one product sold' : 'â€”'),
-        meta: sp ? `${count(sp.units)} ${plural(toNumber(sp.units), 'piece', 'pieces')} · ${moneyFine(sp.revenue)}` : (hasData && bp ? 'No slower mover to flag this month' : 'No product sales yet'),
+        meta: sp ? `${count(sp.units)} ${plural(toNumber(sp.units), 'piece', 'pieces')} Â· ${moneyFine(sp.revenue)}` : (hasData && bp ? 'No slower mover to flag this month' : 'No product sales yet'),
         extra: sp && sp.category_label ? String(sp.category_label) : '',
         title: sp ? String(sp.name || '') : '',
       }),
@@ -1289,7 +1290,7 @@
         cls: 'is-best',
         tag: 'Top Category',
         name: bc ? String(bc.label || 'Accessories') : 'â€”',
-        meta: bc ? `${count(bc.units)} ${plural(toNumber(bc.units), 'piece', 'pieces')} · ${esc(String(clampPct(bc.pct)))}% of month revenue` : (hasData ? 'No category sales recorded' : 'No category sales yet'),
+        meta: bc ? `${count(bc.units)} ${plural(toNumber(bc.units), 'piece', 'pieces')} Â· ${esc(String(clampPct(bc.pct)))}% of month revenue` : (hasData ? 'No category sales recorded' : 'No category sales yet'),
         extra: bc ? moneyFine(bc.revenue) : '',
       }),
       insightTile({
@@ -1297,7 +1298,7 @@
         tag: 'Slower Category',
         name: sc ? String(sc.label || 'Accessories') : (zeroNames.length ? `${zeroNames.length} ${plural(zeroNames.length, 'category', 'categories')} with no sales` : (hasData ? 'All categories selling' : 'â€”')),
         meta: sc
-          ? `${count(sc.units)} ${plural(toNumber(sc.units), 'piece', 'pieces')} · ${moneyFine(sc.revenue)}`
+          ? `${count(sc.units)} ${plural(toNumber(sc.units), 'piece', 'pieces')} Â· ${moneyFine(sc.revenue)}`
           : (zeroNames.length
             ? `${zeroNames.slice(0, 3).join(', ')}${zeroNames.length > 3 ? ` +${zeroNames.length - 3} more` : ''}`
             : (hasData ? 'Every category recorded at least one sale' : 'No category sales yet')),
@@ -1333,7 +1334,7 @@
     const grandRevenue = rows.reduce((sum, r) => sum + toNumber(r.revenue), 0);
     const grandOrders = rows.reduce((sum, r) => sum + toNumber(r.orders), 0);
     if (dom.monthlyTotalNote) {
-      dom.monthlyTotalNote.textContent = `${count(rows.length)} ${plural(rows.length, 'month', 'months')} · ${count(grandOrders)} ${plural(grandOrders, 'order', 'orders')} · AED ${money(grandRevenue)}`;
+      dom.monthlyTotalNote.textContent = `${count(rows.length)} ${plural(rows.length, 'month', 'months')} Â· ${count(grandOrders)} ${plural(grandOrders, 'order', 'orders')} Â· AED ${money(grandRevenue)}`;
     }
 
     const ordered = rows.slice().reverse();
@@ -1348,7 +1349,7 @@
       const share = clampPct(m.share_pct);
       const mom = m.mom_pct == null ? '' : momPill(m.mom_pct, 'adm-mom-inline');
       const label = String(m.label || monthLabelFromKey(key));
-      const cancelledNote = cancelledOrders > 0 ? ` · ${count(cancelledOrders)} cancelled` : '';
+      const cancelledNote = cancelledOrders > 0 ? ` Â· ${count(cancelledOrders)} cancelled` : '';
       return `<tr data-month-row="${esc(key)}"${isCurrent ? ' class="is-current-month"' : ''}>
         <td>
           <span class="adm-month-name">${esc(label)}</span>${isCurrent ? '<span class="adm-tag-current">This month</span>' : ''}
@@ -1356,7 +1357,7 @@
         </td>
         <td>
           <span class="adm-money">${esc(count(orders))}</span>
-          <span class="adm-cell-sub">${esc(count(liveOrders))} live · ${esc(count(archOrders))} archived${esc(cancelledNote)}</span>
+          <span class="adm-cell-sub">${esc(count(liveOrders))} live Â· ${esc(count(archOrders))} archived${esc(cancelledNote)}</span>
         </td>
         <td>
           <span class="adm-money">${esc(money(revenue))}</span>
@@ -1452,7 +1453,7 @@
       const label = String(rows[i].label || monthLabelFromKey(rows[i].month_key) || '');
       const liveH = live[i] > 0 ? Math.max(1.5, Math.min(plotH, (live[i] / maxR) * plotH)) : 0;
       const archH = arch[i] > 0 ? Math.max(1.5, (arch[i] / maxR) * plotH) : 0;
-      const tip = `${label} · Live AED ${money(live[i])} · Archived AED ${money(arch[i])} · ${count(ords[i])} ${plural(ords[i], 'order', 'orders')}`;
+      const tip = `${label} Â· Live AED ${money(live[i])} Â· Archived AED ${money(arch[i])} Â· ${count(ords[i])} ${plural(ords[i], 'order', 'orders')}`;
       let cursor = baseY;
       if (liveH > 0) {
         const h = Math.max(1, Math.min(liveH, cursor - padT));
@@ -1468,7 +1469,7 @@
       }
       const oy = baseY - (ords[i] / maxO) * plotH;
       points.push(`${cx.toFixed(1)},${oy.toFixed(1)}`);
-      dots.push(`<circle class="adm-ord-dot" cx="${cx.toFixed(1)}" cy="${oy.toFixed(1)}" r="${n > 24 ? '3' : '3.8'}"><title>${esc(label)} · ${esc(count(ords[i]))} ${plural(ords[i], 'order', 'orders')}</title></circle>`);
+      dots.push(`<circle class="adm-ord-dot" cx="${cx.toFixed(1)}" cy="${oy.toFixed(1)}" r="${n > 24 ? '3' : '3.8'}"><title>${esc(label)} Â· ${esc(count(ords[i]))} ${plural(ords[i], 'order', 'orders')}</title></circle>`);
     }
 
     const xLabels = [];
@@ -1542,11 +1543,11 @@
       const label = String(rows[i].label || '');
       const revH = revs[i] > 0 ? Math.max(2, (revs[i] / maxR) * plotH) : 0;
       if (revH > 0) {
-        bars.push(`<rect class="adm-bar" x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - revH).toFixed(1)}" width="${barW.toFixed(1)}" height="${revH.toFixed(1)}" rx="${Math.min(4, barW / 2).toFixed(1)}"><title>${esc(label)} · AED ${esc(money(revs[i]))} revenue</title></rect>`);
+        bars.push(`<rect class="adm-bar" x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - revH).toFixed(1)}" width="${barW.toFixed(1)}" height="${revH.toFixed(1)}" rx="${Math.min(4, barW / 2).toFixed(1)}"><title>${esc(label)} Â· AED ${esc(money(revs[i]))} revenue</title></rect>`);
       }
       const oy = baseY - (ords[i] / maxO) * plotH;
       points.push(`${cx.toFixed(1)},${oy.toFixed(1)}`);
-      dots.push(`<circle class="adm-ord-dot" cx="${cx.toFixed(1)}" cy="${oy.toFixed(1)}" r="${n > 36 ? '2.4' : '3.6'}"><title>${esc(label)} · ${esc(count(ords[i]))} ${ords[i] === 1 ? 'order' : 'orders'}</title></circle>`);
+      dots.push(`<circle class="adm-ord-dot" cx="${cx.toFixed(1)}" cy="${oy.toFixed(1)}" r="${n > 36 ? '2.4' : '3.6'}"><title>${esc(label)} Â· ${esc(count(ords[i]))} ${ords[i] === 1 ? 'order' : 'orders'}</title></circle>`);
     }
 
     const xLabels = [];
@@ -1605,7 +1606,7 @@
 
     const payRow = (meterCls, dotCls, name, n, amount, pct) => `<div class="adm-pay-row">
         <span class="adm-pay-name"><i class="adm-dot ${dotCls}"></i>${esc(name)}</span>
-        <span class="adm-pay-num">${esc(count(n))} · ${esc(String(pct))}%</span>
+        <span class="adm-pay-num">${esc(count(n))} Â· ${esc(String(pct))}%</span>
         <span class="adm-pay-sub"><span>AED ${esc(money(amount))}</span><span>${esc(count(n))} ${n === 1 ? 'order' : 'orders'}</span></span>
         <span class="adm-pay-meter" aria-hidden="true"><span class="${meterCls}" style="width:${pct}%"></span></span>
       </div>`;
@@ -1648,7 +1649,7 @@
       return `<div class="adm-bar-row">
         <span class="adm-bar-label">${esc(label)}</span>
         <span class="adm-bar-track"><span class="adm-bar-fill" style="width:${width.toFixed(1)}%"></span></span>
-        <span class="adm-bar-value">${esc(count(units))}<small>· ${esc(String(clampPct(r.pct)))}%</small></span>
+        <span class="adm-bar-value">${esc(count(units))}<small>Â· ${esc(String(clampPct(r.pct)))}%</small></span>
       </div>`;
     }).join('')}</div>`;
   }
@@ -1681,7 +1682,7 @@
         return `<div class="adm-bar-row">
           <span class="adm-bar-label is-with-dot"><i class="adm-bar-dot" style="background:${color}"></i>${esc(statusLabel(r.status))}</span>
           <span class="adm-bar-track"><span class="adm-bar-fill is-${tone}" style="width:${width.toFixed(1)}%"></span></span>
-          <span class="adm-bar-value">${esc(count(n))}<small>· ${esc(String(clampPct(r.pct)))}%</small></span>
+          <span class="adm-bar-value">${esc(count(n))}<small>Â· ${esc(String(clampPct(r.pct)))}%</small></span>
         </div>`;
       }).join('')}</div>`;
   }
@@ -1857,7 +1858,7 @@
     }
     if (dom.ordersFootNote) {
       dom.ordersFootNote.textContent = state.orders.length
-        ? `Showing ${count(visible.length)} of ${count(state.orders.length)} live ${state.orders.length === 1 ? 'order' : 'orders'} · newest first · orders moved to History live in Monthly Summary`
+        ? `Showing ${count(visible.length)} of ${count(state.orders.length)} live ${state.orders.length === 1 ? 'order' : 'orders'} Â· newest first Â· orders moved to History live in Monthly Summary`
         : 'No live orders right now â€” new orders appear here automatically.';
     }
   }
@@ -1987,7 +1988,7 @@
     const top = s.topProduct;
     const topValue = top ? esc(String(top.name)) : 'â€”';
     const topSub = top
-      ? `${esc(count(top.units))} ${esc(plural(top.units, 'piece', 'pieces'))} · ${esc(moneyFine(top.revenue))}${s.topCategory ? ` · Top category: ${esc(s.topCategory.label)}` : ''}`
+      ? `${esc(count(top.units))} ${esc(plural(top.units, 'piece', 'pieces'))} Â· ${esc(moneyFine(top.revenue))}${s.topCategory ? ` Â· Top category: ${esc(s.topCategory.label)}` : ''}`
       : 'No product sales in this period';
     const historyCount = s.historyOrders.length;
 
@@ -1997,14 +1998,14 @@
         icon: ICONS.orders,
         tone: 'is-blue',
         value: esc(count(total)),
-        sub: `${esc(s.label)} · ${esc(count(s.liveOrders))} live · ${esc(count(historyCount))} in History${s.cancelledOrders > 0 ? ` · ${esc(count(s.cancelledOrders))} cancelled excluded` : ''}`,
+        sub: `${esc(s.label)} Â· ${esc(count(s.liveOrders))} live Â· ${esc(count(historyCount))} in History${s.cancelledOrders > 0 ? ` Â· ${esc(count(s.cancelledOrders))} cancelled excluded` : ''}`,
       }),
       kpiCard({
         label: 'Total Revenue',
         icon: ICONS.revenue,
         tone: 'is-gold',
         value: `${esc(money(s.revenue))}<span class="adm-kpi-unit">AED</span>`,
-        sub: `Non-cancelled orders · ${esc(s.label)}`,
+        sub: `Non-cancelled orders Â· ${esc(s.label)}`,
       }),
       kpiCard({
         label: 'Top Selling Product',
@@ -2018,8 +2019,8 @@
         label: 'COD vs Online',
         icon: ICONS.split,
         tone: 'is-violet',
-        value: `${esc(count(s.cod.count))}<span class="adm-kpi-unit">COD</span> · ${esc(count(s.online.count))}<span class="adm-kpi-unit">Online</span>`,
-        sub: `COD ${esc(moneyFine(s.cod.amount))} · Online ${esc(moneyFine(s.online.amount))}`,
+        value: `${esc(count(s.cod.count))}<span class="adm-kpi-unit">COD</span> Â· ${esc(count(s.online.count))}<span class="adm-kpi-unit">Online</span>`,
+        sub: `COD ${esc(moneyFine(s.cod.amount))} Â· Online ${esc(moneyFine(s.online.amount))}`,
         extra: splitBar,
       }),
     ].join('');
@@ -2031,7 +2032,7 @@
     const rows = summary.categories;
     if (dom.archiveCategoryNote) {
       dom.archiveCategoryNote.textContent = rows.length
-        ? `${count(summary.totalOrders)} ${plural(summary.totalOrders, 'order', 'orders')} · ${count(rows.length)} ${plural(rows.length, 'category', 'categories')}`
+        ? `${count(summary.totalOrders)} ${plural(summary.totalOrders, 'order', 'orders')} Â· ${count(rows.length)} ${plural(rows.length, 'category', 'categories')}`
         : summary.label;
     }
     if (!rows.length) {
@@ -2045,9 +2046,9 @@
       const share = pctOf(orders, totalOrders);
       const width = maxOrders > 0 ? Math.max(4, Math.min(100, (orders / maxOrders) * 100)) : 0;
       return `<div class="adm-bar-row">
-        <span class="adm-bar-label"><span class="adm-bar-name">${esc(r.label)}</span><small>${esc(count(r.units))} ${esc(plural(r.units, 'piece', 'pieces'))} · ${esc(moneyFine(r.revenue))}</small></span>
+        <span class="adm-bar-label"><span class="adm-bar-name">${esc(r.label)}</span><small>${esc(count(r.units))} ${esc(plural(r.units, 'piece', 'pieces'))} Â· ${esc(moneyFine(r.revenue))}</small></span>
         <span class="adm-bar-track"><span class="adm-bar-fill${i === 0 ? ' is-gold' : ''}" style="width:${width.toFixed(1)}%"></span></span>
-        <span class="adm-bar-value">${esc(count(orders))}<small>${esc(plural(orders, 'order', 'orders'))} · ${esc(String(share))}%</small></span>
+        <span class="adm-bar-value">${esc(count(orders))}<small>${esc(plural(orders, 'order', 'orders'))} Â· ${esc(String(share))}%</small></span>
       </div>`;
     }).join('')}</div>`;
   }
@@ -2072,7 +2073,7 @@
         </div>
         <div class="adm-ms-pay-figures">
           <strong>${esc(count(n))}</strong>
-          <span>${esc(plural(n, 'order', 'orders'))} · ${esc(moneyFine(amount))}</span>
+          <span>${esc(plural(n, 'order', 'orders'))} Â· ${esc(moneyFine(amount))}</span>
         </div>
       </div>`;
     host.innerHTML = `<div class="adm-ms-pay">
@@ -2140,7 +2141,7 @@
       </td>
       <td>
         <span class="adm-date-main">${esc(formatDate(historyDate))}</span>
-        <span class="adm-cell-sub">${esc(statusLabel(order.order_status))}${historyTime ? ` · ${esc(historyTime)}` : ''}</span>
+        <span class="adm-cell-sub">${esc(statusLabel(order.order_status))}${historyTime ? ` Â· ${esc(historyTime)}` : ''}</span>
       </td>
       <td>${payBadge(badge)}</td>
       <td class="adm-td-right"><span class="adm-money">${esc(money(order.total_amount))}</span></td>
@@ -2172,8 +2173,8 @@
     }
     if (dom.archiveCount) {
       dom.archiveCount.textContent = totalHistory
-        ? `Showing ${count(visible.length)} of ${count(totalHistory)} History ${plural(totalHistory, 'order', 'orders')} · ${s.label}`
-        : `0 orders in History · ${s.label}`;
+        ? `Showing ${count(visible.length)} of ${count(totalHistory)} History ${plural(totalHistory, 'order', 'orders')} Â· ${s.label}`
+        : `0 orders in History Â· ${s.label}`;
     }
     if (dom.archiveFootNote) {
       dom.archiveFootNote.textContent = totalHistory
@@ -2196,8 +2197,8 @@
     const summary = computeArchiveSummary(state.archiveMonth);
     if (dom.archiveRangeNote) {
       dom.archiveRangeNote.textContent = state.archiveMonth === 'all'
-        ? `All Months · ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`
-        : `${summary.label} · ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`;
+        ? `All Months Â· ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`
+        : `${summary.label} Â· ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`;
     }
     renderArchiveKpis(summary);
     renderArchiveCharts(summary);
@@ -2338,7 +2339,7 @@
     const archiveBanner = archived
       ? `<div class="adm-arch-banner" role="status">
           <div class="adm-arch-banner-text">
-            <strong>In History · Monthly Summary</strong>
+            <strong>In History Â· Monthly Summary</strong>
             <span>Moved to History${order.archived_at ? ` on ${esc(formatDateTime(order.archived_at))}` : ''}${order.archived_from_status ? ` from ${esc(statusLabel(order.archived_from_status))}` : ''}. Customer tracking and PDF bills keep working until you permanently delete it.</span>
           </div>
           <button class="adm-btn adm-btn-ghost adm-archive-restore" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="0" ${archBusy || deleting ? 'disabled' : ''}>${restoring ? 'Restoringâ€¦' : 'â†© Restore to Live Orders'}</button>
@@ -2365,7 +2366,7 @@
     const etaSection = `<section class="adm-drawer-section" aria-label="Shipping ETA">
         <div class="adm-drawer-section-head">
           <h3>Shipping ETA</h3>
-          <span class="adm-section-note">${esc(String(eta))} ${plural(eta, 'day', 'days')} · ships by ${esc(formatDate(order.estimated_ship_date))}</span>
+          <span class="adm-section-note">${esc(String(eta))} ${plural(eta, 'day', 'days')} Â· ships by ${esc(formatDate(order.estimated_ship_date))}</span>
         </div>
         <p class="adm-status-hint">Whole days from the order date (${MIN_ETA_DAYS}â€“${MAX_ETA_DAYS}). Saving updates the Live Orders table and the WhatsApp confirmation message.</p>
         <div class="adm-eta-editor${etaSaving ? ' is-saving' : ''}">
@@ -2431,7 +2432,7 @@
           ? `<div class="adm-detail">
               <span class="adm-detail-label">Moved to History</span>
               <span class="adm-detail-value">${esc(formatDate(order.archived_at))}</span>
-              <span class="adm-detail-sub">${esc(formatTime(order.archived_at) || 'â€”')}${order.archived_from_status ? ` · from ${esc(statusLabel(order.archived_from_status))}` : ''}</span>
+              <span class="adm-detail-sub">${esc(formatTime(order.archived_at) || 'â€”')}${order.archived_from_status ? ` Â· from ${esc(statusLabel(order.archived_from_status))}` : ''}</span>
             </div>`
           : ''}
       </div>
@@ -2443,7 +2444,7 @@
       <section class="adm-drawer-section" aria-label="Products">
         <div class="adm-drawer-section-head">
           <h3>Products</h3>
-          <span class="adm-section-note">${esc(count(qtyTotal))} ${qtyTotal === 1 ? 'piece' : 'pieces'} · ${esc(count(items.length))} ${items.length === 1 ? 'line' : 'lines'}</span>
+          <span class="adm-section-note">${esc(count(qtyTotal))} ${qtyTotal === 1 ? 'piece' : 'pieces'} Â· ${esc(count(items.length))} ${items.length === 1 ? 'line' : 'lines'}</span>
         </div>
         ${items.length
           ? `<ul class="adm-order-items">${items.map(drawerItemHtml).join('')}</ul>`
@@ -2481,7 +2482,7 @@
 
   function setDrawerHead(order) {
     if (dom.orderDrawerKicker) {
-      dom.orderDrawerKicker.textContent = order.archived ? 'History · Monthly Summary' : 'Live Order';
+      dom.orderDrawerKicker.textContent = order.archived ? 'History Â· Monthly Summary' : 'Live Order';
       dom.orderDrawerKicker.classList.toggle('is-archived', Boolean(order.archived));
     }
     if (dom.orderDrawerTitle) dom.orderDrawerTitle.textContent = order.archived ? 'History order details' : 'Order details';
@@ -4081,7 +4082,7 @@
         </div>
         <span class="adm-cat-sub">${desc}</span>
       </td>
-      <td><span class="adm-cat-cat">${cat}${sub ? ` · ${sub}` : ''}</span></td>
+      <td><span class="adm-cat-cat">${cat}${sub ? ` Â· ${sub}` : ''}</span></td>
       <td>${season}</td>
       <td>${price}</td>
       <td><span class="adm-cat-stock">${count(stock)} ${stock === 1 ? 'piece' : 'pieces'}</span></td>
@@ -4228,7 +4229,7 @@
     dom.catalogPagination.hidden = total <= pageSize;
     if (dom.catalogPageInfo) {
       dom.catalogPageInfo.textContent = total
-        ? `Page ${page} of ${pages} · ${count(total)} product${total === 1 ? '' : 's'}`
+        ? `Page ${page} of ${pages} Â· ${count(total)} product${total === 1 ? '' : 's'}`
         : 'No products';
     }
     const busy = Boolean(state.catalogBusy);
@@ -4319,7 +4320,7 @@
 
     if (dom.catalogBackupPageInfo) {
       dom.catalogBackupPageInfo.textContent = filtered.length
-        ? `Page ${page} of ${pages} · ${count(filtered.length)} saved`
+        ? `Page ${page} of ${pages} Â· ${count(filtered.length)} saved`
         : 'No saved products match this search';
     }
     if (dom.catalogBackupPagination) dom.catalogBackupPagination.hidden = filtered.length <= pageSize;
@@ -4593,11 +4594,11 @@
   }
 
   /* ---- Client-side image handling (smart, quality-safe) ----------------
-     · Files â‰¤ 4 MB and â‰¤ 2048 px longest side are uploaded byte-for-byte.
-     · Only very large (> 4 MB) or oversized (> 2048 px) photos are resized
+     Â· Files â‰¤ 4 MB and â‰¤ 2048 px longest side are uploaded byte-for-byte.
+     Â· Only very large (> 4 MB) or oversized (> 2048 px) photos are resized
        to 2048 px max and re-encoded at 0.92 quality (JPEG stays JPEG,
        PNG/WEBP become alpha-safe WEBP).
-     · The selected file + live preview are stored synchronously in state
+     Â· The selected file + live preview are stored synchronously in state
        BEFORE optimization starts; if optimization throws or is skipped the
        original file is still kept and uploaded. Everything surfaces inline. */
   function formatFileSize(bytes) {
@@ -4936,7 +4937,7 @@
     const allowedOriginal = CATALOG_IMAGE_ALLOWED_TYPES.includes(normalizedType);
     const displayName = file.name || 'image';
 
-    /* 1 · Live preview FIRST (object URL; FileReader fallback if needed). */
+    /* 1 Â· Live preview FIRST (object URL; FileReader fallback if needed). */
     let previewUrl = '';
     try { previewUrl = URL.createObjectURL(file); } catch { previewUrl = ''; }
     const pending = {
@@ -4972,7 +4973,7 @@
       }
     }
     if (dom.catalogImagePreviewMeta) {
-      dom.catalogImagePreviewMeta.textContent = `${displayName} · ${formatFileSize(file.size || 0)}`;
+      dom.catalogImagePreviewMeta.textContent = `${displayName} Â· ${formatFileSize(file.size || 0)}`;
     }
     if (dom.catalogImageClearBtn) dom.catalogImageClearBtn.hidden = false;
     if (dom.catalogImageUploadZone) {
@@ -4996,8 +4997,8 @@
         pending.decodeFailed = Boolean(optimized.decodeFailed);
 
         if (dom.catalogImagePreviewMeta) {
-          const dims = pending.width && pending.height ? ` · ${pending.width}Ã—${pending.height}px` : '';
-          dom.catalogImagePreviewMeta.textContent = `${pending.uploadName} · ${formatFileSize(pending.optimizedSize || pending.originalSize)}${dims}`;
+          const dims = pending.width && pending.height ? ` Â· ${pending.width}Ã—${pending.height}px` : '';
+          dom.catalogImagePreviewMeta.textContent = `${pending.uploadName} Â· ${formatFileSize(pending.optimizedSize || pending.originalSize)}${dims}`;
         }
         if (pending.optimized) {
           showCatalogImageStatus(
