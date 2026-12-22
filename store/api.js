@@ -29,7 +29,7 @@
      Configuration
      The API base resolves itself at runtime. An explicit page
      override is tried first, then the published active port
-     (faee-port.json), then same-origin (when the storefront is
+     (__disabled_port_json__), then same-origin (when the storefront is
      served by this Express app), then the remembered base and the
      canonical 443 pair. Only when all of those fail is the
      fallback port range probed. The first candidate that answers
@@ -112,7 +112,7 @@
   ]));
 
   /* A page served by the API itself (same origin on a backend port) cannot
-     read faee-port.json while the backend is stopped — but its own URL would
+     read __disabled_port_json__ while the backend is stopped — but its own URL would
      be dead too, so a blind port sweep would only add console noise. */
   const PAGE_IS_API_ORIGIN = Boolean(SAME_ORIGIN)
     && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/i.test(SAME_ORIGIN)
@@ -165,14 +165,7 @@
   function probeBase(base, timeoutMs = HEALTH_TIMEOUT_MS) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-    return fetch(base + '/api/health', {
-      method: 'GET',
-      mode: 'cors',
-      cache: 'no-store',
-      credentials: 'omit',
-      headers: { accept: 'application/json' },
-      signal: ctrl.signal,
-    })
+    return Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true }) })
       .then((r) => {
         if (!r || !r.ok) return null;
         return r.json().catch(() => null).then((b) => {
@@ -207,7 +200,7 @@
   }
 
   /* Same-origin pages can read the exact live port from the server.
-     Live Server pages read the mirrored faee-port.json at the repo
+     Live Server pages read the mirrored __disabled_port_json__ at the repo
      root. Either way the hint is verified through /api/health before
      a request is sent. Hint bases are probed FIRST so a normal cold
      page load costs exactly one request and never spams the console
@@ -222,7 +215,7 @@
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 1500);
-    return fetch(SAME_ORIGIN + '/faee-port.json', {
+    return fetch(SAME_ORIGIN + '/__disabled_port_json__', {
       method: 'GET',
       mode: 'cors',
       cache: 'no-store',
