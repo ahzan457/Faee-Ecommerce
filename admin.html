@@ -911,27 +911,7 @@ if (form.querySelector('input[type="password"], input[name*="password" i], #admi
   new MutationObserver(unlock).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['disabled', 'readonly', 'style', 'class'] });
 })();
 </script>
-<script>
-/* FAEE_PERM_SUBMIT_GUARD */
-(() => {
-  const fixControls = () => {
-    document.querySelectorAll('form, input, textarea, select, button').forEach((el) => {
-      if (el.closest('.modal:not(.open):not(.active), .backdrop:not(.open):not(.active), .overlay:not(.open):not(.active)')) return;
-      el.disabled = false;
-      el.removeAttribute('disabled');
-      if (el.tagName !== 'BUTTON') {
-        el.readOnly = false;
-        el.removeAttribute('readonly');
-      }
-      el.style.pointerEvents = 'auto';
-    });
-  };
-  fixControls();
-  document.addEventListener('DOMContentLoaded', fixControls);
-  window.addEventListener('load', fixControls);
-  new MutationObserver(fixControls).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['disabled', 'readonly', 'class', 'style'] });
-})();
-</script>
+
 </body>
 </html>
 
@@ -942,8 +922,4 @@ input[type="email"], input[type="password"], form[id*="login"] input, form[id*="
 html, body, form, .auth-card, .login-card, .login-box { pointer-events: auto !important; }
 input, textarea, select { pointer-events: auto !important; user-select: text !important; -webkit-user-select: text !important; }
 .modal:not(.open):not(.active), .backdrop:not(.open):not(.active), .overlay:not(.open):not(.active) { pointer-events: none !important; }
-/* FAEE_PERM_FORM_UNLOCK */
-form, form * { pointer-events: auto !important; }
-button[type="submit"], [id*="login"] button, [id*="auth"] button { opacity: 1 !important; cursor: pointer !important; }
-.modal:not(.open):not(.active), .backdrop:not(.open):not(.active), .overlay:not(.open):not(.active), [class*="backdrop"]:not(.open):not(.active) { pointer-events: none !important; }
-</style>
+
