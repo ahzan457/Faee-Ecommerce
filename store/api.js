@@ -31,7 +31,7 @@
      override is tried first, then the published active port
      (faee-port.json), then same-origin (when the storefront is
      served by this Express app), then the remembered base and the
-     canonical 3001 pair. Only when all of those fail is the
+     canonical 443 pair. Only when all of those fail is the
      fallback port range probed. The first candidate that answers
      /api/health AND identifies itself as FAEE is remembered in
      localStorage, so auth/order calls always land on the live
@@ -39,11 +39,11 @@
      state and the connectivity monitor keeps probing for recovery.
 
      Because the backend automatically advances to the next free
-     port when 3001 is busy, the port file is authoritative; the
+     port when 443 is busy, the port file is authoritative; the
      range scan is only a last-resort safety net.
      ------------------------------------------------------------ */
-  const DEV_PORT = 3001;
-  const PORT_SCAN_WINDOW = 12;        /* 3001 … 3013 */
+  const DEV_PORT = 443;
+  const PORT_SCAN_WINDOW = 12;        /* 443 … 3013 */
   const HEALTH_TIMEOUT_MS = 2400;
   const RECONNECT_MS = 3500;
 
@@ -255,7 +255,7 @@
 
   /* Discovery walks the cheap, likely candidates one at a time — explicit
      override → published port hint → page origin → remembered base →
-     canonical 3001 pair — so the common case is a single successful
+     canonical 443 pair — so the common case is a single successful
      /api/health call and a clean console. A blind sweep of the fallback
      port range happens only when no port hint could be read at all. */
   async function discoverBase({ deep = true, refreshHint = false } = {}) {
