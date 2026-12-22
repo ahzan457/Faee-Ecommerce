@@ -17,5 +17,7 @@
   <div class="row" id="w480"><h3>480px (mobile)</h3><iframe src="lookbook.html"></iframe></div>
   <div class="row" id="w760"><h3>760px (tablet)</h3><iframe src="lookbook.html"></iframe></div>
   <div class="row" id="w1020"><h3>1020px (desktop 3-col)</h3><iframe src="lookbook.html"></iframe></div>
+
+<script>(function(){const kill=()=>{document.querySelectorAll("*").forEach(el=>{if(el.children.length>3)return;const t=(el.textContent||"").trim();if(t.length>0&&t.length<180&&/LIVE CATALOG IS CATCHING UP|SAVED BOUTIQUE EDIT/i.test(t)){el.style.setProperty("display","none","important");el.style.setProperty("visibility","hidden","important");el.remove();}});};kill();new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});})();</script>
 </body>
 </html>

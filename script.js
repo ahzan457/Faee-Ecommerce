@@ -4821,7 +4821,7 @@
     api.liveNotice(
       liveCatalogStatus.live
         ? 'Live catalog refresh paused — showing the latest loaded edit.'
-        : 'Live catalog is catching up — showing the saved boutique edit.',
+        : '',
       { sticky: true },
     );
   }

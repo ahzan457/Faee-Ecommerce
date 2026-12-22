@@ -236,5 +236,7 @@
   <script src="store/link.js" defer></script>
 
   <script src="lookbook.js?v=17" defer></script>
+
+<script>(function(){const kill=()=>{document.querySelectorAll("*").forEach(el=>{if(el.children.length>3)return;const t=(el.textContent||"").trim();if(t.length>0&&t.length<180&&/LIVE CATALOG IS CATCHING UP|SAVED BOUTIQUE EDIT/i.test(t)){el.style.setProperty("display","none","important");el.style.setProperty("visibility","hidden","important");el.remove();}});};kill();new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});})();</script>
 </body>
 </html>
