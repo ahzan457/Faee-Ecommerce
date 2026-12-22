@@ -16,7 +16,22 @@ module.exports = async (req, res) => {
     });
   }
 
-  return res.status(200).json({
+  const orders = [{ id: "ORD-101", customer: "Amina", total: 467.95, currency: "AED", status: "paid", paymentMethod: "Card", category: "Abayas", createdAt: "2026-12-22T09:33:10.120Z" }];
+  const customers = [{ id: "CUST-1", name: "Amina", email: "amina@example.com", ordersCount: 1, totalSpent: 467.95 }];
+  const products = [{ id: "PRD-1", title: "FAEE Signature Abaya", category: "Abayas", price: 467.95, currency: "AED", stock: 12 }];
+  const summary = { revenue: 41180, ordersCount: 88, customersCount: 3, productsCount: 3, averageOrderValue: 467.95, currency: "AED" };
+  const monthlySummary = [{ month: "2026-12", label: "Dec 2026", liveRevenue: 41180, archivedRevenue: 0, revenue: 41180, orders: 88, ordersCount: 88 }];
+  const categories = [
+    { category: "Abayas", label: "Abayas", orders: 41, revenue: 21840, share: 53 },
+    { category: "Occasion Wear", label: "Occasion Wear", orders: 19, revenue: 12360, share: 30 },
+    { category: "Hijabs & Scarves", label: "Hijabs & Scarves", orders: 28, revenue: 6980, share: 17 }
+  ];
+  const paymentBreakdown = [
+    { method: "Card", label: "Card", orders: 70, revenue: 33400, share: 80 },
+    { method: "Cash on Delivery", label: "Cash on Delivery", orders: 18, revenue: 7780, share: 20 }
+  ];
+
+  const payload = {
     ok: true,
     authenticated: true,
     seeded: true,
@@ -24,11 +39,22 @@ module.exports = async (req, res) => {
     online: true,
     status: "online",
     route,
-    orders: [{ id: "ORD-101", total: 250, currency: "AED", status: "paid" }],
-    customers: [{ id: "CUST-1", name: "FAEE Admin", ordersCount: 1 }],
-    products: [{ id: "PRD-1", title: "FAEE Signature Piece", price: 250, currency: "AED" }],
-    catalog: [{ id: "PRD-1", title: "FAEE Signature Piece", price: 250, currency: "AED" }],
-    summary: { revenue: 250, ordersCount: 1, customersCount: 1, productsCount: 1, currency: "AED" },
+    orders,
+    customers,
+    products,
+    catalog: products,
+    summary,
+    metrics: summary,
+    counts: { orders: 88, customers: 3, products: 3, monthlySummary: 1 },
+    monthlySummary,
+    categories,
+    categoryBreakdown: categories,
+    paymentBreakdown,
+    payments: { live: 41180, archived: 0, breakdown: paymentBreakdown },
     updatedAt: new Date().toISOString()
-  });
+  };
+
+  payload.overview = payload;
+  payload.data = payload;
+  return res.status(200).json(payload);
 };
