@@ -932,6 +932,9 @@ if (form.querySelector('input[type="password"], input[name*="password" i], #admi
   new MutationObserver(fixControls).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['disabled', 'readonly', 'class', 'style'] });
 })();
 </script>
+<!-- FAEE_FINAL_UNLOCK -->
+<style>html,body,form,form *,#adminLogin,#adminLoginForm,#adminEmail,#adminPassword,#adminLoginBtn{pointer-events:auto!important;user-select:text!important;-webkit-user-select:text!important;opacity:1!important}</style>
+<script>(()=>{const fix=()=>{document.querySelectorAll("input,textarea,button,select").forEach(e=>{e.disabled=false;e.removeAttribute("disabled");if(e.tagName!=="BUTTON"){e.readOnly=false;e.removeAttribute("readonly");}})};fix();new MutationObserver(fix).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["disabled","readonly","class","style"]});})();</script>
 </body>
 </html>
 
