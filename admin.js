@@ -691,8 +691,7 @@
       if (!found && same && !expired()) {
         const port = await readPortHint(same, deadline);
         if (port) {
-          found = await tryOne(`http://localhost:${port}`);
-          if (!found) found = await tryOne(`http://127.0.0.1:${port}`);
+          if (location.hostname !== "localhost" && location.hostname !== "127.0.0.1") { found = ""; } else { found = await tryOne(`http://localhost:${port}`); if (!found) found = await tryOne(`http://127.0.0.1:${port}`); }
         }
       }
       if (!found) found = await tryOne(stored);
