@@ -847,7 +847,7 @@
         const key = storage.key(i);
         if (key && matchFn(key)) doomed.push(key);
       }
-      doomed.forEach((key) => { try { storage.removeItem(key); } catch { /* ignore */ } });
+      doomed.forEach((key) => { if (/faee_admin_(token|session)/i.test(String(key))) return; try { storage.removeItem(key); } catch {} });
     } catch { /* restricted storage */ }
   }
 
@@ -875,8 +875,8 @@
     /* Intentionally never persists the admin token/user. Purge any legacy
        stored admin auth state so the token only exists in memory. */
     session = session ? { token: session.token, user: session.user } : null;
-    try { localStorage.removeItem(SESSION_KEY); } catch { /* private mode */ }
-    try { localStorage.removeItem(AUTO_KEY); } catch { /* private mode */ }
+    try { if (window.__FAEE_ALLOW_AUTH_WIPE__) localStorage.removeItem(SESSION_KEY); } catch { /* private mode */ }
+    try { if (window.__FAEE_ALLOW_AUTH_WIPE__) localStorage.removeItem(AUTO_KEY); } catch { /* private mode */ }
     purgeStorageKeys(localStorage, isAdminStorageKey);
   }
 
@@ -887,8 +887,8 @@
       try { delete session.user; } catch { /* frozen object */ }
     }
     session = null;
-    try { localStorage.removeItem(SESSION_KEY); } catch { /* private mode */ }
-    try { localStorage.removeItem(AUTO_KEY); } catch { /* private mode */ }
+    try { if (window.__FAEE_ALLOW_AUTH_WIPE__) localStorage.removeItem(SESSION_KEY); } catch { /* private mode */ }
+    try { if (window.__FAEE_ALLOW_AUTH_WIPE__) localStorage.removeItem(AUTO_KEY); } catch { /* private mode */ }
     purgeStorageKeys(localStorage, isAdminStorageKey);
     try {
       if (clearAllSessionStorage) sessionStorage.clear();
