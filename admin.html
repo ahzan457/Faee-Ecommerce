@@ -68,7 +68,6 @@
               data-form-type="other"
               data-faee-auth-field="admin"
               data-faee-name-base="admin_email"
-              readonly
               placeholder="Enter admin email"
               required
             />
@@ -92,7 +91,6 @@
                 data-form-type="other"
                 data-faee-auth-field="admin"
                 data-faee-name-base="admin_password"
-                readonly
                 placeholder="Enter your admin password"
                 required
               />
@@ -896,10 +894,31 @@ if (form.querySelector('input[type="password"], input[name*="password" i], #admi
 }, true);
 })();
 </script>
+<script>
+/* FAEE_PERMANENT_INPUT_GUARD */
+(() => {
+  const unlock = () => {
+    document.querySelectorAll('input, textarea').forEach((el) => {
+      el.disabled = false;
+      el.readOnly = false;
+      el.removeAttribute('disabled');
+      el.removeAttribute('readonly');
+      el.style.pointerEvents = 'auto';
+      el.style.userSelect = 'text';
+    });
+  };
+  unlock();
+  new MutationObserver(unlock).observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ['disabled', 'readonly', 'style', 'class'] });
+})();
+</script>
 </body>
 </html>
 
 <style>
 /* FAEE_ADMIN_INPUT_UNLOCK */
 input[type="email"], input[type="password"], form[id*="login"] input, form[id*="auth"] input { pointer-events: auto !important; user-select: text !important; -webkit-user-select: text !important; position: relative; z-index: 5; }
+/* FAEE_PERMANENT_INPUT_UNLOCK */
+html, body, form, .auth-card, .login-card, .login-box { pointer-events: auto !important; }
+input, textarea, select { pointer-events: auto !important; user-select: text !important; -webkit-user-select: text !important; }
+.modal:not(.open):not(.active), .backdrop:not(.open):not(.active), .overlay:not(.open):not(.active) { pointer-events: none !important; }
 </style>
