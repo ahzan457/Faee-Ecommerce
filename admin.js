@@ -553,7 +553,7 @@
      API base discovery + fetch wrapper
      Tries explicit override â†’ faee-port.json hint (same origin) â†’
      remembered base â†’ page origin (when the Express server serves
-     admin.html) â†’ canonical localhost:443 pair. The first /api/health that
+     admin.html) â†’ canonical  pair. The first /api/health that
      identifies itself as FAEE wins and is remembered.
      ------------------------------------------------------------ */
   let resolvingBase = null;
