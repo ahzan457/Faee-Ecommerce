@@ -24,7 +24,7 @@ module.exports = async (req, res) => {
   try {
     return await proxyRequest(req, res, {
       prefixes: ['/api/health'],
-      timeoutMs: 8000,
+      timeoutMs: 30000,
     });
   } catch (error) {
     if (!res.headersSent) res.setHeader('Cache-Control', 'no-store, max-age=0');
