@@ -47,6 +47,17 @@ function mapDatabaseError(err) {
     );
   }
 
+  /* Schema drift / pending migration: never leak a generic 500 to checkout
+     or admin writes. The server log carries the exact Postgres detail. */
+  if (['42883', '42P01', '42703', 'PGRST202', 'PGRST205'].includes(pgCode)) {
+    console.error(`⌘ Database schema mismatch [${pgCode}]: ${pgDetail}`);
+    return new ApiError(
+      503,
+      'The store database schema is not ready — please try it again in a moment.',
+      'database_schema_mismatch',
+    );
+  }
+
   switch (pgCode) {
     case '23505':                          // unique_violation
       return ApiError.conflict('That record already exists', 'duplicate_record');

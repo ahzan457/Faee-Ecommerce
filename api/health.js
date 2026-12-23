@@ -27,7 +27,8 @@ module.exports = async (req, res) => {
       timeoutMs: 30000,
     });
   } catch (error) {
-    if (!res.headersSent) res.setHeader('Cache-Control', 'no-store, max-age=0');
+    if (res.headersSent) return res.end();
+    res.setHeader('Cache-Control', 'no-store, max-age=0');
     return res.status(502).json({
       ok: false,
       success: false,

@@ -261,6 +261,7 @@ create table if not exists public.subscribers (
 create or replace function public.faee_generate_order_number()
 returns text
 language plpgsql
+set search_path = public, extensions
 as $$
 declare
   v_candidate text;
@@ -292,7 +293,7 @@ create or replace function public.faee_price_lines(
 )
 returns jsonb
 language plpgsql
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_item     jsonb;
@@ -364,7 +365,7 @@ create or replace function public.quote_order(
 returns json
 language plpgsql
 security invoker
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_priced   jsonb;
@@ -402,7 +403,7 @@ create or replace function public.create_cod_order(
 returns json
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_priced        jsonb;
@@ -495,7 +496,7 @@ create or replace function public.create_stripe_pending_order(
 returns json
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_priced        jsonb;
@@ -581,7 +582,7 @@ create or replace function public.attach_stripe_session_id(
 returns json
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_order_number text;
@@ -626,7 +627,7 @@ create or replace function public.cancel_stripe_pending_order(
 returns json
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_order_number text;
@@ -659,7 +660,7 @@ create or replace function public.finalize_stripe_order(
 returns json
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 declare
   v_order       public.orders%rowtype;
@@ -765,7 +766,7 @@ create or replace function public.place_order(
 returns json
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   return public.create_cod_order(p_user_id, p_items, p_customer, p_shipping);

@@ -110,7 +110,7 @@ function mapRpcError(err) {
     return ApiError.conflict('The payment order is no longer pending', 'stripe_order_not_pending');
   }
   if (msg.includes('order_number_generation_failed')) {
-    return new ApiError(500, 'Order could not be created — please retry', 'order_number_failed');
+    return new ApiError(503, 'Orders are temporarily unavailable — please retry', 'order_number_failed');
   }
   return null;
 }
@@ -257,6 +257,10 @@ function mapStripeError(err) {
 
 /*---- POST /api/payments/create-checkout-session ----*/
 const createCheckoutSession = async (req, res) => {
+  if (!req || !req.user || !req.user.id) {
+    throw ApiError.unauthorized('Authentication required - please sign in again');
+  }
+
   requireGateway();
 
   const { items, customer, shipping } = buildCheckoutPayload(req);
@@ -368,6 +372,10 @@ const stripeWebhook = async (req, res) => {
 
 /*---- GET /api/payments/session-status?session_id=cs_… ----*/
 const sessionStatus = async (req, res) => {
+  if (!req || !req.user || !req.user.id) {
+    throw ApiError.unauthorized('Authentication required - please sign in again');
+  }
+
   requireGateway();
 
   const sessionId = String(req.query.session_id || req.query.sessionId || '').trim();

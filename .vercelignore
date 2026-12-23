@@ -1,0 +1,10 @@
+# Never upload local backend/storefront secrets to a Vercel deployment.
+.env
+.env.*
+!.env.example
+faee-backend/.env
+faee-backend/.env.*
+!faee-backend/.env.example
+faee-backend/data
+faee-backend/backups
+faee-backend/uploads

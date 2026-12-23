@@ -45,7 +45,7 @@ function mapOrderError(err) {
     return ApiError.unprocessable('A single order must contain between 1 and 30 pieces', 'bag_size_invalid');
   }
   if (msg.includes('order_number_generation_failed')) {
-    return new ApiError(500, 'Order could not be placed — please retry', 'order_number_failed');
+    return new ApiError(503, 'Orders are temporarily unavailable — please retry', 'order_number_failed');
   }
   return null; // fall through to generic mapping
 }
@@ -97,6 +97,10 @@ async function runOrderRpc(rpcName, payload) {
 
 /*---- Cash on Delivery — the only order type this controller writes ----*/
 async function placeCodOrder(req) {
+  if (!req || !req.user || !req.user.id) {
+    throw ApiError.unauthorized('Authentication required - please sign in again');
+  }
+
   const { items, customer, shipping } = buildCheckoutPayload(req);
 
   const order = await runOrderRpc('create_cod_order', {
@@ -105,6 +109,10 @@ async function placeCodOrder(req) {
     p_customer: customer,
     p_shipping: shipping,
   });
+
+  if (!order || typeof order !== 'object' || !order.order_id) {
+    throw new ApiError(502, 'Your order could not be confirmed - please retry', 'order_confirmation_failed');
+  }
 
   return order;
 }
