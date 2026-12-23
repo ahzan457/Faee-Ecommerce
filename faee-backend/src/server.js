@@ -469,11 +469,15 @@ async function start() {
   return server;
 }
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
-
-/* Exported for tests and tooling; `server` resolves after start(). */
-const bootPromise = start();
+/* Start listening only when this file is the process entrypoint. Vercel
+   serverless imports `app` directly and must not bind a port at module load. */
+let bootPromise = null;
+if (require.main === module) {
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
+  /* Exported for tests and tooling; `server` resolves after start(). */
+  bootPromise = start();
+}
 
 module.exports = {
   app,

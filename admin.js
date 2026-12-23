@@ -1,29 +1,28 @@
 /* ============================================================
-   FAEE â€” Admin Console (admin.js)
+   FAEE — Admin Console (admin.js)
    Dependency-free dashboard controller for admin.html.
 
    Security & data flow:
-   Â· Admin sign-in goes through POST /api/admin/login (credentials are
+   · Admin sign-in goes through POST /api/admin/login (credentials are
      verified on the server against faee-backend/.env). Only responses
-     carrying a strict role: "admin" user are accepted. The returned
-     HS256 admin JWT is kept in MEMORY ONLY for the current page and
-     sent as Authorization: Bearer on every admin request. It is never
-     written to localStorage, sessionStorage or cookies, so the
-     storefront cannot read it.
-   Â· Admin sessions are never auto-restored. Reloading, re-entering
-     admin.html or returning via back/forward (pageshow) always purges
-     any legacy admin auth state and requires fresh Email + Password
-     authentication.
-   Â· Sign-out revokes the token server-side (POST /api/auth/logout),
-     clears accessible auth cookies and every legacy admin auth key in
-     localStorage/sessionStorage, then returns to the Admin login screen.
-   Â· Login fields are hardened by store/auth-guard.js: readonly until
+     carrying a valid admin token/user are accepted. The admin token is
+     persisted as faee_admin_token + faee_admin_session in localStorage
+     (token mirrored in sessionStorage) and restored on reload, then
+     sent as Authorization: Bearer with credentials: 'include'.
+   · Sign-in never falls back to local sessions or bundled data: if the
+     backend is unreachable or rejects the login, the console stays on
+     the login gate and displays the real error. Persisted sessions are
+     only reopened after GET /api/admin/me confirms an admin user.
+   · Sign-out revokes the token server-side (POST /api/auth/logout),
+     clears accessible auth cookies and the persisted admin session
+     keys, then returns to the Admin login screen.
+   · Login fields are hardened by store/auth-guard.js: readonly until
      the first gesture, autocomplete="new-password", data-lpignore and
      unique rotating names, with value="" on mount, focus, pageshow
      (including e.persisted) and sign-out.
-   Â· 401/403 responses immediately clear the local session and return
-     to the login gate â€” customer tokens never unlock this console.
-   Â· Every dashboard number is rendered from live API responses:
+   · 401/403 responses immediately clear the local session and return
+     to the login gate — customer tokens never unlock this console.
+   · Every dashboard number is rendered from live API responses:
        GET   /api/admin/overview
        GET   /api/admin/orders          (live orders)
        GET   /api/admin/archive         (History / Monthly Summary)
@@ -32,17 +31,20 @@
        PATCH /api/admin/orders/:id/archive   (Move to History / Restore)
        DELETE /api/admin/orders/:id          (Permanent Delete from History)
        PATCH /api/admin/orders/:id/eta
-   Â· Moving an order to History never deletes it: Shipped / Delivered rows
+   · Moving an order to History never deletes it: Shipped / Delivered rows
      leave Live Orders, keep their product + delivery details and stay in
      monthly analytics until an admin permanently deletes them from History.
-   Â· All dynamic strings are HTML-escaped before insertion.
+   · All dynamic strings are HTML-escaped before insertion.
    ============================================================ */
 
 (() => {
   'use strict';
 
-  /* Legacy key only â€” never written; purged on load, pageshow and sign-out. */
-  const SESSION_KEY = 'faee_admin_session_v1';
+  /* Persisted admin session (localStorage + token mirrored in sessionStorage).
+     Cleared only on explicit sign-out / expired session. */
+  const SESSION_KEY = 'faee_admin_session';
+  const TOKEN_KEY = 'faee_admin_token';
+  const LEGACY_SESSION_KEY = 'faee_admin_session_v1';
   const ADMIN_KEY_PREFIX = 'faee_admin_';
   const AUTO_KEY = 'faee_admin_autorefresh_v1';
   const API_BASE_KEY = 'faee_api_base';
@@ -50,7 +52,7 @@
   /* Non-credential live keys that must survive admin auth purges. */
   const ADMIN_LIVE_KEYS = new Set([API_BASE_KEY, CATALOG_LKG_KEY]);
   const LEGACY_ADMIN_KEYS = [
-    SESSION_KEY, AUTO_KEY,
+    LEGACY_SESSION_KEY, AUTO_KEY,
     'faee_admin', 'faee_admin_auth', 'faee_admin_token', 'faee_admin_session',
     'faee_admin_user', 'faee_admin_email', 'faee_admin_password', 'faee_admin_pass',
     'faee_admin_cred', 'faee_admin_credential', 'faee_admin_credentials',
@@ -64,14 +66,14 @@
     'faee_remember_email', 'faee_remember_password', 'faee_signin_email', 'faee_signin_password',
     'faee_auth_email', 'faee_auth_password', 'faee_credentials', 'faee_credential',
     'faee_remember', 'faee_remember_me', 'faee_customer_session', 'faee_customer_token',
-    'faee_customer_user', 'faee_demo', 'faee_demo_email', 'faee_demo_password',
-    'faee_demo_credentials', 'faee_demo_user',
+    'faee_customer_user',
   ];
-  const LEGACY_LOGIN_KEY_RE = /^(?:faee[._-]?)?(?:last|saved|default|remember|login|signin|demo)[._-]?(?:email|password|pass|cred|credentials|user)(?:[._-]|$)/i;
+  const LEGACY_LOGIN_KEY_RE = /^(?:faee[._-]?)?(?:last|saved|default|remember|login|signin)[._-]?(?:email|password|pass|cred|credentials|user)(?:[._-]|$)/i;
   const AUTO_REFRESH_MS = 15000;
   /* Hard ceiling for every admin/catalog API call (including backend
-     discovery), so the UI can never sit on "Syncing live dataâ€¦" forever. */
-  const REQUEST_TIMEOUT_MS = 6000;
+     discovery and serverless cold starts), so the UI can never sit on
+     "Syncing live data…" forever. */
+  const REQUEST_TIMEOUT_MS = 15000;
   const CATALOG_TIMEOUT_MS = 6000;
   const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,253}\.[^\s@]{2,}$/;
 
@@ -140,10 +142,10 @@
   const CATALOG_BACKUP_SEARCH_DEBOUNCE_MS = 140;
   const CATALOG_UPLOAD_TIMEOUT_MS = 180000;
   /* Smart quality-safe image pipeline (mirrors backend imageStorageService):
-     Â· files â‰¤ 4 MB and â‰¤ 2048 px longest side are uploaded untouched
-     Â· only very large (> 4 MB) or oversized (> 2048 px) photos are resized
+     · files ≤ 4 MB and ≤ 2048 px longest side are uploaded untouched
+     · only very large (> 4 MB) or oversized (> 2048 px) photos are resized
        to 2048 px max and re-encoded at 0.92 quality
-     Â· any optimization failure keeps the original file for upload */
+     · any optimization failure keeps the original file for upload */
   const IMAGE_OPTIMIZE_THRESHOLD_BYTES = 4 * 1024 * 1024;
   const IMAGE_MAX_DIMENSION = 2048;
   const IMAGE_OPTIMIZE_QUALITY = 0.92;
@@ -175,7 +177,7 @@
   };
 
   const ORDERS_EMPTY_TITLE = 'No orders match this view';
-  const ORDERS_EMPTY_COPY = 'Try clearing the search or filters â€” new orders appear here automatically.';
+  const ORDERS_EMPTY_COPY = 'Try clearing the search or filters — new orders appear here automatically.';
   const ARCHIVE_EMPTY_TITLE = 'No history yet';
   const ARCHIVE_EMPTY_COPY = 'Move Shipped or Delivered orders to History from Live Orders. They stay here with product and delivery details until you permanently delete them.';
 
@@ -278,7 +280,7 @@
   let catalogSyncSeq = 0;
   let catalogReloadPending = false;
   /* Hard single-flight lock + 10s minimum gap for every non-manual sync.
-     Manual refresh/retry clicks bypass the gap but never overlap syncPromise. */
+     Manual refresh/retry clicks run outside the gap but never overlap syncPromise. */
   let lastCatalogSyncAt = 0;
   const CATALOG_NON_MANUAL_SYNC_GAP_MS = 10000;
   /* Render memoisation: identical catalog HTML is never re-written to the DOM,
@@ -377,7 +379,7 @@
   };
   const formatDate = (value) => {
     const d = toDate(value);
-    return d ? DATE_FMT.format(d) : 'â€”';
+    return d ? DATE_FMT.format(d) : '—';
   };
   const formatTime = (value) => {
     const d = toDate(value);
@@ -385,7 +387,7 @@
   };
   const formatDateTime = (value) => {
     const d = toDate(value);
-    return d ? `${DATE_FMT.format(d)}, ${TIME_FMT.format(d)}` : 'â€”';
+    return d ? `${DATE_FMT.format(d)}, ${TIME_FMT.format(d)}` : '—';
   };
   const nowTime = () => {
     const d = new Date();
@@ -444,11 +446,11 @@
 
   function monthLabelFromKey(key) {
     const [y, m] = String(key || '').split('-').map(Number);
-    if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) return String(key || 'â€”');
+    if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) return String(key || '—');
     try {
       return MONTH_LABEL_FMT.format(new Date(Date.UTC(y, m - 1, 15, 12, 0, 0)));
     } catch {
-      return String(key || 'â€”');
+      return String(key || '—');
     }
   }
 
@@ -542,24 +544,33 @@
   function momPill(value, extraClass = '') {
     if (value == null || value === '' || !Number.isFinite(Number(value))) return '';
     const v = Number(value);
-    if (v > 0) return `<span class="adm-mom is-up${extraClass ? ` ${extraClass}` : ''}">â–² ${esc(String(Math.abs(v)))}%</span>`;
-    if (v < 0) return `<span class="adm-mom is-down${extraClass ? ` ${extraClass}` : ''}">â–¼ ${esc(String(Math.abs(v)))}%</span>`;
-    return `<span class="adm-mom is-flat${extraClass ? ` ${extraClass}` : ''}">â— 0%</span>`;
+    if (v > 0) return `<span class="adm-mom is-up${extraClass ? ` ${extraClass}` : ''}">▲ ${esc(String(Math.abs(v)))}%</span>`;
+    if (v < 0) return `<span class="adm-mom is-down${extraClass ? ` ${extraClass}` : ''}">▼ ${esc(String(Math.abs(v)))}%</span>`;
+    return `<span class="adm-mom is-flat${extraClass ? ` ${extraClass}` : ''}">● 0%</span>`;
   }
 
   const byId = (id) => document.getElementById(id);
 
   /* ------------------------------------------------------------
      API base discovery + fetch wrapper
-     Tries explicit override â†’ faee-port.json hint (same origin) â†’
-     remembered base â†’ page origin (when the Express server serves
-     admin.html) â†’ canonical  pair. The first /api/health that
-     identifies itself as FAEE wins and is remembered.
+     · An explicit window.FAEE_BACKEND_URL (or the legacy window override /
+       faee-backend-url meta tag) is used as-is when configured.
+     · Deployed origins (including *.vercel.app) otherwise always call
+       same-origin /api/* directly so /api/admin/login hits the serverless
+       proxy, which forwards to the server-side FAEE_BACKEND_URL backend.
+     · Loopback pages (Express or a static Live Server) may use a remembered
+       backend base or the published faee-port.json hint; no frontend port
+       is ever hardcoded.
      ------------------------------------------------------------ */
   let resolvingBase = null;
   let apiBase = '';
 
   const stripBase = (value) => String(value || '').trim().replace(/\/+$/, '');
+
+  function isLoopbackHostname(hostname) {
+    const host = String(hostname || '').toLowerCase();
+    return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  }
 
   function sameOriginBase() {
     try {
@@ -571,8 +582,38 @@
     return '';
   }
 
+  function explicitBackendBase() {
+    let raw = '';
+    try { raw = typeof window.FAEE_BACKEND_URL === 'string' ? window.FAEE_BACKEND_URL : ''; } catch { raw = ''; }
+    if (!raw) {
+      try {
+        const meta = document.querySelector('meta[name="faee-backend-url"]');
+        if (meta) raw = String(meta.getAttribute('content') || '');
+      } catch { raw = ''; }
+    }
+    if (!raw) {
+      try { raw = String(window.FAEE_ADMIN_API_BASE || window.FAEE_API_BASE || ''); } catch { raw = ''; }
+    }
+    raw = stripBase(raw);
+    if (!raw) return '';
+    if (raw.startsWith('/') && !raw.startsWith('//')) {
+      return stripBase(raw.replace(/\/api$/, ''));
+    }
+    try {
+      const url = new URL(raw);
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+      let pathname = url.pathname.replace(/\/+$/, '');
+      if (pathname === '/api') pathname = '';
+      return stripBase(`${url.origin}${pathname}`);
+    } catch { return ''; }
+  }
+
   function storedBase() {
     try { return stripBase(localStorage.getItem(API_BASE_KEY) || ''); } catch { return ''; }
+  }
+
+  function isLoopbackBase(url) {
+    try { return isLoopbackHostname(new URL(url).hostname); } catch { return false; }
   }
 
   function rememberBase(base) {
@@ -678,24 +719,38 @@
         return (await probeBase(base, deadline)) ? base : '';
       };
 
-      const explicit = stripBase(window.FAEE_ADMIN_API_BASE || window.FAEE_API_BASE || '');
+      const explicit = explicitBackendBase();
+      if (explicit) return rememberBase(explicit);
+
       const same = sameOriginBase();
-      const stored = storedBase();
+      let loopback = false;
+      try { loopback = isLoopbackHostname(window.location.hostname); } catch { loopback = false; }
 
-      let found = await tryOne(explicit);
+      /* Deployed sites (e.g. *.vercel.app) route /api/admin/* to the
+         serverless proxy on their own origin. Do not require a health probe
+         or a locally remembered backend before calling it. */
+      if (same && !loopback) {
+        return rememberBase(same);
+      }
 
-      /* The backend publishes its active port to /faee-port.json (served by
-         Express and copied to the repo root for Live Server). Reading that
-         hint first avoids probing /api/health on a static frontend port,
-         which would log a noisy 404 in the browser console. */
-      if (!found && same && !expired()) {
+      let found = '';
+      if (loopback) {
+        const stored = storedBase();
+        if (stored && stored !== same && isLoopbackBase(stored)) found = await tryOne(stored);
+        /* The backend publishes its active port to /faee-port.json. Reading
+           that hint first avoids probing /api/health on a static frontend
+           port, which would log a noisy 404 in the browser console. */
+        if (!found && same && !expired()) {
+          const port = await readPortHint(same, deadline);
+          if (port && !expired()) {
+            const proto = window.location.protocol === 'https:' ? 'https:' : 'http:';
+            found = await tryOne(`${proto}//${window.location.hostname}:${port}`);
+          }
         }
-        const port = (location.hostname === "localhost" || location.hostname === "127.0.0.1") ? await readPortHint(same, deadline) : "";
-        if ((location.hostname === "localhost" || location.hostname === "127.0.0.1") && port) { found = await tryOne(`:${port}`); }
-      if (!found) found = await tryOne(same);
-      if (!found) found = await tryOne('');
-      if (!found) found = await tryOne('');
+        if (!found) found = await tryOne(same);
+      }
 
+      if (!found && same) found = await tryOne(same);
       return found ? rememberBase(found) : '';
   });
 
@@ -724,6 +779,12 @@
       apiBase = '';
       throw makeTimeoutError();
     }
+    if (!base) {
+      const failure = new Error('Cannot reach the FAEE Admin API. Check that the backend is running or FAEE_BACKEND_URL is configured, then retry.');
+      failure.code = 'network_error';
+      failure.status = 0;
+      throw failure;
+    }
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), left);
@@ -743,13 +804,15 @@
     const activeToken = explicitToken || (session && session.token);
     if (auth && activeToken) headers.authorization = `Bearer ${activeToken}`;
 
+    const same = sameOriginBase();
+    const requestUrl = same && stripBase(base) === same ? path : `${base}${path}`;
     let res;
     try {
-      res = await fetch(base + path, {
+      res = await fetch(requestUrl, {
         method,
         mode: 'cors',
         cache: 'no-store',
-        credentials: 'omit',
+        credentials: 'include',
         headers,
         /* FormData (multipart image upload) passes through untouched so the
            browser sets the multipart boundary itself. */
@@ -766,7 +829,7 @@
           ? 'Request cancelled.'
           : aborted
             ? 'The FAEE server took too long to respond. Please try again.'
-            : 'Cannot reach the FAEE server â€” make sure the backend is running, then retry.',
+            : 'Cannot reach the FAEE server — check your connection or that the backend is available, then retry.',
       );
       failure.code = cancelled ? 'aborted' : aborted ? 'timeout' : 'network_error';
       failure.status = 0;
@@ -806,9 +869,9 @@
       if (typeof rawMessage === 'string') messageText = rawMessage;
       else if (rawMessage && typeof rawMessage === 'object') {
         if (typeof rawMessage.message === 'string') messageText = rawMessage.message;
-        else if (Array.isArray(rawMessage.errors)) messageText = rawMessage.errors.join(' Â· ');
+        else if (Array.isArray(rawMessage.errors)) messageText = rawMessage.errors.join(' · ');
       }
-      if (!messageText && payload && Array.isArray(payload.errors)) messageText = payload.errors.join(' Â· ');
+      if (!messageText && payload && Array.isArray(payload.errors)) messageText = payload.errors.join(' · ');
       const failure = new Error(messageText || `Request failed with status ${res.status}.`);
       failure.status = res.status;
       failure.code = (payload && payload.code) || 'request_failed';
@@ -819,20 +882,22 @@
   }
 
   /* ------------------------------------------------------------
-     Admin session â€” strictly role: "admin" only, MEMORY ONLY.
-     Nothing is ever written to localStorage, sessionStorage or cookies.
+     Admin session — strictly role: "admin" only. The real token/user is
+     persisted in faee_admin_token + faee_admin_session and only restored
+     after the backend confirms it via GET /api/admin/me.
      ------------------------------------------------------------ */
   const SESSION_AUTH_RE = /(?:^|[._-])(?:auth|token|session|jwt|cred|credential|credentials|remember|password|pass|login|admin)(?:[._-]|$)/i;
   const ADMIN_LEGACY_KEY_RE = /^(?:faee[._-]?admin|admin)[._-]?(?:auth|token|session|jwt|cred|credential|credentials|remember|password|pass|login|email|last[._-]?email|saved[._-]?email|default[._-]?email)(?:[._-]|$)/i;
 
-  /* Only admin-scoped auth/login keys â€” the customer storefront token
+  /* Only admin-scoped auth/login keys — the customer storefront token
      (faee_token / faee_user), the API base and the public catalog
      last-known-good cache are separate live state and are left untouched
      so storefront browsing keeps working normally. */
   function isAdminStorageKey(key) {
     if (!key) return false;
     if (ADMIN_LIVE_KEYS.has(key)) return false;
-    if (key === SESSION_KEY || key === AUTO_KEY) return true;
+    if (key === SESSION_KEY || key === TOKEN_KEY || key === LEGACY_SESSION_KEY) return false;
+    if (key === AUTO_KEY) return true;
     if (LEGACY_ADMIN_KEYS.includes(key)) return true;
     if (LEGACY_LOGIN_KEY_RE.test(key)) return true;
     if (key.startsWith(ADMIN_KEY_PREFIX) || /^faee[._-]?admin/i.test(key)) return true;
@@ -842,12 +907,12 @@
   function purgeStorageKeys(storage, matchFn) {
     if (!storage) return;
     try {
-      const doomed = [];
+      const stale = [];
       for (let i = 0; i < storage.length; i += 1) {
         const key = storage.key(i);
-        if (key && matchFn(key)) doomed.push(key);
+        if (key && matchFn(key)) stale.push(key);
       }
-      doomed.forEach((key) => { if (/faee_admin_(token|session)/i.test(String(key))) return; try { storage.removeItem(key); } catch {} });
+      stale.forEach((key) => { try { storage.removeItem(key); } catch {} });
     } catch { /* restricted storage */ }
   }
 
@@ -872,28 +937,71 @@
   }
 
   function saveSession() {
-    /* Intentionally never persists the admin token/user. Purge any legacy
-       stored admin auth state so the token only exists in memory. */
-    session = session ? { token: session.token, user: session.user } : null;
-    try { if (window.__FAEE_ALLOW_AUTH_WIPE__) localStorage.removeItem(SESSION_KEY); } catch { /* private mode */ }
-    try { if (window.__FAEE_ALLOW_AUTH_WIPE__) localStorage.removeItem(AUTO_KEY); } catch { /* private mode */ }
-    purgeStorageKeys(localStorage, isAdminStorageKey);
+    if (!session) return;
+    const user = session.user && typeof session.user === 'object' ? session.user : null;
+    if (!user || String(user.role || '').toLowerCase() !== 'admin') return;
+    const token = typeof session.token === 'string' ? session.token.trim() : '';
+    const cookieSession = !token && Boolean(session.cookieSession);
+    if (!token && !cookieSession) return;
+    const payload = {
+      token,
+      user,
+      savedAt: new Date().toISOString(),
+    };
+    if (cookieSession) payload.cookieSession = true;
+    try {
+      if (token) localStorage.setItem(TOKEN_KEY, token);
+      else localStorage.removeItem(TOKEN_KEY);
+      localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+    } catch { /* private mode / quota */ }
+    try {
+      if (token) sessionStorage.setItem(TOKEN_KEY, token);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch { /* private mode */ }
+  }
+
+  function restorePersistedSession() {
+    let parsed = null;
+    try {
+      const raw = localStorage.getItem(SESSION_KEY) || localStorage.getItem(LEGACY_SESSION_KEY);
+      if (raw) parsed = JSON.parse(raw);
+    } catch { parsed = null; }
+    let storedToken = '';
+    try { storedToken = localStorage.getItem(TOKEN_KEY) || sessionStorage.getItem(TOKEN_KEY) || ''; } catch { storedToken = ''; }
+    const token = String((parsed && parsed.token) || storedToken || '').trim();
+    const cookieSession = !token && Boolean(parsed && parsed.cookieSession);
+    if (!token && !cookieSession) return null;
+    const parsedUser = parsed && parsed.user && typeof parsed.user === 'object' ? parsed.user : null;
+    if (parsedUser && parsedUser.role && String(parsedUser.role).toLowerCase() !== 'admin') return null;
+    const restored = {
+      token,
+      user: parsedUser ? { ...parsedUser, role: 'admin' } : { role: 'admin' },
+    };
+    if (cookieSession) restored.cookieSession = true;
+    session = restored;
+    return restored;
   }
 
   function clearSession(options = {}) {
-    const { clearAllSessionStorage = false } = options;
+    void options;
     if (session) {
       try { delete session.token; } catch { /* frozen object */ }
       try { delete session.user; } catch { /* frozen object */ }
     }
     session = null;
-    try { if (window.__FAEE_ALLOW_AUTH_WIPE__) localStorage.removeItem(SESSION_KEY); } catch { /* private mode */ }
-    try { if (window.__FAEE_ALLOW_AUTH_WIPE__) localStorage.removeItem(AUTO_KEY); } catch { /* private mode */ }
-    purgeStorageKeys(localStorage, isAdminStorageKey);
     try {
-      if (clearAllSessionStorage) sessionStorage.clear();
-      else purgeStorageKeys(sessionStorage, (key) => isAdminStorageKey(key) || SESSION_AUTH_RE.test(key));
+      localStorage.removeItem(SESSION_KEY);
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(LEGACY_SESSION_KEY);
+      localStorage.removeItem(AUTO_KEY);
     } catch { /* private mode */ }
+    try {
+      sessionStorage.removeItem(TOKEN_KEY);
+      sessionStorage.removeItem(SESSION_KEY);
+      sessionStorage.removeItem(LEGACY_SESSION_KEY);
+    } catch { /* private mode */ }
+    purgeStorageKeys(localStorage, isAdminStorageKey);
+    purgeStorageKeys(sessionStorage, (key) => isAdminStorageKey(key) || SESSION_AUTH_RE.test(key));
     clearAuthCookies();
     /* Second pass through the shared autofill guard so credential-like
        keys are purged even if a new legacy key name appears. */
@@ -902,7 +1010,7 @@
   }
   function readAutoPref() {
     /* Hard stop: always off on load. Any saved `true` flag in localStorage is
-       deliberately ignored â€” auto-refresh can only be enabled by an explicit
+       deliberately ignored — auto-refresh can only be enabled by an explicit
        toggle click during the current session. */
     return false;
   }
@@ -919,7 +1027,7 @@
     stopAutoTimer();
     saveAutoPref(false);
     if (dom.adminAutoRefresh) dom.adminAutoRefresh.checked = false;
-    if (session) toast('Auto refresh paused after a failed request â€” turn it back on to resume polling.', true);
+    if (session) toast('Auto refresh paused after a failed request — turn it back on to resume polling.', true);
   }
 
   /* Polling never runs while a request is already in flight, a drawer/modal
@@ -950,7 +1058,7 @@
   }
 
   /* ------------------------------------------------------------
-     Shell helpers â€” login hygiene, toast, navigation, scroll lock
+     Shell helpers — login hygiene, toast, navigation, scroll lock
      ------------------------------------------------------------ */
   function toast(message, isError = false) {
     const el = dom.adminToast;
@@ -972,7 +1080,7 @@
     btn.disabled = Boolean(busy);
     btn.classList.toggle('is-busy', Boolean(busy));
     const label = btn.querySelector('.adm-btn-label');
-    if (label) label.textContent = busy ? 'Verifying credentialsâ€¦' : 'Sign in to Dashboard';
+    if (label) label.textContent = busy ? 'Verifying credentials…' : 'Sign in to Dashboard';
   }
 
   function resetPwToggle() {
@@ -1002,8 +1110,8 @@
 
   /* Login fields are explicitly emptied on load, pageshow (including
      e.persisted), focus, sign-out, tab/modal open and after a successful
-     sign-in. JS never pre-fills from saved state or demo defaults, never
-     auto-submits, and hands the fields to store/auth-guard.js so they are
+     sign-in. JS never pre-fills from saved state, never auto-submits, and
+     hands the fields to store/auth-guard.js when present so they are
      re-armed readonly with fresh rotating names and new-password
      autocomplete. */
   function clearLoginInputs(options = {}) {
@@ -1025,20 +1133,8 @@
     const name = String(u.full_name || 'FAEE Admin').trim() || 'FAEE Admin';
     const email = String(u.email || '');
     if (dom.adminUserName) dom.adminUserName.textContent = name;
-    if (dom.adminUserEmail) dom.adminUserEmail.textContent = email || 'â€”';
+    if (dom.adminUserEmail) dom.adminUserEmail.textContent = email || '—';
     if (dom.adminAvatar) dom.adminAvatar.textContent = initials(name) || 'A';
-  }
-
-  async function refreshAdminProfile() {
-    if (!session) return;
-    try {
-      const res = await apiRequest('/api/admin/me');
-      const user = res && res.user && typeof res.user === 'object' ? res.user : null;
-      if (!user || !session) return;
-      session.user = Object.assign({}, session.user, user);
-      saveSession();
-      applyUser(session.user);
-    } catch { /* profile refresh is non-fatal */ }
   }
 
   function syncBodyScroll() {
@@ -1102,15 +1198,19 @@
     if (pill) {
       pill.classList.toggle('is-syncing', kind === 'syncing');
       pill.classList.toggle('is-error', kind === 'error');
-      const word = kind === 'syncing' ? 'Syncing' : kind === 'error' ? 'Offline' : kind === 'cached' ? 'Cached' : 'Live';
+      const word = kind === 'syncing' ? 'Syncing'
+        : kind === 'error' ? 'Offline'
+          : kind === 'cached' ? 'Cached'
+            : 'Live';
       pill.innerHTML = `<span class="adm-live-dot"></span>${word}`;
-      pill.title = kind === 'error' ? 'Backend offline / unreachable' : kind === 'cached' ? 'Showing the last known good catalog' : word;
+      pill.title = kind === 'error' ? 'Backend offline / unreachable'
+        : kind === 'cached' ? 'Showing the last known good catalog' : word;
     }
     if (meta) {
       meta.classList.toggle('is-error', kind === 'error');
-      if (kind === 'syncing') meta.textContent = 'Syncing live dataâ€¦';
+      if (kind === 'syncing') meta.textContent = 'Syncing live data…';
       else if (kind === 'error') meta.textContent = 'Backend offline / unreachable';
-      else if (kind === 'cached') meta.textContent = `Cached ${nowTime()} â€” last known good catalog`;
+      else if (kind === 'cached') meta.textContent = `Cached ${nowTime()} — last known good catalog`;
       else meta.textContent = `Updated ${nowTime()}`;
     }
   }
@@ -1170,14 +1270,14 @@
         icon: ICONS.revenue,
         tone: 'is-gold',
         value: `${esc(money(k.total_revenue))}<span class="adm-kpi-unit">AED</span>`,
-        sub: `Live AED ${esc(money(k.live_revenue))} Â· Archived AED ${esc(money(k.archived_revenue))} Â· excludes cancelled`,
+        sub: `Live AED ${esc(money(k.live_revenue))} · Archived AED ${esc(money(k.archived_revenue))} · excludes cancelled`,
       }),
       kpiCard({
         label: 'Live Orders',
         icon: ICONS.orders,
         tone: 'is-blue',
         value: esc(count(k.live_orders)),
-        sub: `${esc(count(k.pending_processing))} pending Â· ${esc(count(k.in_transit))} in transit`,
+        sub: `${esc(count(k.pending_processing))} pending · ${esc(count(k.in_transit))} in transit`,
       }),
       kpiCard({
         label: 'Pending / Processing',
@@ -1191,14 +1291,14 @@
         icon: ICONS.archive,
         tone: 'is-gold',
         value: esc(count(archivedOrders)),
-        sub: `AED ${esc(money(k.archived_revenue))} archived revenue Â· ${esc(count(archivedDelivered))} delivered`,
+        sub: `AED ${esc(money(k.archived_revenue))} archived revenue · ${esc(count(archivedDelivered))} delivered`,
       }),
       kpiCard({
         label: 'Monthly Revenue',
         icon: ICONS.calendar,
         tone: 'is-green',
         value: `${esc(money(k.monthly_revenue))}<span class="adm-kpi-unit">AED</span>`,
-        sub: `${esc(monthlyLabel)} Â· ${esc(count(monthlyOrders))} ${plural(monthlyOrders, 'order', 'orders')} Â· ${esc(count(monthlyArchived))} archived`,
+        sub: `${esc(monthlyLabel)} · ${esc(count(monthlyOrders))} ${plural(monthlyOrders, 'order', 'orders')} · ${esc(count(monthlyArchived))} archived`,
       }),
       kpiCard({
         label: 'Delivered',
@@ -1217,8 +1317,8 @@
         label: 'COD vs Online',
         icon: ICONS.split,
         tone: 'is-gold',
-        value: `${esc(count(codCount))}<span class="adm-kpi-unit">COD</span> Â· ${esc(count(onlineCount))}<span class="adm-kpi-unit">Online</span>`,
-        sub: `COD AED ${esc(money(cod.amount))} Â· Online AED ${esc(money(online.amount))}`,
+        value: `${esc(count(codCount))}<span class="adm-kpi-unit">COD</span> · ${esc(count(onlineCount))}<span class="adm-kpi-unit">Online</span>`,
+        sub: `COD AED ${esc(money(cod.amount))} · Online AED ${esc(money(online.amount))}`,
         extra: splitBar,
       }),
     ].join('');
@@ -1242,7 +1342,7 @@
     const hasData = toNumber(ins.order_count) > 0;
     if (dom.insightMonthNote) {
       dom.insightMonthNote.textContent = ins.month_label
-        ? `${ins.month_label} Â· ${ins.is_current_month ? 'current month' : 'latest active month'}`
+        ? `${ins.month_label} · ${ins.is_current_month ? 'current month' : 'latest active month'}`
         : '';
     }
 
@@ -1258,9 +1358,9 @@
     const dir = String(ins.mom_dir || 'flat');
     const prevLabel = String(ins.previous_month_label || 'last month');
     if (hasData && dir === 'up') {
-      momChip = `<span class="adm-mom is-up">â–² ${esc(String(Math.abs(toNumber(ins.mom_pct))))}% vs ${esc(prevLabel)}</span>`;
+      momChip = `<span class="adm-mom is-up">▲ ${esc(String(Math.abs(toNumber(ins.mom_pct))))}% vs ${esc(prevLabel)}</span>`;
     } else if (hasData && dir === 'down') {
-      momChip = `<span class="adm-mom is-down">â–¼ ${esc(String(Math.abs(toNumber(ins.mom_pct))))}% vs ${esc(prevLabel)}</span>`;
+      momChip = `<span class="adm-mom is-down">▼ ${esc(String(Math.abs(toNumber(ins.mom_pct))))}% vs ${esc(prevLabel)}</span>`;
     } else if (hasData && dir === 'new') {
       momChip = `<span class="adm-mom is-new">First revenue month</span>`;
     } else if (hasData && toNumber(ins.previous_revenue) > 0) {
@@ -1273,32 +1373,32 @@
       insightTile({
         cls: 'is-best',
         tag: 'Best Product',
-        name: bp ? String(bp.name || 'FAEE Piece') : 'â€”',
-        meta: bp ? `${count(bp.units)} ${plural(toNumber(bp.units), 'piece', 'pieces')} Â· ${moneyFine(bp.revenue)}` : (hasData ? 'No product-level sales recorded' : 'No product sales yet'),
+        name: bp ? String(bp.name || 'FAEE Piece') : '—',
+        meta: bp ? `${count(bp.units)} ${plural(toNumber(bp.units), 'piece', 'pieces')} · ${moneyFine(bp.revenue)}` : (hasData ? 'No product-level sales recorded' : 'No product sales yet'),
         extra: bp && bp.category_label ? String(bp.category_label) : '',
         title: bp ? String(bp.name || '') : '',
       }),
       insightTile({
         cls: 'is-slow',
         tag: 'Slower Product',
-        name: sp ? String(sp.name || 'FAEE Piece') : (hasData && bp ? 'Only one product sold' : 'â€”'),
-        meta: sp ? `${count(sp.units)} ${plural(toNumber(sp.units), 'piece', 'pieces')} Â· ${moneyFine(sp.revenue)}` : (hasData && bp ? 'No slower mover to flag this month' : 'No product sales yet'),
+        name: sp ? String(sp.name || 'FAEE Piece') : (hasData && bp ? 'Only one product sold' : '—'),
+        meta: sp ? `${count(sp.units)} ${plural(toNumber(sp.units), 'piece', 'pieces')} · ${moneyFine(sp.revenue)}` : (hasData && bp ? 'No slower mover to flag this month' : 'No product sales yet'),
         extra: sp && sp.category_label ? String(sp.category_label) : '',
         title: sp ? String(sp.name || '') : '',
       }),
       insightTile({
         cls: 'is-best',
         tag: 'Top Category',
-        name: bc ? String(bc.label || 'Accessories') : 'â€”',
-        meta: bc ? `${count(bc.units)} ${plural(toNumber(bc.units), 'piece', 'pieces')} Â· ${esc(String(clampPct(bc.pct)))}% of month revenue` : (hasData ? 'No category sales recorded' : 'No category sales yet'),
+        name: bc ? String(bc.label || 'Accessories') : '—',
+        meta: bc ? `${count(bc.units)} ${plural(toNumber(bc.units), 'piece', 'pieces')} · ${esc(String(clampPct(bc.pct)))}% of month revenue` : (hasData ? 'No category sales recorded' : 'No category sales yet'),
         extra: bc ? moneyFine(bc.revenue) : '',
       }),
       insightTile({
         cls: 'is-slow',
         tag: 'Slower Category',
-        name: sc ? String(sc.label || 'Accessories') : (zeroNames.length ? `${zeroNames.length} ${plural(zeroNames.length, 'category', 'categories')} with no sales` : (hasData ? 'All categories selling' : 'â€”')),
+        name: sc ? String(sc.label || 'Accessories') : (zeroNames.length ? `${zeroNames.length} ${plural(zeroNames.length, 'category', 'categories')} with no sales` : (hasData ? 'All categories selling' : '—')),
         meta: sc
-          ? `${count(sc.units)} ${plural(toNumber(sc.units), 'piece', 'pieces')} Â· ${moneyFine(sc.revenue)}`
+          ? `${count(sc.units)} ${plural(toNumber(sc.units), 'piece', 'pieces')} · ${moneyFine(sc.revenue)}`
           : (zeroNames.length
             ? `${zeroNames.slice(0, 3).join(', ')}${zeroNames.length > 3 ? ` +${zeroNames.length - 3} more` : ''}`
             : (hasData ? 'Every category recorded at least one sale' : 'No category sales yet')),
@@ -1334,7 +1434,7 @@
     const grandRevenue = rows.reduce((sum, r) => sum + toNumber(r.revenue), 0);
     const grandOrders = rows.reduce((sum, r) => sum + toNumber(r.orders), 0);
     if (dom.monthlyTotalNote) {
-      dom.monthlyTotalNote.textContent = `${count(rows.length)} ${plural(rows.length, 'month', 'months')} Â· ${count(grandOrders)} ${plural(grandOrders, 'order', 'orders')} Â· AED ${money(grandRevenue)}`;
+      dom.monthlyTotalNote.textContent = `${count(rows.length)} ${plural(rows.length, 'month', 'months')} · ${count(grandOrders)} ${plural(grandOrders, 'order', 'orders')} · AED ${money(grandRevenue)}`;
     }
 
     const ordered = rows.slice().reverse();
@@ -1349,15 +1449,15 @@
       const share = clampPct(m.share_pct);
       const mom = m.mom_pct == null ? '' : momPill(m.mom_pct, 'adm-mom-inline');
       const label = String(m.label || monthLabelFromKey(key));
-      const cancelledNote = cancelledOrders > 0 ? ` Â· ${count(cancelledOrders)} cancelled` : '';
+      const cancelledNote = cancelledOrders > 0 ? ` · ${count(cancelledOrders)} cancelled` : '';
       return `<tr data-month-row="${esc(key)}"${isCurrent ? ' class="is-current-month"' : ''}>
         <td>
           <span class="adm-month-name">${esc(label)}</span>${isCurrent ? '<span class="adm-tag-current">This month</span>' : ''}
-          <span class="adm-cell-sub">${esc(m.short_label || key || 'â€”')}</span>
+          <span class="adm-cell-sub">${esc(m.short_label || key || '—')}</span>
         </td>
         <td>
           <span class="adm-money">${esc(count(orders))}</span>
-          <span class="adm-cell-sub">${esc(count(liveOrders))} live Â· ${esc(count(archOrders))} archived${esc(cancelledNote)}</span>
+          <span class="adm-cell-sub">${esc(count(liveOrders))} live · ${esc(count(archOrders))} archived${esc(cancelledNote)}</span>
         </td>
         <td>
           <span class="adm-money">${esc(money(revenue))}</span>
@@ -1375,7 +1475,7 @@
   }
 
   /* ------------------------------------------------------------
-     Charts â€” dependency-free SVG + HTML bars
+     Charts — dependency-free SVG + HTML bars
      ------------------------------------------------------------ */
   const trimZero = (s) => String(s).replace(/\.0$/, '');
   function compactNumber(value) {
@@ -1413,7 +1513,7 @@
     if (!host.clientWidth && state.view !== 'overview') return;
     const rows = (Array.isArray(state.overview.monthly) ? state.overview.monthly : []).filter(Boolean);
     if (!rows.length) {
-      host.innerHTML = '<div class="adm-chart-empty">No monthly summary yet â€” month-by-month revenue and orders appear here as orders arrive.</div>';
+      host.innerHTML = '<div class="adm-chart-empty">No monthly summary yet — month-by-month revenue and orders appear here as orders arrive.</div>';
       return;
     }
 
@@ -1453,7 +1553,7 @@
       const label = String(rows[i].label || monthLabelFromKey(rows[i].month_key) || '');
       const liveH = live[i] > 0 ? Math.max(1.5, Math.min(plotH, (live[i] / maxR) * plotH)) : 0;
       const archH = arch[i] > 0 ? Math.max(1.5, (arch[i] / maxR) * plotH) : 0;
-      const tip = `${label} Â· Live AED ${money(live[i])} Â· Archived AED ${money(arch[i])} Â· ${count(ords[i])} ${plural(ords[i], 'order', 'orders')}`;
+      const tip = `${label} · Live AED ${money(live[i])} · Archived AED ${money(arch[i])} · ${count(ords[i])} ${plural(ords[i], 'order', 'orders')}`;
       let cursor = baseY;
       if (liveH > 0) {
         const h = Math.max(1, Math.min(liveH, cursor - padT));
@@ -1469,7 +1569,7 @@
       }
       const oy = baseY - (ords[i] / maxO) * plotH;
       points.push(`${cx.toFixed(1)},${oy.toFixed(1)}`);
-      dots.push(`<circle class="adm-ord-dot" cx="${cx.toFixed(1)}" cy="${oy.toFixed(1)}" r="${n > 24 ? '3' : '3.8'}"><title>${esc(label)} Â· ${esc(count(ords[i]))} ${plural(ords[i], 'order', 'orders')}</title></circle>`);
+      dots.push(`<circle class="adm-ord-dot" cx="${cx.toFixed(1)}" cy="${oy.toFixed(1)}" r="${n > 24 ? '3' : '3.8'}"><title>${esc(label)} · ${esc(count(ords[i]))} ${plural(ords[i], 'order', 'orders')}</title></circle>`);
     }
 
     const xLabels = [];
@@ -1504,7 +1604,7 @@
     if (!host.clientWidth && state.view !== 'overview') return;
     const rows = (Array.isArray(state.overview.revenue_trend) ? state.overview.revenue_trend : []).filter(Boolean);
     if (!rows.length) {
-      host.innerHTML = '<div class="adm-chart-empty">No revenue history yet â€” the trend appears here as live orders arrive.</div>';
+      host.innerHTML = '<div class="adm-chart-empty">No revenue history yet — the trend appears here as live orders arrive.</div>';
       return;
     }
 
@@ -1543,11 +1643,11 @@
       const label = String(rows[i].label || '');
       const revH = revs[i] > 0 ? Math.max(2, (revs[i] / maxR) * plotH) : 0;
       if (revH > 0) {
-        bars.push(`<rect class="adm-bar" x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - revH).toFixed(1)}" width="${barW.toFixed(1)}" height="${revH.toFixed(1)}" rx="${Math.min(4, barW / 2).toFixed(1)}"><title>${esc(label)} Â· AED ${esc(money(revs[i]))} revenue</title></rect>`);
+        bars.push(`<rect class="adm-bar" x="${(cx - barW / 2).toFixed(1)}" y="${(baseY - revH).toFixed(1)}" width="${barW.toFixed(1)}" height="${revH.toFixed(1)}" rx="${Math.min(4, barW / 2).toFixed(1)}"><title>${esc(label)} · AED ${esc(money(revs[i]))} revenue</title></rect>`);
       }
       const oy = baseY - (ords[i] / maxO) * plotH;
       points.push(`${cx.toFixed(1)},${oy.toFixed(1)}`);
-      dots.push(`<circle class="adm-ord-dot" cx="${cx.toFixed(1)}" cy="${oy.toFixed(1)}" r="${n > 36 ? '2.4' : '3.6'}"><title>${esc(label)} Â· ${esc(count(ords[i]))} ${ords[i] === 1 ? 'order' : 'orders'}</title></circle>`);
+      dots.push(`<circle class="adm-ord-dot" cx="${cx.toFixed(1)}" cy="${oy.toFixed(1)}" r="${n > 36 ? '2.4' : '3.6'}"><title>${esc(label)} · ${esc(count(ords[i]))} ${ords[i] === 1 ? 'order' : 'orders'}</title></circle>`);
     }
 
     const xLabels = [];
@@ -1583,7 +1683,7 @@
     const total = Math.max(0, toNumber(split.total_orders)) || codCount + onlineCount;
 
     if (!total) {
-      host.innerHTML = '<div class="adm-chart-empty">No payments recorded yet â€” COD and online orders will appear here.</div>';
+      host.innerHTML = '<div class="adm-chart-empty">No payments recorded yet — COD and online orders will appear here.</div>';
       return;
     }
 
@@ -1606,7 +1706,7 @@
 
     const payRow = (meterCls, dotCls, name, n, amount, pct) => `<div class="adm-pay-row">
         <span class="adm-pay-name"><i class="adm-dot ${dotCls}"></i>${esc(name)}</span>
-        <span class="adm-pay-num">${esc(count(n))} Â· ${esc(String(pct))}%</span>
+        <span class="adm-pay-num">${esc(count(n))} · ${esc(String(pct))}%</span>
         <span class="adm-pay-sub"><span>AED ${esc(money(amount))}</span><span>${esc(count(n))} ${n === 1 ? 'order' : 'orders'}</span></span>
         <span class="adm-pay-meter" aria-hidden="true"><span class="${meterCls}" style="width:${pct}%"></span></span>
       </div>`;
@@ -1649,7 +1749,7 @@
       return `<div class="adm-bar-row">
         <span class="adm-bar-label">${esc(label)}</span>
         <span class="adm-bar-track"><span class="adm-bar-fill" style="width:${width.toFixed(1)}%"></span></span>
-        <span class="adm-bar-value">${esc(count(units))}<small>Â· ${esc(String(clampPct(r.pct)))}%</small></span>
+        <span class="adm-bar-value">${esc(count(units))}<small>· ${esc(String(clampPct(r.pct)))}%</small></span>
       </div>`;
     }).join('')}</div>`;
   }
@@ -1682,7 +1782,7 @@
         return `<div class="adm-bar-row">
           <span class="adm-bar-label is-with-dot"><i class="adm-bar-dot" style="background:${color}"></i>${esc(statusLabel(r.status))}</span>
           <span class="adm-bar-track"><span class="adm-bar-fill is-${tone}" style="width:${width.toFixed(1)}%"></span></span>
-          <span class="adm-bar-value">${esc(count(n))}<small>Â· ${esc(String(clampPct(r.pct)))}%</small></span>
+          <span class="adm-bar-value">${esc(count(n))}<small>· ${esc(String(clampPct(r.pct)))}%</small></span>
         </div>`;
       }).join('')}</div>`;
   }
@@ -1705,7 +1805,7 @@
   }
 
   /* ------------------------------------------------------------
-     Live Orders â€” filters, table, ETA, WhatsApp, quick actions
+     Live Orders — filters, table, ETA, WhatsApp, quick actions
      ------------------------------------------------------------ */
   function orderSearchHaystack(order) {
     const items = Array.isArray(order.items) ? order.items : [];
@@ -1750,10 +1850,10 @@
     const saving = Boolean(state.etaBusy && state.etaBusy.orderId === order.id);
     return `<div class="adm-eta${saving ? ' is-saving' : ''}">
       <span class="adm-eta-field">
-        <input class="adm-eta-input" type="number" inputmode="numeric" min="${MIN_ETA_DAYS}" max="${MAX_ETA_DAYS}" step="1" value="${eta}" data-eta-input="${esc(order.id)}" aria-label="Shipping ETA in days for ${esc(order.order_number)}" title="Edit shipping ETA (${MIN_ETA_DAYS}â€“${MAX_ETA_DAYS} days)" />
+        <input class="adm-eta-input" type="number" inputmode="numeric" min="${MIN_ETA_DAYS}" max="${MAX_ETA_DAYS}" step="1" value="${eta}" data-eta-input="${esc(order.id)}" aria-label="Shipping ETA in days for ${esc(order.order_number)}" title="Edit shipping ETA (${MIN_ETA_DAYS}–${MAX_ETA_DAYS} days)" />
         <span class="adm-eta-unit">${plural(eta, 'day', 'days')}</span>
       </span>
-      <span class="adm-eta-meta">${saving ? 'Savingâ€¦' : `Ships by ${esc(formatDate(order.estimated_ship_date))}`}</span>
+      <span class="adm-eta-meta">${saving ? 'Saving…' : `Ships by ${esc(formatDate(order.estimated_ship_date))}`}</span>
     </div>`;
   }
 
@@ -1771,30 +1871,30 @@
     const badge = paymentBadge(order.payment_badge);
 
     const advanceBtn = next
-      ? `<button class="adm-row-btn is-advance" type="button" data-quick-advance="${esc(order.id)}" data-next-status="${next}" ${busy || archBusy ? 'disabled' : ''} title="Advance to ${esc(statusLabel(next))}" aria-label="Advance ${esc(order.order_number)} to ${esc(statusLabel(next))}">${pendingThis ? 'Savingâ€¦' : `â†’ ${esc(statusLabel(next))}`}</button>`
+      ? `<button class="adm-row-btn is-advance" type="button" data-quick-advance="${esc(order.id)}" data-next-status="${next}" ${busy || archBusy ? 'disabled' : ''} title="Advance to ${esc(statusLabel(next))}" aria-label="Advance ${esc(order.order_number)} to ${esc(statusLabel(next))}">${pendingThis ? 'Saving…' : `→ ${esc(statusLabel(next))}`}</button>`
       : '';
 
     const archiveBtn = canArchiveStatus(order.order_status)
-      ? `<button class="adm-row-btn is-history${archiving ? ' is-busy' : ''}" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="1" ${archBusy || busy ? 'disabled' : ''} title="Delete from Live Orders â€” move ${esc(order.order_number)} to History (permanent delete later from History)" aria-label="Move ${esc(order.order_number)} to History">${archiving ? '<span class="adm-row-spinner" aria-hidden="true"></span>' : ICONS.trash}</button>`
+      ? `<button class="adm-row-btn is-history${archiving ? ' is-busy' : ''}" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="1" ${archBusy || busy ? 'disabled' : ''} title="Delete from Live Orders — move ${esc(order.order_number)} to History (permanent delete later from History)" aria-label="Move ${esc(order.order_number)} to History">${archiving ? '<span class="adm-row-spinner" aria-hidden="true"></span>' : ICONS.trash}</button>`
       : '';
 
     return `<tr data-order-row="${esc(order.id)}">
       <td>
         <button class="adm-order-link" type="button" data-order-open="${esc(order.id)}" aria-label="Open order ${esc(order.order_number)}">${esc(order.order_number)}</button>
-        <span class="adm-cell-sub">${qty > 0 ? `${esc(count(qty))} ${qty === 1 ? 'piece' : 'pieces'}` : 'â€”'}</span>
+        <span class="adm-cell-sub">${qty > 0 ? `${esc(count(qty))} ${qty === 1 ? 'piece' : 'pieces'}` : '—'}</span>
       </td>
       <td>
         <div class="adm-cust">
           <span class="adm-cust-avatar" aria-hidden="true">${esc(initials(order.customer_name))}</span>
           <span class="adm-cust-meta">
             <span class="adm-cust-name" title="${esc(order.customer_name || 'FAEE Customer')}">${esc(order.customer_name || 'FAEE Customer')}</span>
-            <span class="adm-cust-email">${esc(order.customer_email || 'â€”')}</span>
+            <span class="adm-cust-email">${esc(order.customer_email || '—')}</span>
           </span>
         </div>
       </td>
       <td>
         <span class="adm-date-main">${esc(formatDate(order.placed_at))}</span>
-        <span class="adm-cell-sub">${esc(formatTime(order.placed_at) || 'â€”')}</span>
+        <span class="adm-cell-sub">${esc(formatTime(order.placed_at) || '—')}</span>
       </td>
       <td>
         <span class="adm-prod-name" title="${esc(names.join(', ') || first)}">${esc(first)}</span>
@@ -1858,22 +1958,22 @@
     }
     if (dom.ordersFootNote) {
       dom.ordersFootNote.textContent = state.orders.length
-        ? `Showing ${count(visible.length)} of ${count(state.orders.length)} live ${state.orders.length === 1 ? 'order' : 'orders'} Â· newest first Â· orders moved to History live in Monthly Summary`
-        : 'No live orders right now â€” new orders appear here automatically.';
+        ? `Showing ${count(visible.length)} of ${count(state.orders.length)} live ${state.orders.length === 1 ? 'order' : 'orders'} · newest first · orders moved to History live in Monthly Summary`
+        : 'No live orders right now — new orders appear here automatically.';
     }
   }
 
   /* ------------------------------------------------------------
-     History / Monthly Summary â€” month-filtered KPIs, Category &
+     History / Monthly Summary — month-filtered KPIs, Category &
      Payment charts, and the History list with Permanent Delete
      ------------------------------------------------------------ */
   function monthLongLabelFromKey(key) {
     const [y, m] = String(key || '').split('-').map(Number);
-    if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) return String(key || 'â€”');
+    if (!Number.isInteger(y) || !Number.isInteger(m) || m < 1 || m > 12) return String(key || '—');
     try {
       return MONTH_LONG_FMT.format(new Date(Date.UTC(y, m - 1, 15, 12, 0, 0)));
     } catch {
-      return String(key || 'â€”');
+      return String(key || '—');
     }
   }
 
@@ -1986,9 +2086,9 @@
       ${onlinePct > 0 ? `<span class="is-online" style="width:${onlinePct}%"></span>` : ''}
     </div>`;
     const top = s.topProduct;
-    const topValue = top ? esc(String(top.name)) : 'â€”';
+    const topValue = top ? esc(String(top.name)) : '—';
     const topSub = top
-      ? `${esc(count(top.units))} ${esc(plural(top.units, 'piece', 'pieces'))} Â· ${esc(moneyFine(top.revenue))}${s.topCategory ? ` Â· Top category: ${esc(s.topCategory.label)}` : ''}`
+      ? `${esc(count(top.units))} ${esc(plural(top.units, 'piece', 'pieces'))} · ${esc(moneyFine(top.revenue))}${s.topCategory ? ` · Top category: ${esc(s.topCategory.label)}` : ''}`
       : 'No product sales in this period';
     const historyCount = s.historyOrders.length;
 
@@ -1998,14 +2098,14 @@
         icon: ICONS.orders,
         tone: 'is-blue',
         value: esc(count(total)),
-        sub: `${esc(s.label)} Â· ${esc(count(s.liveOrders))} live Â· ${esc(count(historyCount))} in History${s.cancelledOrders > 0 ? ` Â· ${esc(count(s.cancelledOrders))} cancelled excluded` : ''}`,
+        sub: `${esc(s.label)} · ${esc(count(s.liveOrders))} live · ${esc(count(historyCount))} in History${s.cancelledOrders > 0 ? ` · ${esc(count(s.cancelledOrders))} cancelled excluded` : ''}`,
       }),
       kpiCard({
         label: 'Total Revenue',
         icon: ICONS.revenue,
         tone: 'is-gold',
         value: `${esc(money(s.revenue))}<span class="adm-kpi-unit">AED</span>`,
-        sub: `Non-cancelled orders Â· ${esc(s.label)}`,
+        sub: `Non-cancelled orders · ${esc(s.label)}`,
       }),
       kpiCard({
         label: 'Top Selling Product',
@@ -2019,8 +2119,8 @@
         label: 'COD vs Online',
         icon: ICONS.split,
         tone: 'is-violet',
-        value: `${esc(count(s.cod.count))}<span class="adm-kpi-unit">COD</span> Â· ${esc(count(s.online.count))}<span class="adm-kpi-unit">Online</span>`,
-        sub: `COD ${esc(moneyFine(s.cod.amount))} Â· Online ${esc(moneyFine(s.online.amount))}`,
+        value: `${esc(count(s.cod.count))}<span class="adm-kpi-unit">COD</span> · ${esc(count(s.online.count))}<span class="adm-kpi-unit">Online</span>`,
+        sub: `COD ${esc(moneyFine(s.cod.amount))} · Online ${esc(moneyFine(s.online.amount))}`,
         extra: splitBar,
       }),
     ].join('');
@@ -2032,7 +2132,7 @@
     const rows = summary.categories;
     if (dom.archiveCategoryNote) {
       dom.archiveCategoryNote.textContent = rows.length
-        ? `${count(summary.totalOrders)} ${plural(summary.totalOrders, 'order', 'orders')} Â· ${count(rows.length)} ${plural(rows.length, 'category', 'categories')}`
+        ? `${count(summary.totalOrders)} ${plural(summary.totalOrders, 'order', 'orders')} · ${count(rows.length)} ${plural(rows.length, 'category', 'categories')}`
         : summary.label;
     }
     if (!rows.length) {
@@ -2046,9 +2146,9 @@
       const share = pctOf(orders, totalOrders);
       const width = maxOrders > 0 ? Math.max(4, Math.min(100, (orders / maxOrders) * 100)) : 0;
       return `<div class="adm-bar-row">
-        <span class="adm-bar-label"><span class="adm-bar-name">${esc(r.label)}</span><small>${esc(count(r.units))} ${esc(plural(r.units, 'piece', 'pieces'))} Â· ${esc(moneyFine(r.revenue))}</small></span>
+        <span class="adm-bar-label"><span class="adm-bar-name">${esc(r.label)}</span><small>${esc(count(r.units))} ${esc(plural(r.units, 'piece', 'pieces'))} · ${esc(moneyFine(r.revenue))}</small></span>
         <span class="adm-bar-track"><span class="adm-bar-fill${i === 0 ? ' is-gold' : ''}" style="width:${width.toFixed(1)}%"></span></span>
-        <span class="adm-bar-value">${esc(count(orders))}<small>${esc(plural(orders, 'order', 'orders'))} Â· ${esc(String(share))}%</small></span>
+        <span class="adm-bar-value">${esc(count(orders))}<small>${esc(plural(orders, 'order', 'orders'))} · ${esc(String(share))}%</small></span>
       </div>`;
     }).join('')}</div>`;
   }
@@ -2073,7 +2173,7 @@
         </div>
         <div class="adm-ms-pay-figures">
           <strong>${esc(count(n))}</strong>
-          <span>${esc(plural(n, 'order', 'orders'))} Â· ${esc(moneyFine(amount))}</span>
+          <span>${esc(plural(n, 'order', 'orders'))} · ${esc(moneyFine(amount))}</span>
         </div>
       </div>`;
     host.innerHTML = `<div class="adm-ms-pay">
@@ -2124,14 +2224,14 @@
     return `<tr data-archive-row="${esc(order.id)}">
       <td>
         <button class="adm-order-link" type="button" data-order-open="${esc(order.id)}" aria-label="Open order ${esc(order.order_number)}">${esc(order.order_number)}</button>
-        <span class="adm-cell-sub">${qty > 0 ? `${esc(count(qty))} ${qty === 1 ? 'piece' : 'pieces'}` : 'â€”'}</span>
+        <span class="adm-cell-sub">${qty > 0 ? `${esc(count(qty))} ${qty === 1 ? 'piece' : 'pieces'}` : '—'}</span>
       </td>
       <td>
         <div class="adm-cust">
           <span class="adm-cust-avatar" aria-hidden="true">${esc(initials(order.customer_name))}</span>
           <span class="adm-cust-meta">
             <span class="adm-cust-name" title="${esc(order.customer_name || 'FAEE Customer')}">${esc(order.customer_name || 'FAEE Customer')}</span>
-            <span class="adm-cust-email">${esc(order.customer_email || 'â€”')}</span>
+            <span class="adm-cust-email">${esc(order.customer_email || '—')}</span>
           </span>
         </div>
       </td>
@@ -2141,14 +2241,14 @@
       </td>
       <td>
         <span class="adm-date-main">${esc(formatDate(historyDate))}</span>
-        <span class="adm-cell-sub">${esc(statusLabel(order.order_status))}${historyTime ? ` Â· ${esc(historyTime)}` : ''}</span>
+        <span class="adm-cell-sub">${esc(statusLabel(order.order_status))}${historyTime ? ` · ${esc(historyTime)}` : ''}</span>
       </td>
       <td>${payBadge(badge)}</td>
       <td class="adm-td-right"><span class="adm-money">${esc(money(order.total_amount))}</span></td>
       <td class="adm-td-right">
         <div class="adm-row-actions">
-          <button class="adm-row-btn is-restore" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="0" ${archBusy || deleting ? 'disabled' : ''} title="Restore ${esc(order.order_number)} to Live Orders" aria-label="Restore ${esc(order.order_number)} to Live Orders">${restoring ? 'Restoringâ€¦' : 'â†© Restore'}</button>
-          <button class="adm-row-btn is-danger" type="button" data-permanent-delete="${esc(order.id)}" ${deleting || archBusy ? 'disabled' : ''} title="Permanently delete ${esc(order.order_number)} from History" aria-label="Permanently delete ${esc(order.order_number)} from History">${ICONS.trash}<span>${deleting ? 'Deletingâ€¦' : 'Permanent Delete'}</span></button>
+          <button class="adm-row-btn is-restore" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="0" ${archBusy || deleting ? 'disabled' : ''} title="Restore ${esc(order.order_number)} to Live Orders" aria-label="Restore ${esc(order.order_number)} to Live Orders">${restoring ? 'Restoring…' : '↩ Restore'}</button>
+          <button class="adm-row-btn is-danger" type="button" data-permanent-delete="${esc(order.id)}" ${deleting || archBusy ? 'disabled' : ''} title="Permanently delete ${esc(order.order_number)} from History" aria-label="Permanently delete ${esc(order.order_number)} from History">${ICONS.trash}<span>${deleting ? 'Deleting…' : 'Permanent Delete'}</span></button>
         </div>
       </td>
     </tr>`;
@@ -2173,12 +2273,12 @@
     }
     if (dom.archiveCount) {
       dom.archiveCount.textContent = totalHistory
-        ? `Showing ${count(visible.length)} of ${count(totalHistory)} History ${plural(totalHistory, 'order', 'orders')} Â· ${s.label}`
-        : `0 orders in History Â· ${s.label}`;
+        ? `Showing ${count(visible.length)} of ${count(totalHistory)} History ${plural(totalHistory, 'order', 'orders')} · ${s.label}`
+        : `0 orders in History · ${s.label}`;
     }
     if (dom.archiveFootNote) {
       dom.archiveFootNote.textContent = totalHistory
-        ? 'Permanent Delete removes the order, its line items and its revenue from the database and analytics â€” this cannot be undone.'
+        ? 'Permanent Delete removes the order, its line items and its revenue from the database and analytics — this cannot be undone.'
         : 'Orders moved to History keep their product and delivery details until you permanently delete them.';
     }
   }
@@ -2197,8 +2297,8 @@
     const summary = computeArchiveSummary(state.archiveMonth);
     if (dom.archiveRangeNote) {
       dom.archiveRangeNote.textContent = state.archiveMonth === 'all'
-        ? `All Months Â· ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`
-        : `${summary.label} Â· ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`;
+        ? `All Months · ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`
+        : `${summary.label} · ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`;
     }
     renderArchiveKpis(summary);
     renderArchiveCharts(summary);
@@ -2206,7 +2306,7 @@
   }
 
   /* ------------------------------------------------------------
-     Customers â€” identity & contact details only
+     Customers — identity & contact details only
      ------------------------------------------------------------ */
   function filteredCustomers() {
     const q = String(state.customersSearch || '').trim().toLowerCase();
@@ -2226,9 +2326,9 @@
           <span class="adm-cust-meta"><span class="adm-cust-name">${esc(c.full_name || 'FAEE Customer')}</span></span>
         </div>
       </td>
-      <td><span class="adm-wrap-anywhere">${esc(c.email || 'â€”')}</span></td>
-      <td><span class="adm-wrap-anywhere">${esc(c.phone || 'â€”')}</span></td>
-      <td><span class="adm-wrap-anywhere">${esc(c.location || 'â€”')}</span></td>
+      <td><span class="adm-wrap-anywhere">${esc(c.email || '—')}</span></td>
+      <td><span class="adm-wrap-anywhere">${esc(c.phone || '—')}</span></td>
+      <td><span class="adm-wrap-anywhere">${esc(c.location || '—')}</span></td>
       <td><span>${esc(formatDate(c.joined_at))}</span></td>
     </tr>`;
   }
@@ -2297,7 +2397,7 @@
       </div>
       <div class="adm-item-price">
         <strong>${esc(money(line.line_total))} AED</strong>
-        <small>${esc(money(line.unit_price))} Ã— ${esc(count(qty))}</small>
+        <small>${esc(money(line.unit_price))} × ${esc(count(qty))}</small>
       </div>
     </li>`;
   }
@@ -2333,16 +2433,16 @@
       const current = order.order_status === status;
       const saving = busy && pendingStatus === status;
       const isCancel = status === 'cancelled';
-      return `<button class="adm-status-btn${current ? ' is-current' : ''}${isCancel ? ' is-cancel' : ''}${saving ? ' is-busy' : ''}" type="button" data-status-set="${status}" aria-pressed="${current}" ${busy || archBusy || deleting ? 'disabled' : ''}>${saving ? 'Savingâ€¦' : esc(statusLabel(status))}${current && !saving ? ' âœ“' : ''}</button>`;
+      return `<button class="adm-status-btn${current ? ' is-current' : ''}${isCancel ? ' is-cancel' : ''}${saving ? ' is-busy' : ''}" type="button" data-status-set="${status}" aria-pressed="${current}" ${busy || archBusy || deleting ? 'disabled' : ''}>${saving ? 'Saving…' : esc(statusLabel(status))}${current && !saving ? ' ✓' : ''}</button>`;
     }).join('');
 
     const archiveBanner = archived
       ? `<div class="adm-arch-banner" role="status">
           <div class="adm-arch-banner-text">
-            <strong>In History Â· Monthly Summary</strong>
+            <strong>In History · Monthly Summary</strong>
             <span>Moved to History${order.archived_at ? ` on ${esc(formatDateTime(order.archived_at))}` : ''}${order.archived_from_status ? ` from ${esc(statusLabel(order.archived_from_status))}` : ''}. Customer tracking and PDF bills keep working until you permanently delete it.</span>
           </div>
-          <button class="adm-btn adm-btn-ghost adm-archive-restore" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="0" ${archBusy || deleting ? 'disabled' : ''}>${restoring ? 'Restoringâ€¦' : 'â†© Restore to Live Orders'}</button>
+          <button class="adm-btn adm-btn-ghost adm-archive-restore" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="0" ${archBusy || deleting ? 'disabled' : ''}>${restoring ? 'Restoring…' : '↩ Restore to Live Orders'}</button>
         </div>`
       : '';
 
@@ -2352,27 +2452,27 @@
           <span class="adm-section-note">${archived ? 'Kept until permanently deleted' : (canArchive ? 'Ready to move to History' : 'Available once Shipped or Delivered')}</span>
         </div>
         ${archived
-          ? `<p class="adm-status-hint">This ${esc(statusLabel(order.order_status))} order is stored in History and still counted in Monthly Summary analytics. Restore it to Live Orders any time, or permanently delete it â€” permanent delete removes the order, its products and its revenue for good.</p>
+          ? `<p class="adm-status-hint">This ${esc(statusLabel(order.order_status))} order is stored in History and still counted in Monthly Summary analytics. Restore it to Live Orders any time, or permanently delete it — permanent delete removes the order, its products and its revenue for good.</p>
             <div class="adm-archive-actions">
-              <button class="adm-btn adm-btn-ghost adm-archive-btn is-restore" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="0" ${archBusy || deleting ? 'disabled' : ''}>${restoring ? 'Restoringâ€¦' : 'â†© Restore to Live Orders'}</button>
-              <button class="adm-btn adm-btn-danger adm-archive-btn is-delete" type="button" data-permanent-delete="${esc(order.id)}" ${deleting || archBusy ? 'disabled' : ''}>${ICONS.trash}<span>${deleting ? 'Deletingâ€¦' : 'Permanent Delete'}</span></button>
+              <button class="adm-btn adm-btn-ghost adm-archive-btn is-restore" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="0" ${archBusy || deleting ? 'disabled' : ''}>${restoring ? 'Restoring…' : '↩ Restore to Live Orders'}</button>
+              <button class="adm-btn adm-btn-danger adm-archive-btn is-delete" type="button" data-permanent-delete="${esc(order.id)}" ${deleting || archBusy ? 'disabled' : ''}>${ICONS.trash}<span>${deleting ? 'Deleting…' : 'Permanent Delete'}</span></button>
             </div>`
           : canArchive
             ? `<p class="adm-status-hint">Move this ${esc(statusLabel(order.order_status))} order out of Live Orders into History. It keeps its product and delivery details and stays counted in every Monthly Summary chart and total until you permanently delete it.</p>
-            <button class="adm-btn adm-btn-primary adm-archive-btn is-done" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="1" ${archBusy || deleting ? 'disabled' : ''}>${archiving ? 'Movingâ€¦' : 'Move to History'}</button>`
-            : `<p class="adm-status-hint">Only Shipped or Delivered orders can be moved to History. Update the status above first â€” nothing is deleted, the order moves out of Live Orders with its details intact.</p>`}
+            <button class="adm-btn adm-btn-primary adm-archive-btn is-done" type="button" data-archive-toggle="${esc(order.id)}" data-archive-next="1" ${archBusy || deleting ? 'disabled' : ''}>${archiving ? 'Moving…' : 'Move to History'}</button>`
+            : `<p class="adm-status-hint">Only Shipped or Delivered orders can be moved to History. Update the status above first — nothing is deleted, the order moves out of Live Orders with its details intact.</p>`}
       </section>`;
 
     const etaSection = `<section class="adm-drawer-section" aria-label="Shipping ETA">
         <div class="adm-drawer-section-head">
           <h3>Shipping ETA</h3>
-          <span class="adm-section-note">${esc(String(eta))} ${plural(eta, 'day', 'days')} Â· ships by ${esc(formatDate(order.estimated_ship_date))}</span>
+          <span class="adm-section-note">${esc(String(eta))} ${plural(eta, 'day', 'days')} · ships by ${esc(formatDate(order.estimated_ship_date))}</span>
         </div>
-        <p class="adm-status-hint">Whole days from the order date (${MIN_ETA_DAYS}â€“${MAX_ETA_DAYS}). Saving updates the Live Orders table and the WhatsApp confirmation message.</p>
+        <p class="adm-status-hint">Whole days from the order date (${MIN_ETA_DAYS}–${MAX_ETA_DAYS}). Saving updates the Live Orders table and the WhatsApp confirmation message.</p>
         <div class="adm-eta-editor${etaSaving ? ' is-saving' : ''}">
           <label class="adm-eta-edit-label" for="drawerEtaInput">Days to ship</label>
           <input class="adm-input adm-eta-edit-input" id="drawerEtaInput" type="number" inputmode="numeric" min="${MIN_ETA_DAYS}" max="${MAX_ETA_DAYS}" step="1" value="${eta}" data-eta-input="${esc(order.id)}" aria-label="Shipping ETA in days for ${esc(order.order_number)}" />
-          <button class="adm-btn adm-btn-primary adm-eta-save" type="button" data-eta-save="${esc(order.id)}" ${etaSaving ? 'disabled' : ''}>${etaSaving ? 'Savingâ€¦' : 'Save ETA'}</button>
+          <button class="adm-btn adm-btn-primary adm-eta-save" type="button" data-eta-save="${esc(order.id)}" ${etaSaving ? 'disabled' : ''}>${etaSaving ? 'Saving…' : 'Save ETA'}</button>
         </div>
       </section>`;
 
@@ -2381,7 +2481,7 @@
           <h3>WhatsApp Customer</h3>
           <span class="adm-section-note">${wa.digits ? `+${esc(wa.digits)}` : 'No phone on file'}</span>
         </div>
-        <p class="adm-status-hint">One click opens WhatsApp with a polite FAEE order confirmation ready to send${wa.href ? ` to ${esc(order.customer_name || 'the customer')}` : ' â€” add a phone number to the order to enable it'}.</p>
+        <p class="adm-status-hint">One click opens WhatsApp with a polite FAEE order confirmation ready to send${wa.href ? ` to ${esc(order.customer_name || 'the customer')}` : ' — add a phone number to the order to enable it'}.</p>
         ${wa.href
           ? `<a class="adm-wa-cta" href="${esc(wa.href)}" target="_blank" rel="noopener noreferrer" aria-label="Send WhatsApp confirmation for ${esc(order.order_number)}">${WA_ICON}<span>Send WhatsApp confirmation</span></a>`
           : `<span class="adm-wa-cta is-disabled" aria-disabled="true">${WA_ICON}<span>No phone number available</span></span>`}
@@ -2395,18 +2495,18 @@
       <div class="adm-detail-grid">
         <div class="adm-detail">
           <span class="adm-detail-label">Order ID</span>
-          <span class="adm-detail-value">${esc(order.order_number || 'â€”')}</span>
+          <span class="adm-detail-value">${esc(order.order_number || '—')}</span>
           <span class="adm-detail-sub">${archived ? 'Moved to History' : 'FAEE live order'}</span>
         </div>
         <div class="adm-detail">
           <span class="adm-detail-label">Customer Name</span>
           <span class="adm-detail-value">${esc(order.customer_name || 'FAEE Customer')}</span>
-          <span class="adm-detail-sub">${esc(order.customer_email || 'â€”')}</span>
+          <span class="adm-detail-sub">${esc(order.customer_email || '—')}</span>
         </div>
         <div class="adm-detail">
           <span class="adm-detail-label">Order Date / Time</span>
           <span class="adm-detail-value">${esc(formatDate(order.placed_at))}</span>
-          <span class="adm-detail-sub">${esc(formatTime(order.placed_at) || 'â€”')}</span>
+          <span class="adm-detail-sub">${esc(formatTime(order.placed_at) || '—')}</span>
         </div>
         <div class="adm-detail">
           <span class="adm-detail-label">Total Amount</span>
@@ -2432,7 +2532,7 @@
           ? `<div class="adm-detail">
               <span class="adm-detail-label">Moved to History</span>
               <span class="adm-detail-value">${esc(formatDate(order.archived_at))}</span>
-              <span class="adm-detail-sub">${esc(formatTime(order.archived_at) || 'â€”')}${order.archived_from_status ? ` Â· from ${esc(statusLabel(order.archived_from_status))}` : ''}</span>
+              <span class="adm-detail-sub">${esc(formatTime(order.archived_at) || '—')}${order.archived_from_status ? ` · from ${esc(statusLabel(order.archived_from_status))}` : ''}</span>
             </div>`
           : ''}
       </div>
@@ -2444,7 +2544,7 @@
       <section class="adm-drawer-section" aria-label="Products">
         <div class="adm-drawer-section-head">
           <h3>Products</h3>
-          <span class="adm-section-note">${esc(count(qtyTotal))} ${qtyTotal === 1 ? 'piece' : 'pieces'} Â· ${esc(count(items.length))} ${items.length === 1 ? 'line' : 'lines'}</span>
+          <span class="adm-section-note">${esc(count(qtyTotal))} ${qtyTotal === 1 ? 'piece' : 'pieces'} · ${esc(count(items.length))} ${items.length === 1 ? 'line' : 'lines'}</span>
         </div>
         ${items.length
           ? `<ul class="adm-order-items">${items.map(drawerItemHtml).join('')}</ul>`
@@ -2459,9 +2559,9 @@
       <section class="adm-drawer-section" aria-label="Update order status">
         <div class="adm-drawer-section-head">
           <h3>Update Status</h3>
-          <span class="adm-section-note">${busy ? 'Savingâ€¦' : 'Live sync'}</span>
+          <span class="adm-section-note">${busy ? 'Saving…' : 'Live sync'}</span>
         </div>
-        <p class="adm-status-hint">One click updates the live order â€” the customer's Track Order page shows the new stage immediately.</p>
+        <p class="adm-status-hint">One click updates the live order — the customer's Track Order page shows the new stage immediately.</p>
         <div class="adm-status-actions">${statusButtons}</div>
       </section>
 
@@ -2482,7 +2582,7 @@
 
   function setDrawerHead(order) {
     if (dom.orderDrawerKicker) {
-      dom.orderDrawerKicker.textContent = order.archived ? 'History Â· Monthly Summary' : 'Live Order';
+      dom.orderDrawerKicker.textContent = order.archived ? 'History · Monthly Summary' : 'Live Order';
       dom.orderDrawerKicker.classList.toggle('is-archived', Boolean(order.archived));
     }
     if (dom.orderDrawerTitle) dom.orderDrawerTitle.textContent = order.archived ? 'History order details' : 'Order details';
@@ -2541,7 +2641,7 @@
   }
 
   /* ------------------------------------------------------------
-     Status persistence â€” PATCH /api/admin/orders/:id/status
+     Status persistence — PATCH /api/admin/orders/:id/status
      ------------------------------------------------------------ */
   async function updateOrderStatus(orderId, status) {
     if (!orderId || !ORDER_STATUSES.includes(status)) return;
@@ -2573,12 +2673,12 @@
         order.updated_at = new Date().toISOString();
         replaceOrderInState(order);
       }
-      message = (res && res.message) || `${order.order_number} marked ${statusLabel(status)} â€” live tracking updated.`;
+      message = (res && res.message) || `${order.order_number} marked ${statusLabel(status)} — live tracking updated.`;
       succeeded = true;
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
         state.statusBusy = null;
-        handleAuthLost('Your admin session has expired â€” sign in again to continue.');
+        handleAuthLost('Your admin session has expired — sign in again to continue.');
         return;
       }
       message = (error && error.message) || 'The status could not be saved. Please try again.';
@@ -2595,7 +2695,7 @@
   }
 
   /* ------------------------------------------------------------
-     History / Move + Restore â€” PATCH /api/admin/orders/:id/archive
+     History / Move + Restore — PATCH /api/admin/orders/:id/archive
      Moves Shipped / Delivered rows out of Live Orders into History
      (never deletes, never changes order_status).
      ------------------------------------------------------------ */
@@ -2631,13 +2731,13 @@
         replaceOrderInState(order);
       }
       message = (res && res.message) || (want
-        ? `${order.order_number} moved to History â€” details kept until you permanently delete it.`
+        ? `${order.order_number} moved to History — details kept until you permanently delete it.`
         : `${order.order_number} restored to Live Orders.`);
       succeeded = true;
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
         state.archiveBusy = null;
-        handleAuthLost('Your admin session has expired â€” sign in again to continue.');
+        handleAuthLost('Your admin session has expired — sign in again to continue.');
         return;
       }
       message = (error && error.message) || 'The order could not be moved to History. Please try again.';
@@ -2654,7 +2754,7 @@
   }
 
   /* ------------------------------------------------------------
-     Permanent Delete â€” DELETE /api/admin/orders/:id
+     Permanent Delete — DELETE /api/admin/orders/:id
      Only orders already in History can be permanently deleted.
      Removes the order, its line items and its revenue for good.
      ------------------------------------------------------------ */
@@ -2690,7 +2790,7 @@
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
         state.deleteBusy = null;
-        handleAuthLost('Your admin session has expired â€” sign in again to continue.');
+        handleAuthLost('Your admin session has expired — sign in again to continue.');
         return;
       }
       message = (error && error.message) || 'The order could not be permanently deleted. Please try again.';
@@ -2725,7 +2825,7 @@
   }
 
   /* ------------------------------------------------------------
-     Editable Shipping ETA â€” PATCH /api/admin/orders/:id/eta
+     Editable Shipping ETA — PATCH /api/admin/orders/:id/eta
      ------------------------------------------------------------ */
   async function saveShippingEta(orderId, rawValue, inputEl) {
     const order = findOrderEverywhere(orderId);
@@ -2777,7 +2877,7 @@
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
         state.etaBusy = null;
-        handleAuthLost('Your admin session has expired â€” sign in again to continue.');
+        handleAuthLost('Your admin session has expired — sign in again to continue.');
         return;
       }
       message = (error && error.message) || 'The shipping ETA could not be saved. Please try again.';
@@ -2806,6 +2906,54 @@
   /* ------------------------------------------------------------
      Dashboard loading + session transitions
      ------------------------------------------------------------ */
+  /* ------------------------------------------------------------
+     Response-shape normalisers
+     ------------------------------------------------------------ */
+  function extractList(res, keys = []) {
+    if (Array.isArray(res)) return res;
+    if (!res || typeof res !== 'object') return [];
+    if (Array.isArray(res.data)) return res.data;
+    for (const key of keys) {
+      if (Array.isArray(res[key])) return res[key];
+    }
+    if (res.data && typeof res.data === 'object') {
+      for (const key of keys) {
+        if (Array.isArray(res.data[key])) return res.data[key];
+      }
+    }
+    return [];
+  }
+
+  function extractOverview(res) {
+    if (!res || typeof res !== 'object') return null;
+    if (res.data && typeof res.data === 'object' && !Array.isArray(res.data)) {
+      if (res.data.kpis || res.data.monthly || res.data.overview) {
+        return res.data.overview && typeof res.data.overview === 'object' && !res.data.overview.kpis
+          ? res.data.overview
+          : res.data;
+      }
+    }
+    if (res.overview && typeof res.overview === 'object') return res.overview;
+    if (res.kpis || res.monthly) return res;
+    return null;
+  }
+
+  function applyDashboardPayload(overview, liveSource, archivedSource, customersSource) {
+    state.overview = overview || null;
+    const liveRows = Array.isArray(liveSource) ? liveSource.filter(Boolean) : [];
+    state.orders = liveRows.filter((o) => !o.archived);
+    sortByPlacedDesc(state.orders);
+    const archivedById = new Map();
+    for (const row of [...liveRows.filter((o) => o.archived), ...(Array.isArray(archivedSource) ? archivedSource.filter(Boolean) : [])]) {
+      if (!row || !row.id) continue;
+      archivedById.set(row.id, row.archived ? row : { ...row, archived: true });
+    }
+    state.archivedOrders = [...archivedById.values()];
+    sortByPlacedDesc(state.archivedOrders);
+    state.customers = Array.isArray(customersSource) ? customersSource.filter(Boolean) : [];
+    state.lastSync = new Date();
+  }
+
   function renderAll() {
     renderNavCounts();
     renderOverview();
@@ -2832,15 +2980,18 @@
       ]);
       if (!session || session.token !== tokenAtStart) return;
 
-      state.overview = overviewRes && overviewRes.data && typeof overviewRes.data === 'object' ? overviewRes.data : state.overview;
-      const liveRows = Array.isArray(ordersRes && ordersRes.data) ? ordersRes.data.filter(Boolean) : [];
-      const archivedRows = Array.isArray(archiveRes && archiveRes.data) ? archiveRes.data.filter(Boolean) : [];
-      state.orders = liveRows.filter((o) => !o.archived);
-      sortByPlacedDesc(state.orders);
-      state.archivedOrders = archivedRows.filter((o) => o.archived || !liveRows.some((l) => l.id === o.id)).map((o) => (o.archived ? o : { ...o, archived: true }));
-      sortByPlacedDesc(state.archivedOrders);
-      state.customers = Array.isArray(customersRes && customersRes.data) ? customersRes.data.filter(Boolean) : [];
-      state.lastSync = new Date();
+      const overview = extractOverview(overviewRes);
+      const liveRows = extractList(ordersRes, ['orders', 'items', 'rows']);
+      const archivedRows = extractList(archiveRes, ['orders', 'archive', 'archivedOrders', 'archived', 'items', 'rows']);
+      const customers = extractList(customersRes, ['customers', 'users', 'rows']);
+
+      if (!overview) {
+        const failure = new Error('The FAEE server returned no dashboard summary. Please retry.');
+        failure.code = 'empty_response';
+        throw failure;
+      }
+
+      applyDashboardPayload(overview, liveRows, archivedRows, customers);
       renderAll();
       if (ownsSyncState && state.view !== 'catalog') {
         hideError();
@@ -2850,8 +3001,8 @@
       if (!session || session.token !== tokenAtStart) return;
       if (error && (error.status === 401 || error.status === 403)) {
         handleAuthLost(error.status === 403
-          ? 'Admin access is required for this console â€” sign in with an admin account.'
-          : 'Your admin session has expired â€” sign in again.');
+          ? 'Admin access is required for this console — sign in with an admin account.'
+          : 'Your admin session has expired — sign in again.');
         return;
       }
       if (!isAbortError(error)) pauseAutoRefreshAfterFailure();
@@ -2907,7 +3058,7 @@
     if (dom.navArchiveCount) dom.navArchiveCount.textContent = '0';
     if (dom.navCustomersCount) dom.navCustomersCount.textContent = '0';
     if (dom.orderDrawerBody) dom.orderDrawerBody.innerHTML = '';
-    if (dom.orderDrawerNumber) dom.orderDrawerNumber.textContent = 'â€”';
+    if (dom.orderDrawerNumber) dom.orderDrawerNumber.textContent = '—';
     if (dom.orderDrawerTitle) dom.orderDrawerTitle.textContent = 'Order details';
     if (dom.orderDrawerKicker) {
       dom.orderDrawerKicker.textContent = 'Live Order';
@@ -2917,8 +3068,17 @@
     state.archiveMonthSig = '';
   }
 
-  function resetToLogin(message) {
-    clearSession();
+  function resetToLogin(message, options = {}) {
+    const { keepStoredSession = false } = options || {};
+    if (keepStoredSession) {
+      if (session) {
+        try { delete session.token; } catch { /* frozen object */ }
+        try { delete session.user; } catch { /* frozen object */ }
+      }
+      session = null;
+    } else {
+      clearSession();
+    }
     stopAutoTimer();
     autoRefreshOptIn = false;
     state.autoRefresh = false;
@@ -2956,14 +3116,14 @@
     }
     if (dom.adminSyncMeta) {
       dom.adminSyncMeta.classList.remove('is-error');
-      dom.adminSyncMeta.textContent = 'Connectingâ€¦';
+      dom.adminSyncMeta.textContent = 'Connecting…';
     }
     closeNav();
     hideError();
     resetDashboardDom();
     cancelCatalogSync();
     setSyncState('live');
-    if (dom.adminSyncMeta) dom.adminSyncMeta.textContent = 'Connectingâ€¦';
+    if (dom.adminSyncMeta) dom.adminSyncMeta.textContent = 'Connecting…';
 
     if (dom.adminApp) dom.adminApp.hidden = true;
     if (dom.adminLogin) dom.adminLogin.hidden = false;
@@ -2980,13 +3140,69 @@
   }
 
   function handleAuthLost(message) {
-    resetToLogin(message || 'Your admin session is no longer valid â€” sign in again.');
+    resetToLogin(message || 'Your admin session is no longer valid — sign in again.');
   }
 
   function showApp() {
     if (dom.adminLogin) dom.adminLogin.hidden = true;
     if (dom.adminApp) dom.adminApp.hidden = false;
     syncBodyScroll();
+  }
+
+  async function validatePersistedSession() {
+    if (!session || (!session.token && !session.cookieSession)) return false;
+    const tokenAtStart = session.token || '';
+    const cookieAtStart = Boolean(session.cookieSession);
+    try {
+      const res = await apiRequest('/api/admin/me', { timeout: REQUEST_TIMEOUT_MS });
+      if (!session || (session.token || '') !== tokenAtStart || Boolean(session.cookieSession) !== cookieAtStart) return false;
+      const payload = res && res.data && typeof res.data === 'object' && !Array.isArray(res.data) ? res.data : res;
+      const user = payload && payload.user && typeof payload.user === 'object' ? payload.user : null;
+      if (!user || String(user.role || '').toLowerCase() !== 'admin') {
+        handleAuthLost('Your saved admin session could not be verified — sign in again.');
+        return false;
+      }
+      session = {
+        token: tokenAtStart,
+        user: { ...session.user, ...user, role: 'admin' },
+      };
+      if (cookieAtStart) session.cookieSession = true;
+      saveSession();
+      return true;
+    } catch (error) {
+      if (!session || (session.token || '') !== tokenAtStart || Boolean(session.cookieSession) !== cookieAtStart) return false;
+      if (error && (error.status === 401 || error.status === 403)) {
+        handleAuthLost(error.status === 403
+          ? 'Admin access is required for this console — sign in with an admin account.'
+          : 'Your admin session has expired — sign in again.');
+        return false;
+      }
+      resetToLogin((error && error.message) || 'Could not verify your saved admin session. Please sign in again.', { keepStoredSession: true });
+      return false;
+    }
+  }
+
+  async function resumePersistedSession() {
+    if (!session || (!session.token && !session.cookieSession)) restorePersistedSession();
+    if (!session || (!session.token && !session.cookieSession)) {
+      if (dom.adminApp) dom.adminApp.hidden = true;
+      if (dom.adminLogin) dom.adminLogin.hidden = false;
+      setLoginNote('');
+      setLoginBusy(false);
+      return;
+    }
+    if (dom.adminApp) dom.adminApp.hidden = true;
+    if (dom.adminLogin) dom.adminLogin.hidden = false;
+    setLoginNote('Verifying saved admin session…');
+    const valid = await validatePersistedSession();
+    if (!valid || !session) return;
+    applyUser(session.user);
+    setView(parseHash(), { hash: false });
+    showApp();
+    setLoginNote('');
+    setSyncState('syncing');
+    if (state.view === 'catalog') loadCatalogData({ manual: true });
+    else loadDashboard();
   }
 
   async function handleLoginSubmit(event) {
@@ -3009,20 +3225,58 @@
         method: 'POST',
         auth: false,
         body: { email, password },
+        timeout: 20000,
       });
-      if (!res || typeof res.token !== 'string' || !res.token || !res.user || typeof res.user !== 'object') {
+      const payload = res && res.data && typeof res.data === 'object' && !Array.isArray(res.data) ? res.data : res;
+      let token = '';
+      if (payload && typeof payload === 'object') {
+        for (const key of ['token', 'accessToken', 'access_token']) {
+          if (typeof payload[key] === 'string' && payload[key].trim()) {
+            token = payload[key].trim();
+            break;
+          }
+        }
+      }
+      let user = payload && payload.user && typeof payload.user === 'object' ? payload.user : null;
+      if (user && user.role && String(user.role).toLowerCase() !== 'admin') {
+        const failure = new Error('This account is not authorised for the Admin Console.');
+        failure.code = 'not_admin';
+        throw failure;
+      }
+      if (!token) {
+        /* Cookie-based admin session: the server set the cookie on the 200
+           login response, so confirm the session and role via /api/admin/me. */
+        const me = await apiRequest('/api/admin/me', { auth: true, timeout: 20000 });
+        const mePayload = me && me.data && typeof me.data === 'object' && !Array.isArray(me.data) ? me.data : me;
+        const meUser = mePayload && mePayload.user && typeof mePayload.user === 'object' ? mePayload.user : null;
+        if (!meUser) {
+          const failure = new Error('The server did not issue a usable admin session. Please try again.');
+          failure.code = 'bad_response';
+          throw failure;
+        }
+        user = meUser;
+      } else if (!user || !user.role) {
+        /* The token is real; confirm the admin profile with GET /api/admin/me
+           when the login payload omitted the user object. */
+        const me = await apiRequest('/api/admin/me', { auth: true, token, timeout: 20000 });
+        const mePayload = me && me.data && typeof me.data === 'object' && !Array.isArray(me.data) ? me.data : me;
+        if (mePayload && mePayload.user && typeof mePayload.user === 'object') user = mePayload.user;
+      }
+      if (!user) {
         const failure = new Error('The server returned an incomplete sign-in response. Please try again.');
         failure.code = 'bad_response';
         throw failure;
       }
-      if (String(res.user.role || '') !== 'admin') {
+      const role = String(user.role || '').toLowerCase();
+      if (role !== 'admin') {
         const failure = new Error('This account is not authorised for the Admin Console.');
         failure.code = 'not_admin';
         throw failure;
       }
 
-      session = { token: res.token, user: res.user };
-      /* Memory-only: never persists the token to storage/cookies. */
+      session = token
+        ? { token, user: { ...user, role: 'admin' } }
+        : { token: '', cookieSession: true, user: { ...user, role: 'admin' } };
       saveSession();
       clearLoginInputs();
       setLoginNote('');
@@ -3035,13 +3289,16 @@
         setSyncState('syncing');
       }
       await loadDashboard();
-      if (session) toast(`Signed in â€” welcome, ${String(session.user.full_name || 'Admin')}.`);
+      if (session) toast(`Signed in — welcome, ${String(session.user.full_name || 'Admin')}.`);
     } catch (error) {
-      const message = (error && error.message) || 'Sign-in failed â€” please try again.';
-      setLoginNote(message);
-      if (error && error.code === 'network_error' && dom.adminLoginNote) {
-        dom.adminLoginNote.textContent = message;
+      if (error && (error.status === 401 || error.status === 403)) clearSession();
+      let message = (error && error.message) || 'Sign-in failed — please try again.';
+      if (error && (error.status === 404 || error.status === 405)) {
+        message = `Admin sign-in is unavailable at this address (HTTP ${error.status}). Make sure the FAEE backend is configured for /api/admin/login, then retry.`;
+      } else if (error && error.code === 'network_error') {
+        message = 'Cannot reach the FAEE Admin API at /api/admin/login. Check that the backend is running or FAEE_BACKEND_URL is configured, then retry.';
       }
+      setLoginNote(message);
     } finally {
       state.loginBusy = false;
       setLoginBusy(false);
@@ -3049,15 +3306,16 @@
   }
 
   async function handleSignOut() {
-    const token = session && session.token;
+    const token = (session && session.token) || '';
+    const hadSession = Boolean(token || (session && session.cookieSession));
     if (dom.adminSignOut) dom.adminSignOut.disabled = true;
     /* Destroy local state + return to the Admin login screen immediately;
        the captured token is still sent once so the server revokes it. */
-    resetToLogin('Signing outâ€¦');
+    resetToLogin('Signing out…');
     try {
-      if (token) {
+      if (hadSession) {
         await apiRequest('/api/auth/logout', {
-          method: 'POST', body: {}, auth: true, token, timeout: 7000,
+          method: 'POST', body: {}, auth: true, token: token || null, timeout: 7000,
         });
       }
     } catch { /* local session is already destroyed regardless of network */ }
@@ -3065,7 +3323,7 @@
       if (dom.adminSignOut) dom.adminSignOut.disabled = false;
       if (!session) {
         clearSession();
-        setLoginNote('Signed out â€” sign in again to access the Admin Console.');
+        setLoginNote('Signed out — sign in again to access the Admin Console.');
       }
     }
   }
@@ -3096,7 +3354,7 @@
         if (state.view === 'overview' && state.overview) renderFn();
       });
       observer.observe(host);
-    } catch { /* older browser â€” window resize listener still covers it */ }
+    } catch { /* older browser — window resize listener still covers it */ }
   }
 
   /* ------------------------------------------------------------
@@ -3144,31 +3402,18 @@
       });
     });
 
-    /* Back/forward cache restore (including e.persisted) or any fresh
-       pageshow must never reopen the dashboard: drop the in-memory session,
-       purge stored auth state, empty the credentials, re-arm the readonly
-       autofill lock and show the Admin login gate again. */
+    /* Back/forward cache restores re-validate any saved admin session with
+       GET /api/admin/me before reopening the console; otherwise the login
+       gate stays visible. Ordinary reloads are handled by init(). */
     window.addEventListener('pageshow', (event) => {
       const persisted = Boolean(event && event.persisted);
-      const dashboardWasOpen = Boolean(session)
-        || Boolean(dom.adminApp && !dom.adminApp.hidden);
-      if (dashboardWasOpen) {
-        resetToLogin('');
-      } else {
-        clearSession();
-        clearLoginInputs({ purge: true });
-        setLoginNote('');
-        setLoginBusy(false);
-        if (dom.adminApp) dom.adminApp.hidden = true;
-        if (dom.adminLogin) dom.adminLogin.hidden = false;
-      }
-      const guard = window.FAEE_AUTH_GUARD;
-      if (guard && typeof guard.hardReset === 'function') {
-        guard.hardReset(dom.adminLogin || document);
-      } else if (persisted) {
-        /* Fallback if the shared guard did not load on a bfcache restore. */
-        clearLoginInputs({ purge: true });
-      }
+      if (!persisted) return;
+      clearLoginInputs();
+      stopAutoTimer();
+      autoRefreshOptIn = false;
+      state.autoRefresh = false;
+      if (dom.adminAutoRefresh) dom.adminAutoRefresh.checked = false;
+      resumePersistedSession();
     });
 
     if (dom.adminSignOut) dom.adminSignOut.addEventListener('click', handleSignOut);
@@ -3192,7 +3437,7 @@
         state.autoRefresh = autoRefreshOptIn;
         if (autoRefreshOptIn) startAutoTimer();
         else stopAutoTimer();
-        if (session) toast(state.autoRefresh ? 'Auto refresh on â€” syncing every 15 seconds.' : 'Auto refresh paused.');
+        if (session) toast(state.autoRefresh ? 'Auto refresh on — syncing every 15 seconds.' : 'Auto refresh paused.');
       });
     }
 
@@ -3202,7 +3447,7 @@
     document.querySelectorAll('[data-goto-view]').forEach((btn) => {
       btn.addEventListener('click', () => setView(btn.getAttribute('data-goto-view')));
     });
-    /* hashchange reloads are disabled â€” navigation only happens on explicit
+    /* hashchange reloads are disabled — navigation only happens on explicit
        clicks (setView) or sign-in. No hash-driven catalog/admin sync. */
 
     if (dom.adminMenuBtn) {
@@ -3396,10 +3641,9 @@
       initialMarkup[key] = el ? el.innerHTML : '';
     });
 
-    /* Never auto-restore an admin session: begin with no in-memory session,
-       purge any legacy stored admin auth state and start from empty fields. */
+    /* Startup never purges valid faee_admin_token / faee_admin_session keys.
+       A persisted session is reopened only after /api/admin/me validates it. */
     session = null;
-    clearSession();
     clearLoginInputs();
 
     state.autoRefresh = false;
@@ -3415,9 +3659,10 @@
     if (dom.adminApp) dom.adminApp.hidden = true;
     if (dom.adminLogin) dom.adminLogin.hidden = false;
     setSyncState('live');
-    if (dom.adminSyncMeta) dom.adminSyncMeta.textContent = 'Connectingâ€¦';
+    if (dom.adminSyncMeta) dom.adminSyncMeta.textContent = 'Connecting…';
     setLoginNote('');
     setLoginBusy(false);
+    resumePersistedSession();
   }
 
   /* ------------------------------------------------------------
@@ -3430,10 +3675,10 @@
   /* ---- Catalog helpers ------------------------------------------------ */
   function catalogCategoryLabel(key) {
     const hit = CATALOG_CATEGORIES.find((c) => c.key === key);
-    return hit ? hit.label : key || 'â€”';
+    return hit ? hit.label : key || '—';
   }
 
-  /* Editor options â€” always keep the 8 real DB categories. */
+  /* Editor options — always keep the 8 real DB categories. */
   function catalogCategoryOptions(selectedKey = 'all') {
     return [
       `<option value="all"${selectedKey === 'all' ? ' selected' : ''}>All Collections</option>`,
@@ -3448,7 +3693,7 @@
     ].join('');
   }
 
-  /* Toolbar filter options â€” curated storefront collections + virtual New In. */
+  /* Toolbar filter options — curated storefront collections + virtual New In. */
   function catalogFilterCategoryOptions(selectedKey = 'all') {
     const current = selectedKey === 'all' || CATALOG_FILTER_COLLECTIONS.some((c) => c.key === selectedKey) ? selectedKey : 'all';
     return [
@@ -3575,7 +3820,7 @@
         total: Number.isFinite(Number(total)) ? Math.max(Number(total) || 0, list.length) : list.length,
         products: list,
       }));
-    } catch { /* private mode / quota â€” cache is best-effort */ }
+    } catch { /* private mode / quota — cache is best-effort */ }
   }
 
   function hydrateCatalogFromCache() {
@@ -3639,7 +3884,7 @@
             if (meta.capacity && typeof meta.capacity === 'object') state.catalogCapacity = meta.capacity;
             if (!meta.degraded) writeCatalogCache(state.catalog, state.catalogTotal);
           } else {
-            state.catalogError = 'Catalog sync returned no products â€” keeping the current catalog.';
+            state.catalogError = 'Catalog sync returned no products — keeping the current catalog.';
             state.catalogOffline = false;
           }
           /* If a delete emptied the last page, step back to the new last page. */
@@ -3653,7 +3898,7 @@
       } catch (error) {
         if (isAbortError(error) || controller.signal.aborted) return null;
         if (error && (error.status === 401 || error.status === 403)) {
-          handleAuthLost('Your admin session has expired â€” sign in again to manage the catalog.');
+          handleAuthLost('Your admin session has expired — sign in again to manage the catalog.');
           return null;
         }
         throw error;
@@ -3733,7 +3978,7 @@
       return state.catalogBackupStatus;
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
-        handleAuthLost('Your admin session has expired â€” sign in again.');
+        handleAuthLost('Your admin session has expired — sign in again.');
         return null;
       }
       state.catalogBackupError = (error && error.message) || 'Saved products could not be loaded.';
@@ -3783,7 +4028,7 @@
       if (isAbortError(error)) return;
       if (error && (error.status === 401 || error.status === 403)) {
         state.catalogBusy = null;
-        handleAuthLost('Your admin session has expired â€” sign in again.');
+        handleAuthLost('Your admin session has expired — sign in again.');
         return;
       }
       toast((error && error.message) || 'Restore failed. Please try again.', true);
@@ -3829,7 +4074,7 @@
       if (isAbortError(error)) return;
       if (error && (error.status === 401 || error.status === 403)) {
         state.catalogBusy = null;
-        handleAuthLost('Your admin session has expired â€” sign in again.');
+        handleAuthLost('Your admin session has expired — sign in again.');
         return;
       }
       toast((error && error.message) || 'Restore failed. Please try again.', true);
@@ -3869,7 +4114,7 @@
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
         state.catalogBusy = null;
-        handleAuthLost('Your admin session has expired â€” sign in again.');
+        handleAuthLost('Your admin session has expired — sign in again.');
         return;
       }
       toast((error && error.message) || 'Could not remove the saved copy. Please try again.', true);
@@ -3974,7 +4219,7 @@
       if (isAbortError(error)) return false;
       if (error && (error.status === 401 || error.status === 403)) {
         state.catalogBusy = null;
-        const authMsg = 'Your admin session has expired â€” sign in again.';
+        const authMsg = 'Your admin session has expired — sign in again.';
         showCatalogFormError(authMsg);
         handleAuthLost(authMsg);
         return false;
@@ -4021,7 +4266,7 @@
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
         state.catalogBusy = null;
-        handleAuthLost('Your admin session has expired â€” sign in again.');
+        handleAuthLost('Your admin session has expired — sign in again.');
         return;
       }
       toast((error && error.message) || 'The product could not be deleted. Please try again.', true);
@@ -4066,12 +4311,12 @@
     const status = catalogStatusBadge(product);
     const season = catalogSeasonChip(product.season);
     const price = catalogPriceHtml(product);
-    const sku = esc(product.sku || 'â€”');
+    const sku = esc(product.sku || '—');
     const name = esc(product.name || 'FAEE Piece');
     const desc = esc(product.description || '').slice(0, 90);
     const cat = esc(product.category_label || 'Accessories');
     const stock = toNumber(product.stock);
-    const sub = esc(product.subcategory || 'â€”');
+    const sub = esc(product.subcategory || '—');
 
     return `<tr data-cat-row="${esc(product.id)}">
       <td class="adm-cat-td-img">${img}</td>
@@ -4082,7 +4327,7 @@
         </div>
         <span class="adm-cat-sub">${desc}</span>
       </td>
-      <td><span class="adm-cat-cat">${cat}${sub ? ` Â· ${sub}` : ''}</span></td>
+      <td><span class="adm-cat-cat">${cat}${sub ? ` · ${sub}` : ''}</span></td>
       <td>${season}</td>
       <td>${price}</td>
       <td><span class="adm-cat-stock">${count(stock)} ${stock === 1 ? 'piece' : 'pieces'}</span></td>
@@ -4144,7 +4389,7 @@
               <label class="adm-cat-edit-check"><input type="checkbox" name="is_active"${isActive ? ' checked' : ''} /> Visible on storefront</label>
             </div>
             <div class="adm-cat-edit-field adm-cat-edit-actions">
-              <button class="adm-btn adm-btn-primary" type="submit"${busy ? ' disabled' : ''}>${busy ? 'Savingâ€¦' : ICONS.save + ' Save'}</button>
+              <button class="adm-btn adm-btn-primary" type="submit"${busy ? ' disabled' : ''}>${busy ? 'Saving…' : ICONS.save + ' Save'}</button>
               <button class="adm-btn adm-btn-ghost" type="button" data-cat-cancel="${esc(product.id)}">Cancel</button>
             </div>
           </div>
@@ -4178,7 +4423,7 @@
     if (!visible.length) {
       const offline = !state.catalogTotal && Boolean(state.catalogError);
       html = offline
-        ? '<tr><td colspan="8" class="adm-cat-empty">Backend offline / unreachable â€” use Retry once the FAEE backend is running.</td></tr>'
+        ? '<tr><td colspan="8" class="adm-cat-empty">Backend offline / unreachable — use Retry once the FAEE backend is running.</td></tr>'
         : '<tr><td colspan="8" class="adm-cat-empty">No products match this filter. Add a product or clear the filters.</td></tr>';
       empty = true;
     } else {
@@ -4213,7 +4458,7 @@
     }
     if (dom.catalogCapacityText) {
       dom.catalogCapacityText.textContent = cap.message
-        || `${count(used)} of ${count(max)} products used â€” ${count(remaining)} slots remaining.`;
+        || `${count(used)} of ${count(max)} products used — ${count(remaining)} slots remaining.`;
     }
     if (dom.catalogCapacityMeter) {
       dom.catalogCapacityMeter.style.width = `${Math.min(100, Math.round((used / max) * 100))}%`;
@@ -4229,7 +4474,7 @@
     dom.catalogPagination.hidden = total <= pageSize;
     if (dom.catalogPageInfo) {
       dom.catalogPageInfo.textContent = total
-        ? `Page ${page} of ${pages} Â· ${count(total)} product${total === 1 ? '' : 's'}`
+        ? `Page ${page} of ${pages} · ${count(total)} product${total === 1 ? '' : 's'}`
         : 'No products';
     }
     const busy = Boolean(state.catalogBusy);
@@ -4294,7 +4539,7 @@
     const loading = !status && (state.catalogBackupLoading || !state.catalogBackupError);
 
     if (loading) {
-      dom.catalogSnapshotsList.innerHTML = '<tr><td colspan="5" class="adm-cat-empty">Loading saved productsâ€¦</td></tr>';
+      dom.catalogSnapshotsList.innerHTML = '<tr><td colspan="5" class="adm-cat-empty">Loading saved products…</td></tr>';
       if (dom.catalogSnapshotsEmpty) dom.catalogSnapshotsEmpty.hidden = true;
       if (dom.catalogBackupPagination) dom.catalogBackupPagination.hidden = true;
       if (dom.catalogBackupPageInfo) dom.catalogBackupPageInfo.textContent = '';
@@ -4320,7 +4565,7 @@
 
     if (dom.catalogBackupPageInfo) {
       dom.catalogBackupPageInfo.textContent = filtered.length
-        ? `Page ${page} of ${pages} Â· ${count(filtered.length)} saved`
+        ? `Page ${page} of ${pages} · ${count(filtered.length)} saved`
         : 'No saved products match this search';
     }
     if (dom.catalogBackupPagination) dom.catalogBackupPagination.hidden = filtered.length <= pageSize;
@@ -4344,8 +4589,8 @@
         <td class="adm-th-right"><span class="adm-cat-snap-count">${esc(moneyFine(item.price))}</span></td>
         <td><span class="adm-cat-snap-date">${esc(formatDateTime(item.saved_at))}</span></td>
         <td class="adm-cat-td-actions adm-bk-actions-cell">
-          <button class="adm-row-btn is-restore" type="button" data-cat-bk-restore="${esc(id)}"${disabled ? ' disabled' : ''}>${isRestoring ? 'Restoringâ€¦' : 'Restore to Store'}</button>
-          <button class="adm-row-btn is-danger" type="button" data-cat-bk-remove="${esc(id)}"${disabled ? ' disabled' : ''}>${isRemoving ? 'Removingâ€¦' : 'Remove from Backup'}</button>
+          <button class="adm-row-btn is-restore" type="button" data-cat-bk-restore="${esc(id)}"${disabled ? ' disabled' : ''}>${isRestoring ? 'Restoring…' : 'Restore to Store'}</button>
+          <button class="adm-row-btn is-danger" type="button" data-cat-bk-remove="${esc(id)}"${disabled ? ' disabled' : ''}>${isRemoving ? 'Removing…' : 'Remove from Backup'}</button>
         </td>
       </tr>`;
     }).join('');
@@ -4363,14 +4608,14 @@
       el.classList.remove('is-ok', 'is-warn', 'is-bad');
       if (!status && (state.catalogBackupLoading || !state.catalogBackupError)) {
         el.classList.add('is-warn');
-        el.innerHTML = '<span class="adm-bk-status-dot"></span>Loading saved productsâ€¦';
+        el.innerHTML = '<span class="adm-bk-status-dot"></span>Loading saved products…';
       } else if (status) {
         if (products.length) {
           el.classList.add('is-ok');
           el.innerHTML = `<span class="adm-bk-status-dot"></span>${esc(count(products.length))} saved product${products.length === 1 ? '' : 's'} ready for quick recovery.`;
         } else {
           el.classList.add('is-warn');
-          el.innerHTML = '<span class="adm-bk-status-dot"></span>No products saved yet â€” add or edit a product to save a copy here.';
+          el.innerHTML = '<span class="adm-bk-status-dot"></span>No products saved yet — add or edit a product to save a copy here.';
         }
       } else {
         el.classList.add('is-warn');
@@ -4380,13 +4625,13 @@
     }
 
     if (dom.catalogBackupProducts) {
-      dom.catalogBackupProducts.textContent = status ? `${count(products.length)} saved` : 'â€”';
+      dom.catalogBackupProducts.textContent = status ? `${count(products.length)} saved` : '—';
     }
 
     if (dom.catalogRestoreLatestBtn) {
       dom.catalogRestoreLatestBtn.disabled = Boolean(restoring || removing || !products.length);
       const label = dom.catalogRestoreLatestBtn.querySelector('.adm-btn-label');
-      if (label) label.textContent = restoring ? 'Restoringâ€¦' : 'Restore All Products';
+      if (label) label.textContent = restoring ? 'Restoring…' : 'Restore All Products';
     }
 
     renderCatalogBackupList();
@@ -4436,7 +4681,7 @@
     /* Always start with a clean image picker (no stale file/preview/errors). */
     resetCatalogImagePicker();
 
-    if (dom.catalogDrawerTitle) dom.catalogDrawerTitle.textContent = isAdd ? 'Add New Product' : `Edit Product â€” ${p.name || ''}`;
+    if (dom.catalogDrawerTitle) dom.catalogDrawerTitle.textContent = isAdd ? 'Add New Product' : `Edit Product — ${p.name || ''}`;
     if (dom.catalogDrawerMode) dom.catalogDrawerMode.textContent = isAdd ? 'CREATE' : 'EDIT';
     if (dom.catalogProductId) dom.catalogProductId.value = p.id || '';
     if (dom.catalogProductForm) dom.catalogProductForm.reset();
@@ -4558,9 +4803,9 @@
     }
 
     /* If optimization is still running, wait for it so the upload always uses
-       the latest selection â€” the preview is already visible from selection. */
+       the latest selection — the preview is already visible from selection. */
     if (state.catalogImageOptimizing && state.catalogImageTask) {
-      showCatalogImageStatus('Finishing image preparation before savingâ€¦', 'busy');
+      showCatalogImageStatus('Finishing image preparation before saving…', 'busy');
       try { await state.catalogImageTask; } catch { /* handled inside */ }
     }
 
@@ -4574,7 +4819,7 @@
     }
 
     if (pending && pending.uploadFile) {
-      showCatalogImageStatus(`Uploading ${pending.uploadName || 'image'} with the productâ€¦`, 'busy');
+      showCatalogImageStatus(`Uploading ${pending.uploadName || 'image'} with the product…`, 'busy');
     }
 
     /* The image file travels in the same multipart request as the product
@@ -4587,18 +4832,18 @@
       closeCatalogProductDrawer();
     } else if (pending && pending.uploadFile) {
       showCatalogImageStatus(
-        `Selected ${pending.uploadName || 'image'} is still ready â€” fix the error above and save again.`,
+        `Selected ${pending.uploadName || 'image'} is still ready — fix the error above and save again.`,
         'warning',
       );
     }
   }
 
   /* ---- Client-side image handling (smart, quality-safe) ----------------
-     Â· Files â‰¤ 4 MB and â‰¤ 2048 px longest side are uploaded byte-for-byte.
-     Â· Only very large (> 4 MB) or oversized (> 2048 px) photos are resized
+     · Files ≤ 4 MB and ≤ 2048 px longest side are uploaded byte-for-byte.
+     · Only very large (> 4 MB) or oversized (> 2048 px) photos are resized
        to 2048 px max and re-encoded at 0.92 quality (JPEG stays JPEG,
        PNG/WEBP become alpha-safe WEBP).
-     Â· The selected file + live preview are stored synchronously in state
+     · The selected file + live preview are stored synchronously in state
        BEFORE optimization starts; if optimization throws or is skipped the
        original file is still kept and uploaded. Everything surfaces inline. */
   function formatFileSize(bytes) {
@@ -4642,7 +4887,7 @@
   }
 
   /* Keeps the upload filename extension consistent with the real MIME type
-     so the server's extensionâ†”MIME validation never rejects a valid photo. */
+     so the server's extension↔MIME validation never rejects a valid photo. */
   function uploadNameForMime(name, mime) {
     const raw = String(name || 'product-image');
     const base = raw.replace(/\.[^.]+$/, '').replace(/[^A-Za-z0-9_-]+/g, '_').slice(0, 80) || 'product-image';
@@ -4740,7 +4985,7 @@
     const needsCompress = file.size > IMAGE_OPTIMIZE_THRESHOLD_BYTES;
     const needsConvert = !allowedOriginal;
 
-    /* Small / medium, already-crisp JPEG/PNG/WEBP â†’ untouched original. */
+    /* Small / medium, already-crisp JPEG/PNG/WEBP → untouched original. */
     if (!needsResize && !needsCompress && !needsConvert) {
       return {
         blob: file,
@@ -4937,7 +5182,7 @@
     const allowedOriginal = CATALOG_IMAGE_ALLOWED_TYPES.includes(normalizedType);
     const displayName = file.name || 'image';
 
-    /* 1 Â· Live preview FIRST (object URL; FileReader fallback if needed). */
+    /* 1 · Live preview FIRST (object URL; FileReader as backup if needed). */
     let previewUrl = '';
     try { previewUrl = URL.createObjectURL(file); } catch { previewUrl = ''; }
     const pending = {
@@ -4973,14 +5218,14 @@
       }
     }
     if (dom.catalogImagePreviewMeta) {
-      dom.catalogImagePreviewMeta.textContent = `${displayName} Â· ${formatFileSize(file.size || 0)}`;
+      dom.catalogImagePreviewMeta.textContent = `${displayName} · ${formatFileSize(file.size || 0)}`;
     }
     if (dom.catalogImageClearBtn) dom.catalogImageClearBtn.hidden = false;
     if (dom.catalogImageUploadZone) {
       dom.catalogImageUploadZone.classList.add('is-busy');
       dom.catalogImageUploadZone.setAttribute('aria-busy', 'true');
     }
-    showCatalogImageStatus(`Selected ${displayName} (${formatFileSize(file.size || 0)}) â€” preparing previewâ€¦`, 'busy');
+    showCatalogImageStatus(`Selected ${displayName} (${formatFileSize(file.size || 0)}) — preparing preview…`, 'busy');
 
     const task = (async () => {
       try {
@@ -4997,22 +5242,22 @@
         pending.decodeFailed = Boolean(optimized.decodeFailed);
 
         if (dom.catalogImagePreviewMeta) {
-          const dims = pending.width && pending.height ? ` Â· ${pending.width}Ã—${pending.height}px` : '';
-          dom.catalogImagePreviewMeta.textContent = `${pending.uploadName} Â· ${formatFileSize(pending.optimizedSize || pending.originalSize)}${dims}`;
+          const dims = pending.width && pending.height ? ` · ${pending.width}×${pending.height}px` : '';
+          dom.catalogImagePreviewMeta.textContent = `${pending.uploadName} · ${formatFileSize(pending.optimizedSize || pending.originalSize)}${dims}`;
         }
         if (pending.optimized) {
           showCatalogImageStatus(
-            `Selected ${displayName} â€” optimized ${formatFileSize(pending.originalSize)} â†’ ${formatFileSize(pending.optimizedSize)}, ready to save.`,
+            `Selected ${displayName} — optimized ${formatFileSize(pending.originalSize)} → ${formatFileSize(pending.optimizedSize)}, ready to save.`,
             'success',
           );
         } else if (pending.decodeFailed) {
           showCatalogImageStatus(
-            `Selected ${displayName} â€” preview/optimization is unavailable for this file; the original will still be uploaded on save.`,
+            `Selected ${displayName} — preview/optimization is unavailable for this file; the original will still be uploaded on save.`,
             'warning',
           );
         } else {
           showCatalogImageStatus(
-            `Selected ${displayName} (${formatFileSize(pending.originalSize)}) â€” original quality kept, ready to save.`,
+            `Selected ${displayName} (${formatFileSize(pending.originalSize)}) — original quality kept, ready to save.`,
             'success',
           );
         }
@@ -5020,14 +5265,14 @@
         if (state.catalogPendingImage !== pending) return;
         const reason = (error && error.message) || 'optimization failed';
         if (allowedOriginal) {
-          /* Safe fallback: keep the selected original file for upload. */
+          /* Keep the selected original file for upload if optimization is not applied. */
           pending.uploadType = normalizedType;
           pending.uploadName = uploadNameForMime(displayName, normalizedType);
           pending.uploadFile = asUploadableImageFile(file, normalizedType, pending.uploadName);
           pending.optimized = false;
           pending.optimizedSize = file.size || 0;
           showCatalogImageStatus(
-            `Selected ${displayName} (${formatFileSize(file.size || 0)}) â€” optimization skipped (${reason}). The original file will be uploaded.`,
+            `Selected ${displayName} (${formatFileSize(file.size || 0)}) — optimization skipped (${reason}). The original file will be uploaded.`,
             'warning',
           );
         } else {
@@ -5276,7 +5521,7 @@
     state.catalogSyncing = true;
     const seq = ++catalogSyncSeq;
     const hasRenderedItems = state.catalog.length > 0;
-    /* Never flash "Syncing live dataâ€¦" over already-rendered rows. */
+    /* Never flash "Syncing live data…" over already-rendered rows. */
     if (!hasRenderedItems) {
       setSyncState('syncing');
       hideError();
@@ -5293,7 +5538,7 @@
         state.lastSync = new Date();
         renderCatalog();
         renderNavCounts();
-        /* Backup Storage is secondary â€” load after products render. */
+        /* Backup Storage is secondary — load after products render. */
         if (state.catalogBackupOpen) refreshCatalogBackupInfo();
         if (state.view === 'catalog') {
           hideError();
@@ -5303,19 +5548,19 @@
         if (seq !== catalogSyncSeq || !session) return;
         if (isAbortError(error)) return;
         if (error && (error.status === 401 || error.status === 403)) {
-          handleAuthLost('Your admin session has expired â€” sign in again to manage the catalog.');
+          handleAuthLost('Your admin session has expired — sign in again to manage the catalog.');
           return;
         }
         pauseAutoRefreshAfterFailure();
         const detail = (error && error.message) || 'Could not load the catalog from the FAEE server.';
         const offline = !error || !error.status || Number(error.status) >= 500;
         if (offline) {
-          /* Last-known-good fallback: never wipe the table or show a fatal banner. */
+          /* Last-known-good catalog cache: never wipe the table or show a fatal banner. */
           if (!state.catalog.length) hydrateCatalogFromCache();
           state.catalogOffline = true;
           state.catalogError = state.catalog.length
             ? ''
-            : `Backend offline / unreachable â€” ${detail}`;
+            : `Backend offline / unreachable — ${detail}`;
           if (state.view === 'catalog') {
             hideError();
             setSyncState('cached');
@@ -5395,7 +5640,7 @@
       dom.catalogImageInput.addEventListener('change', handleCatalogImageUpload);
     }
     if (dom.catalogImageUploadZone && dom.catalogImageInput) {
-      /* Explicit click â†’ native file picker. Guard against the programmatic
+      /* Explicit click → native file picker. Guard against the programmatic
          input.click() bubbling back into this handler (target === input). */
       dom.catalogImageUploadZone.addEventListener('click', (event) => {
         const input = dom.catalogImageInput;
@@ -5422,7 +5667,7 @@
         clearCatalogPendingSelection({ hidePreview: true });
         clearCatalogImageFeedback();
         showCatalogImageStatus(state.catalogExistingImageUrl
-          ? 'Selected file cleared â€” the current image will be kept when you save.'
+          ? 'Selected file cleared — the current image will be kept when you save.'
           : 'Selected file cleared. Choose an image to upload.', 'info');
       });
     }
@@ -5454,7 +5699,7 @@
     bindCatalogBackupListEvents();
 
     /* Catalog nav items are already bound once in bindEvents() via
-       [data-view] â€” no duplicate listeners here. */
+       [data-view] — no duplicate listeners here. */
 
     /* Catalog view switch buttons (inside the view) */
     document.querySelectorAll('[data-cat-view]').forEach((btn) => {
@@ -5514,69 +5759,3 @@
   }
 })();
 
-/* FAEE_AZ_LOGIN_BRIDGE_V1 */
-(() => {
-  if (window.__FAEE_AZ_BRIDGE_INSTALLED__) return;
-  window.__FAEE_AZ_BRIDGE_INSTALLED__ = true;
-  const endpoints = ["/api/admin/login", "/api/auth/login"];
-  function els() {
-    return {
-      form: document.querySelector("#adminLoginForm") || document.querySelector("form"),
-      email: document.querySelector("#adminEmail, input[type='email']"),
-      pass: document.querySelector("#adminPassword, input[type='password']"),
-      btn: document.querySelector("#adminLoginBtn, button[type='submit']"),
-      note: document.querySelector("#adminLoginNote, .login-note"),
-      loginView: document.querySelector("#adminLogin"),
-      appView: document.querySelector("#adminApp")
-    };
-  }
-  function note(msg, err = true) {
-    const { note } = els();
-    if (!note) return;
-    note.hidden = false;
-    note.textContent = msg;
-    note.style.color = err ? "#991b1b" : "#166534";
-  }
-  function wire() {
-    const { form, email, pass, btn, loginView, appView } = els();
-    if (!form || form.dataset.faeeAzWired === "1") return;
-    form.dataset.faeeAzWired = "1";
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const u = (email?.value || "").trim();
-      const pw = pass?.value || "";
-      if (!u || !pw) return note("Enter email and password.");
-      if (btn) { btn.disabled = true; btn.textContent = "Signing in..."; }
-      note("Verifying...", false);
-      let last = "No endpoint responded";
-      for (const ep of endpoints) {
-        try {
-          const r = await fetch(ep, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            credentials: "include",
-            body: JSON.stringify({ email: u, password: pw })
-          });
-          const txt = await r.text();
-          let data = null; try { data = JSON.parse(txt); } catch {}
-          if (r.ok && (data?.token || data?.ok || data?.success || data?.role === "admin" || data?.user)) {
-            if (data?.token) { localStorage.setItem("faee_admin_token", data.token); localStorage.setItem("adminToken", data.token); }
-            if (loginView) loginView.hidden = true;
-            if (appView) appView.hidden = false;
-            note("Signed in.", false);
-            if (btn) { btn.disabled = false; btn.textContent = "Sign in to Dashboard"; }
-            return;
-          }
-          last = r.status + " @ " + ep;
-          if (r.status === 401 || r.status === 403) break;
-        } catch (err) { last = (err && err.message) || "Network error"; }
-      }
-      if (btn) { btn.disabled = false; btn.textContent = "Sign in to Dashboard"; }
-      note(last);
-    }, true);
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", wire, { once: true });
-  else wire();
-  setTimeout(wire, 400);
-})();

@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/api/admin/archive","destination":"/api/admin/orders"},{"source":"/api/health","destination":"/api/products"}]}
+{ "rewrites": [] }

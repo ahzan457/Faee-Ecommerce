@@ -39,6 +39,9 @@
     'faee_orders_cache_v1', 'faee_catalogue_cache_v1', 'faee_order_actions_v1',
     'faee_circle_queue_v1', 'faee.discover.collectionIndex', 'faee_track_cache_v1',
     'faee_api_base', 'faee_admin_catalog_lkg_v1',
+    /* Validated admin session keys: preserved so admin.html can restore and
+       re-verify them with /api/admin/me; never treated as login autofill. */
+    'faee_admin_token', 'faee_admin_session', 'faee_admin_autorefresh_v1',
   ]);
 
   /* Retired demo / remembered credential keys — never read, always purged. */
@@ -51,10 +54,10 @@
     'faee_login_password', 'faee_saved_password', 'faee_default_password',
     'faee_last_password', 'faee_remember_email', 'faee_remember_password',
     'faee_signin_email', 'faee_signin_password', 'faee_auth_email', 'faee_auth_password',
-    'faee_admin_session', 'faee_admin_session_v1', 'faee_admin_autorefresh_v1',
+    'faee_admin_session_v1',
     'faee_admin_email', 'faee_admin_password', 'faee_admin_pass', 'faee_admin_cred',
     'faee_admin_credential', 'faee_admin_credentials', 'faee_admin_remember',
-    'faee_admin_remember_me', 'faee_admin_auth', 'faee_admin_token', 'faee_admin_user',
+    'faee_admin_remember_me', 'faee_admin_auth', 'faee_admin_user',
     'faee_admin_login', 'faee_admin_login_email', 'faee_admin_login_password',
     'faee_admin_last_email', 'faee_admin_default_email', 'faee_admin_saved_email',
     'admin_email', 'admin_password', 'adminEmail', 'adminPassword',

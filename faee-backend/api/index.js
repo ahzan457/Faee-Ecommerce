@@ -1,50 +1,58 @@
-﻿const { createClient } = require('@supabase/supabase-js');
+﻿/* ============================================================
+   FAEE Backend — Vercel serverless entrypoint
+   Exposes the full Express application (auth, products, cart, orders,
+   payments, admin, catalog, health) as one Node function. The Express
+   app itself remains the single source of truth; nothing here fabricates
+   responses or bypasses authentication.
+   ============================================================ */
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+/* Vercel's function filesystem is read-only except /tmp. Point the local
+   mirror at a writable temp folder; Supabase Storage remains the durable
+   copy because SUPABASE_* credentials are configured on the project. */
+if (!process.env.FAEE_PERSISTENT_DIR) {
+  process.env.FAEE_PERSISTENT_DIR = '/tmp/faee';
+}
 
-const supabase = supabaseUrl && serviceKey
-  ? createClient(supabaseUrl, serviceKey, { auth: { persistSession: false } })
-  : null;
+const storageConfig = require('../src/config/storage');
+const durableStorage = require('../src/services/durableStorageService');
+const { app } = require('../src/server');
 
-module.exports = async (req, res) => {
-  const url = (req.url || '').split('?')[0];
+let readyPromise = null;
 
-  if (url === '/api/health' || url === '/health') {
-    res.statusCode = 200;
-    res.setHeader('Content-Type', 'application/json');
-    return res.end(JSON.stringify({
-      ok: true,
-      service: 'faee-backend',
-      paymentsConfigured: false
-    }));
+/* Prepare storage directories and hydrate the catalog mirror from
+   Supabase Storage once per cold-started function instance. */
+function ensureReady() {
+  if (!readyPromise) {
+    readyPromise = (async () => {
+      try {
+        storageConfig.ensureStorageDirs();
+        const cleaned = storageConfig.cleanupStaleTempFiles();
+        if (cleaned.length) {
+          console.log(`FAEE serverless storage: removed ${cleaned.length} stale temp file(s).`);
+        }
+      } catch (err) {
+        console.warn('FAEE serverless storage: directory setup warning:', String((err && err.message) || err));
+      }
+      try {
+        const hydration = await durableStorage.hydrateOnBoot();
+        if (durableStorage.isConfigured()) {
+          await durableStorage.mirrorLocalStateOnBoot({
+            skipKeys: new Set((hydration && hydration.restored) || []),
+          });
+        }
+      } catch (err) {
+        console.warn('FAEE serverless storage: hydration warning:', String((err && err.message) || err));
+      }
+    })();
   }
+  return readyPromise;
+}
 
-  if (req.method === 'GET' && url === '/api/orders') {
-    if (!supabase) {
-      res.statusCode = 500;
-      res.setHeader('Content-Type', 'application/json');
-      return res.end(JSON.stringify({ error: 'Missing Supabase service credentials' }));
-    }
+async function handler(req, res) {
+  await ensureReady();
+  return app(req, res);
+}
 
-    const { data, error } = await supabase
-      .from('orders')
-      .select('id, customer_name, customer_email, currency, created_at')
-      .order('created_at', { ascending: false })
-      .limit(20);
-
-    res.statusCode = error ? 500 : 200;
-    res.setHeader('Content-Type', 'application/json');
-    return res.end(JSON.stringify(error ? { error: error.message } : { orders: data }));
-  }
-
-  if (url.startsWith('/api/payments') || url.startsWith('/api/stripe') || url === '/api/webhooks/stripe') {
-    res.statusCode = 503;
-    res.setHeader('Content-Type', 'application/json');
-    return res.end(JSON.stringify({ error: 'Stripe integration pending domain and keys' }));
-  }
-
-  res.statusCode = 404;
-  res.setHeader('Content-Type', 'application/json');
-  return res.end(JSON.stringify({ error: 'Not found', path: url }));
-};
+module.exports = handler;
+module.exports.default = handler;
+module.exports.config = { maxDuration: 60 };

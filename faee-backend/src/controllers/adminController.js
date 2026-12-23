@@ -1,7 +1,7 @@
 /* ============================================================
    FAEE — Admin Dashboard Controller
-   POST  /api/admin/login                 → { token, user }  (env credentials)
-   GET   /api/admin/me                    → { user }
+   POST  /api/admin/login                 → { ok, role, token, user }  (env credentials)
+   GET   /api/admin/me                    → { ok, role, user }
    GET   /api/admin/overview              → KPIs + monthly analytics + insights
    GET   /api/admin/orders                → live orders + line items (archived=1 → storage)
    GET   /api/admin/archive               → archived (Monthly Storage) orders
@@ -347,7 +347,9 @@ const login = async (req, res) => {
   );
 
   return res.status(200).json({
+    ok: true,
     status: 'success',
+    role: 'admin',
     message: 'Admin signed in.',
     token,
     user: publicAdmin(profile),
@@ -356,7 +358,9 @@ const login = async (req, res) => {
 
 /* GET /api/admin/me */
 const me = async (req, res) => res.status(200).json({
+  ok: true,
   status: 'success',
+  role: 'admin',
   user: publicAdmin(req.user),
 });
 

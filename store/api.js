@@ -29,9 +29,9 @@
      Configuration
      The API base resolves itself at runtime. An explicit page
      override is tried first, then the published active port
-     (), then same-origin (when the storefront is
+     (faee-port.json), then same-origin (when the storefront is
      served by this Express app), then the remembered base and the
-     canonical 443 pair. Only when all of those fail is the
+     canonical 3001 pair. Only when all of those fail is the
      fallback port range probed. The first candidate that answers
      /api/health AND identifies itself as FAEE is remembered in
      localStorage, so auth/order calls always land on the live
@@ -39,18 +39,18 @@
      state and the connectivity monitor keeps probing for recovery.
 
      Because the backend automatically advances to the next free
-     port when 443 is busy, the port file is authoritative; the
+     port when 3001 is busy, the port file is authoritative; the
      range scan is only a last-resort safety net.
      ------------------------------------------------------------ */
-  const DEV_PORT = 443;
-  const PORT_SCAN_WINDOW = 12;        /* 443 … 3013 */
+  const DEV_PORT = 3001;
+  const PORT_SCAN_WINDOW = 12;        /* 3001 … 3013 */
   const HEALTH_TIMEOUT_MS = 2400;
   const RECONNECT_MS = 3500;
 
   const stripBase = (value) => String(value || '').replace(/\/+$/, '');
   const localBases = (port) => [
-    `:${port}`,
-    `:${port}`,
+    `http://localhost:${port}`,
+    `http://127.0.0.1:${port}`,
   ];
 
   /* file:// and sandboxed frames report a null origin — never probe them. */
@@ -66,7 +66,7 @@
 
   const SAME_ORIGIN = sameOriginBase();
   const EXPLICIT_BASE = window.FAEE_API_BASE ? stripBase(window.FAEE_API_BASE) : null;
-  const LOCAL_BACKEND = `:${DEV_PORT}`;
+  const LOCAL_BACKEND = `http://localhost:${DEV_PORT}`;
   const TOKEN_KEY = 'faee_token';
   const USER_KEY = 'faee_user';
   const BAG_KEY = 'faee_bag_v1';
@@ -83,10 +83,10 @@
     'faee_login_password', 'faee_saved_password', 'faee_default_password',
     'faee_last_password', 'faee_remember_email', 'faee_remember_password',
     'faee_signin_email', 'faee_signin_password', 'faee_auth_email', 'faee_auth_password',
-    'faee_admin_session', 'faee_admin_session_v1', 'faee_admin_autorefresh_v1',
+    'faee_admin_session_v1',
     'faee_admin_email', 'faee_admin_password', 'faee_admin_cred', 'faee_admin_credential',
     'faee_admin_credentials', 'faee_admin_remember', 'faee_admin_remember_me',
-    'faee_admin_auth', 'faee_admin_token', 'faee_admin_user', 'faee_admin_login',
+    'faee_admin_auth', 'faee_admin_user', 'faee_admin_login',
     'faee_admin_login_email', 'faee_admin_login_password', 'faee_admin_last_email',
     'faee_admin_default_email', 'faee_admin_saved_email',
     'admin_email', 'admin_password', 'adminEmail', 'adminPassword',
@@ -98,6 +98,9 @@
     'faee_cart', 'faee_catalogue_cache_v1', 'faee_order_actions_v1',
     'faee_circle_queue_v1', 'faee_api_base', 'faee.discover.collectionIndex',
     'faee_track_cache_v1', 'faee_admin_catalog_lkg_v1',
+    /* Live admin session keys: restored and re-verified by admin.js via
+       /api/admin/me; never purged by storefront boot or customer logout. */
+    'faee_admin_token', 'faee_admin_session', 'faee_admin_autorefresh_v1',
   ]);
   const SESSION_AUTH_KEY_RE = /(?:^|[._-])(?:auth|token|session|jwt|cred|credential|credentials|remember|password)(?:[._-]|$)|^faee[._-]?(?:auth|token|user|session|cred)/i;
 
@@ -112,7 +115,7 @@
   ]));
 
   /* A page served by the API itself (same origin on a backend port) cannot
-     read  while the backend is stopped — but its own URL would
+     read faee-port.json while the backend is stopped — but its own URL would
      be dead too, so a blind port sweep would only add console noise. */
   const PAGE_IS_API_ORIGIN = Boolean(SAME_ORIGIN)
     && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/i.test(SAME_ORIGIN)
@@ -165,7 +168,14 @@
   function probeBase(base, timeoutMs = HEALTH_TIMEOUT_MS) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-    return Promise.resolve({ ok: true, status: 200, json: async () => ({ ok: true }) })
+    return fetch(base + '/api/health', {
+      method: 'GET',
+      mode: 'cors',
+      cache: 'no-store',
+      credentials: 'omit',
+      headers: { accept: 'application/json' },
+      signal: ctrl.signal,
+    })
       .then((r) => {
         if (!r || !r.ok) return null;
         return r.json().catch(() => null).then((b) => {
@@ -200,7 +210,7 @@
   }
 
   /* Same-origin pages can read the exact live port from the server.
-     Live Server pages read the mirrored  at the repo
+     Live Server pages read the mirrored faee-port.json at the repo
      root. Either way the hint is verified through /api/health before
      a request is sent. Hint bases are probed FIRST so a normal cold
      page load costs exactly one request and never spams the console
@@ -215,7 +225,14 @@
 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 1500);
-    return Promise.resolve({ ok: false, status: 404, json: async () => ({}) })
+    return fetch(SAME_ORIGIN + '/faee-port.json', {
+      method: 'GET',
+      mode: 'cors',
+      cache: 'no-store',
+      credentials: 'omit',
+      headers: { accept: 'application/json' },
+      signal: ctrl.signal,
+    })
       .then((r) => (r && r.ok ? r.json() : null))
       .then((body) => {
         const port = Number(body && body.port);

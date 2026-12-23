@@ -69,6 +69,7 @@ function mapDatabaseError(err) {
 
 function notFoundHandler(req, res) {
   res.status(404).json({
+    ok: false,
     success: false,
     status: 'error',
     code: 'route_not_found',
@@ -109,6 +110,7 @@ function errorHandler(err, req, res, next) {
       console.error(`⌘ Operational ${err.statusCode} [${err.code}]: ${err.message}`);
     }
     return res.status(err.statusCode).json({
+      ok: false,
       success: false,
     status: 'error',
       code: err.code,
