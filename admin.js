@@ -752,7 +752,7 @@
 
       if (!found && same) found = await tryOne(same);
       return found ? rememberBase(found) : '';
-  });
+    })();
 
     try { return await resolvingBase; } finally { resolvingBase = null; }
   }
