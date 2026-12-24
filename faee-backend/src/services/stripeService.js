@@ -17,15 +17,25 @@
 const Stripe = require('stripe');
 const { env } = require('../config/env');
 
+/* Live storefront — Stripe success/cancel returns always land on production. */
+const LIVE_STOREFRONT_URL = 'https://faee.vercel.app';
+const STRIPE_TEST_PREFIX = /^(?:sk_test_|pk_test_|rk_test_)/i;
+const STRIPE_LIVE_SESSION_ID = /^cs_live_[A-Za-z0-9_]+$/;
+
 let client = null;
 
 function configured() {
-  return Boolean(env.STRIPE_SECRET_KEY);
+  return Boolean(env.STRIPE_SECRET_KEY) && !STRIPE_TEST_PREFIX.test(env.STRIPE_SECRET_KEY);
 }
 
 function getClient() {
+  if (env.STRIPE_SECRET_KEY && STRIPE_TEST_PREFIX.test(env.STRIPE_SECRET_KEY)) {
+    const err = new Error('Stripe test keys are forbidden — live mode requires a live secret key');
+    err.code = 'stripe_test_key_forbidden';
+    throw err;
+  }
   if (!configured()) {
-    const err = new Error('Stripe is not configured on the server');
+    const err = new Error('Stripe live mode is not configured on the server');
     err.code = 'stripe_not_configured';
     throw err;
   }
@@ -95,9 +105,9 @@ async function createCheckoutSession(order, user, lines) {
   }
 
   const orderNumber = String(order.order_number || '');
-  const successUrl = `${env.FRONTEND_URL}/success.html?session_id={CHECKOUT_SESSION_ID}`
+  const successUrl = `${LIVE_STOREFRONT_URL}/success.html?session_id={CHECKOUT_SESSION_ID}`
     + `&order=${encodeURIComponent(orderNumber)}`;
-  const cancelUrl = `${env.FRONTEND_URL}/checkout.html?canceled=1`
+  const cancelUrl = `${LIVE_STOREFRONT_URL}/checkout.html?canceled=1`
     + `&order=${encodeURIComponent(orderNumber)}`;
 
   return stripe.checkout.sessions.create({
@@ -128,8 +138,8 @@ async function createCheckoutSession(order, user, lines) {
 /** Retrieve a Checkout Session server-to-server (amount/status authority). */
 async function retrieveCheckoutSession(sessionId) {
   const id = String(sessionId || '').trim();
-  if (!/^cs_(test|live)_[A-Za-z0-9_]+$/.test(id)) {
-    const err = new Error('Stripe session id has an unexpected format');
+  if (!STRIPE_LIVE_SESSION_ID.test(id)) {
+    const err = new Error('Stripe session id is not a live Checkout Session');
     err.code = 'stripe_bad_session_id';
     throw err;
   }
@@ -158,4 +168,5 @@ module.exports = {
   createCheckoutSession,
   retrieveCheckoutSession,
   constructEvent,
+  LIVE_STOREFRONT_URL,
 };

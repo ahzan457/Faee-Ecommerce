@@ -158,8 +158,8 @@ function healthPayload() {
     stripe: {
       configured: Boolean(env.STRIPE_SECRET_KEY),
       mode: env.STRIPE_MODE,
+      live: env.STRIPE_MODE === 'live',
       webhookConfigured: Boolean(env.STRIPE_WEBHOOK_SECRET),
-      testModeInProduction: Boolean(env.STRIPE_TEST_IN_PROD),
     },
     storage: storageConfig.getStorageReadiness(),
   };
@@ -272,22 +272,6 @@ async function listenWithFallback(requestedPort, host) {
   throw err;
 }
 
-/** Keep Stripe's return URLs pointing at the port this process actually owns. */
-function alignFrontendUrl(port) {
-  try {
-    const url = new URL(env.FRONTEND_URL);
-    const local = /^(localhost|127\.0\.0\.1|\[::1\])$/i.test(url.hostname);
-    const currentPort = Number(url.port || (url.protocol === 'https:' ? 443 : 80));
-    if (local && currentPort === Number(env.PORT)) {
-      url.port = String(port);
-      env.FRONTEND_URL = url.origin;
-      console.warn(`⌘ FRONTEND_URL aligned to the active port: ${env.FRONTEND_URL}`);
-    }
-  } catch {
-    /* already validated in config/env.js */
-  }
-}
-
 function printBanner(port, requestedPort, fallback) {
   const stripeReady = Boolean(env.STRIPE_SECRET_KEY);
   const circleMail = describeMailConfig();
@@ -296,12 +280,10 @@ function printBanner(port, requestedPort, fallback) {
     : `not configured — subscriptions stored only (${circleMail.reason || 'set FAEE_MAIN_INBOX + a mail provider'})`;
   const webhookMode = env.STRIPE_WEBHOOK_SECRET
     ? 'signed webhook'
-    : 'session lookup only (webhook refused — STRIPE_WEBHOOK_SECRET not set)';
-  const paymentsLine = !stripeReady
-    ? 'COD only (STRIPE_SECRET_KEY not set)'
-    : env.STRIPE_TEST_IN_PROD
-      ? 'Stripe Checkout · AED · TEST MODE IN PRODUCTION (ALLOW_TEST_STRIPE_IN_PROD=true — staging only)'
-      : `Stripe Checkout · AED (${env.STRIPE_MODE || 'unknown'} keys)`;
+    : 'inactive';
+  const paymentsLine = stripeReady
+    ? 'Stripe Checkout · AED (live mode)'
+    : 'COD only (Stripe live keys not configured)';
   const banner = [
     '────────────────────────────────────────────',
     '  F A E E  ·  Luxury E-commerce API',
@@ -437,7 +419,6 @@ async function start() {
   server.requestTimeout = 300_000;
 
   runtime.publish(activePort, env.HOST, binding.requestedPort);
-  if (binding.fallback) alignFrontendUrl(activePort);
   processGuards.arm();
 
   printBanner(activePort, binding.requestedPort, binding.fallback);

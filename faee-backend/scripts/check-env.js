@@ -169,27 +169,30 @@ function audit() {
     });
   }
 
-  /*---- Stripe payment gateway (optional until enabled) ----*/
+  /*---- Stripe payment gateway (LIVE MODE ONLY — mandatory) ----*/
+  const isStripeTestValue = (v) => /^(?:sk_test_|pk_test_|rk_test_)/i.test(String(v || ''));
   check('STRIPE_SECRET_KEY', {
-    required: false,
-    verdict: (v) => (/^sk_(test|live)_[A-Za-z0-9]{16,}$/.test(v) ? null : 'must look like "sk_test_…" or "sk_live_…" (Stripe Dashboard → Developers → API keys)'),
-    note: vars.STRIPE_SECRET_KEY && /^sk_(test|live)_/.test(vars.STRIPE_SECRET_KEY)
-      ? `present (${vars.STRIPE_SECRET_KEY.startsWith('sk_live') ? 'live' : 'test'} mode) — kept server-side only`
-      : 'present',
+    required: true,
+    verdict: (v) => {
+      if (isStripeTestValue(v)) return 'test/sandbox key rejected — live mode requires an sk_live_… or rk_live_… key';
+      if (!/^(?:sk_live_|rk_live_)[A-Za-z0-9]{16,}$/.test(v)) return 'must be a live secret/restricted key (sk_live_… or rk_live_…)';
+      return null;
+    },
+    note: 'present (live mode) — kept server-side only',
   });
   check('STRIPE_PUBLISHABLE_KEY', {
-    required: false,
-    verdict: (v) => (/^pk_(test|live)_[A-Za-z0-9]{16,}$/.test(v) ? null : 'must look like "pk_test_…" or "pk_live_…" (Stripe Dashboard → Developers → API keys)'),
-    note: vars.STRIPE_PUBLISHABLE_KEY && /^pk_(test|live)_/.test(vars.STRIPE_PUBLISHABLE_KEY)
-      ? `present (${vars.STRIPE_PUBLISHABLE_KEY.startsWith('pk_live') ? 'live' : 'test'} mode) — public key`
-      : 'present',
+    required: true,
+    verdict: (v) => {
+      if (isStripeTestValue(v)) return 'test/sandbox key rejected — live mode requires a pk_live_… key';
+      if (!/^pk_live_[A-Za-z0-9]{16,}$/.test(v)) return 'must be a live publishable key (pk_live_…)';
+      return null;
+    },
+    note: 'present (live mode) — public key',
   });
   check('STRIPE_WEBHOOK_SECRET', {
-    required: false,
-    verdict: (v) => (/^whsec_[A-Za-z0-9+/=]{8,}$/.test(v) ? null : 'must look like "whsec_…" (Stripe Dashboard → Developers → Webhooks → signing secret)'),
-    note: vars.STRIPE_WEBHOOK_SECRET
-      ? 'present — webhook signatures will be verified'
-      : 'not set — local mode finalizes paid sessions via session lookup',
+    required: true,
+    verdict: (v) => (/^whsec_[A-Za-z0-9+/=]{8,}$/.test(v) ? null : 'must be the live webhook signing secret "whsec_…" (Stripe Dashboard → Developers → Webhooks → signing secret)'),
+    note: 'present — raw-body webhook signatures will be verified',
   });
   check('FRONTEND_URL', {
     required: false,
@@ -201,82 +204,18 @@ function audit() {
     },
     note: `FRONTEND_URL=${vars.FRONTEND_URL || ' (default)'}`,
   });
-  if (Boolean(vars.STRIPE_SECRET_KEY) !== Boolean(vars.STRIPE_PUBLISHABLE_KEY)) {
-    rows.push({
-      name: 'STRIPE_*',
-      state: 'WARN',
-      reason: 'half-configured — STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY should be set together',
-    });
-  } else if (!vars.STRIPE_SECRET_KEY) {
-    rows.push({
-      name: 'STRIPE_*',
-      state: 'WARN',
-      reason: 'gateway not configured — online card checkout replies 503 (Cash on Delivery still works)',
-    });
-  }
-
-  /*---- Explicit staging opt-in + production money/storage cross-checks ----*/
-  const isProd = /^production$/i.test(vars.NODE_ENV || '');
-  const allowTestInProd = /^(1|true|yes|on)$/i.test(String(vars.ALLOW_TEST_STRIPE_IN_PROD || '').trim());
-  const secretMode = /^sk_live_/.test(vars.STRIPE_SECRET_KEY || '') ? 'live'
-    : /^sk_test_/.test(vars.STRIPE_SECRET_KEY || '') ? 'test' : null;
-  const publishableMode = /^pk_live_/.test(vars.STRIPE_PUBLISHABLE_KEY || '') ? 'live'
-    : /^pk_test_/.test(vars.STRIPE_PUBLISHABLE_KEY || '') ? 'test' : null;
-  const usesTestStripe = secretMode === 'test' || publishableMode === 'test';
-  const usesLiveStripe = secretMode === 'live' || publishableMode === 'live';
-
-  check('ALLOW_TEST_STRIPE_IN_PROD', {
-    required: false,
-    verdict: (v) => (/^(1|true|yes|on|0|false|no|off)$/i.test(v.trim()) ? null : 'must be true/false (temporary staging opt-in only)'),
-    note: allowTestInProd
-      ? 'ENABLED — temporary Stripe TEST-mode staging in production; remove before real money'
-      : 'not enabled (default) — production requires live Stripe keys',
-  });
-
-  if (isProd) {
-    if (usesTestStripe && !allowTestInProd) {
+  for (const name of Object.keys(vars)) {
+    if (/^(?:ALLOW_TEST_STRIPE_IN_PROD|STRIPE_TEST)/i.test(name)) {
       rows.push({
-        name: 'STRIPE_MODE',
+        name,
         state: 'FAIL',
-        reason: 'production is configured with Stripe TEST keys (sk_test_/pk_test_) but ALLOW_TEST_STRIPE_IN_PROD is not true — the server will refuse to boot',
-      });
-    } else if (usesTestStripe && allowTestInProd) {
-      rows.push({
-        name: 'STRIPE_MODE',
-        state: 'WARN',
-        reason: 'STAGING TEST MODE IN PRODUCTION — ALLOW_TEST_STRIPE_IN_PROD=true with test keys. No real money can be collected. Remove the flag and use sk_live_/pk_live_ before going live.',
+        reason: 'removed test/sandbox variable — delete it; Stripe runs live-only',
       });
     }
-    if (usesLiveStripe && allowTestInProd) {
-      rows.push({
-        name: 'STRIPE_MODE',
-        state: 'WARN',
-        reason: 'ALLOW_TEST_STRIPE_IN_PROD=true is set while live keys are in use — remove it before launch',
-      });
-    }
-    if (secretMode && publishableMode && secretMode !== publishableMode) {
-      rows.push({
-        name: 'STRIPE_MODE',
-        state: 'FAIL',
-        reason: `STRIPE_SECRET_KEY is ${secretMode} mode but STRIPE_PUBLISHABLE_KEY is ${publishableMode} mode — they must match`,
-      });
-    }
-    if ((vars.STRIPE_SECRET_KEY || vars.STRIPE_PUBLISHABLE_KEY) && !vars.STRIPE_WEBHOOK_SECRET) {
-      rows.push({
-        name: 'STRIPE_WEBHOOK_SECRET',
-        state: 'FAIL',
-        reason: 'required in production when Stripe is enabled — webhooks must be signature-verified (whsec_… from Stripe → Developers → Webhooks)',
-      });
-    }
-  } else if (usesTestStripe && allowTestInProd) {
-    rows.push({
-      name: 'ALLOW_TEST_STRIPE_IN_PROD',
-      state: 'WARN',
-      reason: 'flag is set outside production — it only has an effect when NODE_ENV=production',
-    });
   }
 
   /*---- Durable storage (zero-loss catalog, Backup Storage, uploads) ----*/
+  const isProd = /^production$/i.test(vars.NODE_ENV || '');
   check('FAEE_PERSISTENT_DIR', {
     required: false,
     verdict: (v) => (v.trim().length > 0 ? null : 'must be a folder path (absolute, or relative to faee-backend/)'),

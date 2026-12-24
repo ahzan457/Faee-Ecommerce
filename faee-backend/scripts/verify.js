@@ -289,11 +289,20 @@ const hardeningChecks = [
       && /stripe_session_mismatch/.test(paymentCtrlSrc)],
   ['Stripe Checkout Session creation uses a per-order idempotency key',
     /idempotencyKey:\s*`faee-checkout-\$\{order\.order_id\}`/.test(stripeServiceSrc)],
-  ['production refuses test Stripe keys and requires STRIPE_WEBHOOK_SECRET',
-    /secretMode === 'test'/.test(circleEnvSrc)
-      && /publishableMode === 'test'/.test(circleEnvSrc)
-      && /STRIPE_WEBHOOK_SECRET', 'is required in production/.test(circleEnvSrc)
-      && /sk_live_/.test(circleEnvSrc) && /pk_live_/.test(circleEnvSrc)],
+  ['live-only Stripe keys enforced; test keys and missing webhook secret fail loudly',
+    /STRIPE_TEST_PREFIX/.test(circleEnvSrc)
+      && /sk_test_/.test(circleEnvSrc) && /pk_test_/.test(circleEnvSrc) && /rk_test_/.test(circleEnvSrc)
+      && /requireLiveStripeKey/.test(circleEnvSrc)
+      && /STRIPE_LIVE_SECRET_KEY/.test(circleEnvSrc)
+      && /STRIPE_LIVE_PUBLISHABLE_KEY/.test(circleEnvSrc)
+      && /STRIPE_WEBHOOK_SECRET/.test(circleEnvSrc)
+      && /STRIPE_MODE = 'live'/.test(circleEnvSrc)
+      && !/ALLOW_TEST_STRIPE_IN_PROD/.test(circleEnvSrc)
+      && !/STRIPE_TEST_IN_PROD/.test(circleEnvSrc)],
+  ['Stripe success/cancel redirects pinned to live storefront + live-only session ids',
+    /LIVE_STOREFRONT_URL = 'https:\/\/faee\.vercel\.app'/.test(stripeServiceSrc)
+      && /cs_live_/.test(stripeServiceSrc)
+      && !/cs_\(test\|live\)/.test(stripeServiceSrc)],
   ['auth + admin login routes are protected by a failed-attempt rate limiter',
     /rateLimit\(\{/.test(authRoutesSrc) && /RATE_LIMIT_AUTH_MAX/.test(authRoutesSrc)
       && /skipSuccessfulRequests:\s*true/.test(authRoutesSrc)
@@ -309,7 +318,7 @@ const hardeningChecks = [
 const hardeningBad = hardeningChecks.filter(([, ok]) => !ok).map(([label]) => label);
 verify('PAYMENT + AUTH HARDENING', hardeningBad.length === 0,
   hardeningBad.length === 0
-    ? 'signed webhook mandatory (503 without secret) · paid-status + amount/session checks · Stripe idempotency key · prod refuses test keys + requires webhook secret · failed-attempt auth limiters · strict snapshot restore lookup'
+    ? 'signed webhook mandatory (503 without secret) · paid-status + amount/session checks · Stripe idempotency key · live-only keys (test prefixes rejected) + mandatory webhook secret · live storefront redirects · failed-attempt auth limiters · strict snapshot restore lookup'
     : `failed: ${hardeningBad.join(' • ')}`);
 
 /*============================================================
@@ -324,14 +333,12 @@ const catalogBackupSrc = fs.readFileSync(path.join(SRC, 'services', 'catalogBack
 const catalogCtrlSrc = fs.readFileSync(path.join(SRC, 'controllers', 'catalogController.js'), 'utf8');
 const checkEnvSrc = fs.readFileSync(path.join(ROOT, 'scripts', 'check-env.js'), 'utf8');
 const durabilityChecks = [
-  ['temporary test-Stripe staging flag is explicit, default-off, loudly announced; live-key guard + webhook secret intact',
-    /ALLOW_TEST_STRIPE_IN_PROD/.test(circleEnvSrc)
-      && /asBool\(optional\('ALLOW_TEST_STRIPE_IN_PROD'\),\s*false\)/.test(circleEnvSrc)
-      && /secretMode === 'test' && !ALLOW_TEST_STRIPE_IN_PROD/.test(circleEnvSrc)
-      && /publishableMode === 'test' && !ALLOW_TEST_STRIPE_IN_PROD/.test(circleEnvSrc)
-      && /STRIPE_WEBHOOK_SECRET', 'is required in production/.test(circleEnvSrc)
-      && /STRIPE STAGING TEST MODE IN PRODUCTION/.test(circleEnvSrc)
-      && /STRIPE_TEST_IN_PROD/.test(circleEnvSrc)],
+  ['Stripe test-mode staging flag removed; live-only keys + webhook secret enforced',
+    !/ALLOW_TEST_STRIPE_IN_PROD/.test(circleEnvSrc)
+      && /STRIPE_MODE = 'live'/.test(circleEnvSrc)
+      && /STRIPE_TEST_PREFIX/.test(circleEnvSrc)
+      && /requireLiveStripeKey/.test(circleEnvSrc)
+      && !/STRIPE_TEST_IN_PROD/.test(circleEnvSrc)],
   ['storage config resolves persistent volume / Supabase buckets and fails closed in production without durable storage',
     /require\('\.\/env'\)/.test(storageConfigSrc)
       && /FAEE_PERSISTENT_DIR/.test(storageConfigSrc)
@@ -372,16 +379,16 @@ const durabilityChecks = [
       && /await mirrorProductToBackupStore\(/.test(catalogCtrlSrc)
       && /await syncBackupStorageDurable\(\)/.test(catalogCtrlSrc)
       && /putBackupEntry\(result\.entry\)/.test(catalogCtrlSrc)],
-  ['check:env audits staging flag and durable storage readiness',
-    /ALLOW_TEST_STRIPE_IN_PROD/.test(checkEnvSrc)
-      && /STAGING TEST MODE IN PRODUCTION/.test(checkEnvSrc)
+  ['check:env enforces live-only Stripe keys and audits durable storage readiness',
+    /isStripeTestValue/.test(checkEnvSrc)
+      && /live mode requires/.test(checkEnvSrc)
       && /name: 'STORAGE'/.test(checkEnvSrc)
       && /FAEE_PERSISTENT_DIR/.test(checkEnvSrc)],
 ];
 const durabilityBad = durabilityChecks.filter(([, ok]) => !ok).map(([label]) => label);
-verify('DURABLE STORAGE + STAGING FLAG', durabilityBad.length === 0,
+verify('DURABLE STORAGE + LIVE STRIPE', durabilityBad.length === 0,
   durabilityBad.length === 0
-    ? 'ALLOW_TEST_STRIPE_IN_PROD default-off + loud staging warning · persistent volume or Supabase Storage required in production · images/catalog/Backup Storage/snapshots mirrored off-disk · restore migrates /uploads photos · boot hydration + atomic write retry/cleanup'
+    ? 'live-only Stripe keys enforced (no test-mode staging flag) · persistent volume or Supabase Storage required in production · images/catalog/Backup Storage/snapshots mirrored off-disk · restore migrates /uploads photos · boot hydration + atomic write retry/cleanup'
     : `failed: ${durabilityBad.join(' • ')}`);
 
 const envAudit = audit();

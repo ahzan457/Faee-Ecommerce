@@ -54,7 +54,7 @@ const EMAIL = (process.env.FAEE_E2E_EMAIL || AUTO_EMAIL).toLowerCase();
 const STRICT_GATEWAY = process.env.FAEE_E2E_STRICT_GATEWAY === '1';
 
 const ORDER_NUMBER_RE = /^FAEE-[0-9]{4}-[A-F0-9]{8}$/;
-const STRIPE_SESSION_RE = /^cs_(test|live)_[A-Za-z0-9_]+$/;
+const STRIPE_SESSION_RE = /^cs_live_[A-Za-z0-9_]+$/;
 
 /* ---------- state + counters ---------- */
 let token = '';

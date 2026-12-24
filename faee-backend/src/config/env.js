@@ -3,11 +3,11 @@
 
    Production remains strict (fail-fast on anything missing or weak).
    Development/test is self-healing: an omitted or malformed OPTIONAL
-   credential (Stripe, Try-On, CORS, FRONTEND_URL) or even a missing
-   database/JWT secret never prevents the API from booting — it simply
-   degrades that capability and keeps serving the storefront + health
-   endpoint. This is what lets the watchdog / autostart keep the shop
-   reachable after reboots or partial environments.
+   credential (Try-On, CORS, FRONTEND_URL) or even a missing database/JWT
+   secret never prevents the API from booting — it simply degrades that
+   capability and keeps serving the storefront + health endpoint. This is
+   what lets the watchdog / autostart keep the shop reachable after reboots
+   or partial environments. Stripe is LIVE-ONLY and always mandatory.
    ============================================================ */
 
 /* Load faee-backend/.env explicitly so the server can be launched from any
@@ -145,79 +145,49 @@ if (!SUPABASE_ANON_KEY || PLACEHOLDER_PATTERN.test(SUPABASE_ANON_KEY)
   SUPABASE_ANON_KEY = SUPABASE_ANON_KEY || '';
 }
 
-/*---- Stripe (optional, never fatal in development) ----*/
-let STRIPE_SECRET_KEY = optional('STRIPE_SECRET_KEY');
-let STRIPE_PUBLISHABLE_KEY = optional('STRIPE_PUBLISHABLE_KEY');
-let STRIPE_WEBHOOK_SECRET = optional('STRIPE_WEBHOOK_SECRET');
+/*---- Stripe (LIVE MODE ONLY — mandatory, never test/sandbox) ----*/
+const STRIPE_SECRET_KEY = optional('STRIPE_SECRET_KEY');
+const STRIPE_PUBLISHABLE_KEY = optional('STRIPE_PUBLISHABLE_KEY');
+const STRIPE_WEBHOOK_SECRET = optional('STRIPE_WEBHOOK_SECRET');
 
-/* Explicit, temporary staging opt-in. OFF by default. When production is
-   running with Stripe test keys (sk_test_/pk_test_) the live-key guard below
-   still FAILS unless this flag is literally true. Enabling it ONLY relaxes
-   the key-mode check: the webhook signing secret remains mandatory and
-   server-side pricing is untouched. */
-const ALLOW_TEST_STRIPE_IN_PROD = asBool(optional('ALLOW_TEST_STRIPE_IN_PROD'), false);
+const STRIPE_TEST_PREFIX = /^(?:sk_test_|pk_test_|rk_test_)/i;
+const STRIPE_LIVE_SECRET_KEY = /^(?:sk_live_|rk_live_)[A-Za-z0-9]{16,}$/;
+const STRIPE_LIVE_PUBLISHABLE_KEY = /^pk_live_[A-Za-z0-9]{16,}$/;
+const STRIPE_WEBHOOK_SIGNING_SECRET = /^whsec_[A-Za-z0-9+/=]{8,}$/;
 
-function badOptional(name, value, pattern) {
-  if (!value || pattern.test(value)) return false;
-  if (isProduction) fail(name, 'has an invalid format');
-  console.warn(`⌘ NOTE: ${name} has an invalid format — ignoring it (online card payment disabled).`);
-  return true;
+function requireLiveStripeKey(name, value, pattern, expected) {
+  if (!value) {
+    fail(name, `is missing — live mode requires ${expected} from the Stripe Dashboard`);
+  }
+  if (STRIPE_TEST_PREFIX.test(value)) {
+    fail(name, `uses a Stripe test/sandbox prefix — live mode refuses test keys; set ${expected}`);
+  }
+  if (!pattern.test(value)) {
+    fail(name, `must be a live-mode key formatted as ${expected}`);
+  }
+  return value;
 }
 
-if (badOptional('STRIPE_SECRET_KEY', STRIPE_SECRET_KEY, /^$|^sk_(test|live)_[A-Za-z0-9]{16,}$/)) STRIPE_SECRET_KEY = undefined;
-if (badOptional('STRIPE_PUBLISHABLE_KEY', STRIPE_PUBLISHABLE_KEY, /^$|^pk_(test|live)_[A-Za-z0-9]{16,}$/)) STRIPE_PUBLISHABLE_KEY = undefined;
-if (badOptional('STRIPE_WEBHOOK_SECRET', STRIPE_WEBHOOK_SECRET, /^$|^whsec_[A-Za-z0-9+/=]{8,}$/)) STRIPE_WEBHOOK_SECRET = undefined;
-
-if (Boolean(STRIPE_SECRET_KEY) !== Boolean(STRIPE_PUBLISHABLE_KEY)) {
-  console.warn('⌘ NOTE: STRIPE_SECRET_KEY and STRIPE_PUBLISHABLE_KEY should be set together.');
+requireLiveStripeKey(
+  'STRIPE_SECRET_KEY',
+  STRIPE_SECRET_KEY,
+  STRIPE_LIVE_SECRET_KEY,
+  '"sk_live_…" or "rk_live_…"',
+);
+requireLiveStripeKey(
+  'STRIPE_PUBLISHABLE_KEY',
+  STRIPE_PUBLISHABLE_KEY,
+  STRIPE_LIVE_PUBLISHABLE_KEY,
+  '"pk_live_…"',
+);
+if (!STRIPE_WEBHOOK_SECRET) {
+  fail('STRIPE_WEBHOOK_SECRET', 'is missing — live mode requires the live webhook signing secret "whsec_…"');
+}
+if (!STRIPE_WEBHOOK_SIGNING_SECRET.test(STRIPE_WEBHOOK_SECRET)) {
+  fail('STRIPE_WEBHOOK_SECRET', 'must be the live webhook signing secret formatted as "whsec_…"');
 }
 
-const secretMode = /^sk_live_/.test(STRIPE_SECRET_KEY || '') ? 'live'
-  : /^sk_test_/.test(STRIPE_SECRET_KEY || '') ? 'test' : null;
-const publishableMode = /^pk_live_/.test(STRIPE_PUBLISHABLE_KEY || '') ? 'live'
-  : /^pk_test_/.test(STRIPE_PUBLISHABLE_KEY || '') ? 'test' : null;
-
-/* Production money guard: live mode must never silently run on test keys,
-   and the webhook signing secret is mandatory whenever Stripe is enabled so
-   paid sessions can only be finalized from authenticated Stripe events. */
-if (isProduction) {
-  if (secretMode === 'test' && !ALLOW_TEST_STRIPE_IN_PROD) {
-    fail('STRIPE_SECRET_KEY', 'is a test-mode key (sk_test_…) — live production requires an sk_live_… key (or explicitly opt in to temporary staging with ALLOW_TEST_STRIPE_IN_PROD=true)');
-  }
-  if (publishableMode === 'test' && !ALLOW_TEST_STRIPE_IN_PROD) {
-    fail('STRIPE_PUBLISHABLE_KEY', 'is a test-mode key (pk_test_…) — live production requires a pk_live_… key (or explicitly opt in to temporary staging with ALLOW_TEST_STRIPE_IN_PROD=true)');
-  }
-  if (Boolean(STRIPE_SECRET_KEY) !== Boolean(STRIPE_PUBLISHABLE_KEY)) {
-    fail('STRIPE_PUBLISHABLE_KEY', 'must be set together with STRIPE_SECRET_KEY in production');
-  }
-  if (secretMode && publishableMode && secretMode !== publishableMode) {
-    fail('STRIPE_PUBLISHABLE_KEY', 'mode must match STRIPE_SECRET_KEY');
-  }
-  if (STRIPE_SECRET_KEY && !STRIPE_WEBHOOK_SECRET) {
-    fail('STRIPE_WEBHOOK_SECRET', 'is required in production when Stripe is enabled — webhooks must be signature-verified');
-  }
-  if (ALLOW_TEST_STRIPE_IN_PROD && (secretMode === 'test' || publishableMode === 'test')) {
-    console.warn('══════════════════════════════════════════════════════');
-    console.warn('⌘ WARNING: STRIPE STAGING TEST MODE IN PRODUCTION');
-    console.warn('⌘ ALLOW_TEST_STRIPE_IN_PROD=true is active and production is');
-    console.warn('⌘ running with TEST keys (sk_test_/pk_test_). No real money');
-    console.warn('⌘ can be collected. Webhook signatures remain mandatory and');
-    console.warn('⌘ every price is still computed server-side from the database.');
-    console.warn('⌘ Before taking real money: replace with sk_live_/pk_live_ +');
-    console.warn('⌘ live whsec_ and REMOVE ALLOW_TEST_STRIPE_IN_PROD.');
-    console.warn('══════════════════════════════════════════════════════');
-  } else if (ALLOW_TEST_STRIPE_IN_PROD && (secretMode === 'live' || publishableMode === 'live')) {
-    console.warn('⌘ NOTE: ALLOW_TEST_STRIPE_IN_PROD is set but live Stripe keys are in use — the staging override has no effect. Remove it before launch.');
-  }
-}
-
-const STRIPE_TEST_IN_PROD = isProduction && ALLOW_TEST_STRIPE_IN_PROD
-  && (secretMode === 'test' || publishableMode === 'test');
-const STRIPE_MODE = secretMode || publishableMode || null;
-
-if (!STRIPE_SECRET_KEY) {
-  console.warn('⌘ NOTE: Stripe is not configured — online checkout is disabled, Cash on Delivery still works.');
-}
+const STRIPE_MODE = 'live';
 
 /*---- Frontend URL ----*/
 const rawFrontend = optional('FRONTEND_URL', `http://localhost:${PORT}`);
@@ -372,8 +342,6 @@ const env = {
   STRIPE_PUBLISHABLE_KEY,
   STRIPE_WEBHOOK_SECRET,
   STRIPE_MODE,
-  STRIPE_TEST_IN_PROD,
-  ALLOW_TEST_STRIPE_IN_PROD,
   STRIPE_CURRENCY: 'aed',
   FRONTEND_URL,
   /* FAEE Circle email delivery */

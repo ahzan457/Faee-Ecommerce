@@ -241,11 +241,11 @@ async function finalizePaidSession(session, expectedUserId = null) {
 
 function mapStripeError(err) {
   const code = String((err && err.code) || '');
-  if (code === 'stripe_not_configured') {
-    return new ApiError(503, 'Online card payment is not configured on the server yet', 'gateway_not_configured');
+  if (code === 'stripe_not_configured' || code === 'stripe_test_key_forbidden') {
+    return new ApiError(503, 'Online card payment is not configured in live mode on the server', 'gateway_not_configured');
   }
   if (code === 'stripe_bad_session_id') {
-    return ApiError.badRequest('The Stripe session id is not valid', 'stripe_bad_session_id');
+    return ApiError.badRequest('The live Stripe session id is not valid', 'stripe_bad_session_id');
   }
   if (code === 'stripe_empty_bag') {
     return ApiError.unprocessable('The bag has no chargeable lines', 'bag_invalid');
