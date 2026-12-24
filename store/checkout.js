@@ -32,7 +32,11 @@
   const toast = $('stToast');
 
   /* ---------- helpers ---------- */
-  const money = (n) => `AED ${Number(n).toLocaleString('en-US')}`;
+  const wholeAed = (n) => {
+    const v = Number(n);
+    return Number.isFinite(v) ? Math.round(v) : 0;
+  };
+  const money = (n) => `AED ${wholeAed(n).toLocaleString('en-US')}`;
 
   let toastTimer = null;
   function showToast(msg, ms = 3600) {
@@ -539,8 +543,8 @@
             </div>
           </div>
           <div class="bag-right">
-            <span class="bag-price">${money(item.price * item.qty)}</span>
-            <span class="bag-unit">${money(item.price)} each</span>
+            <span class="bag-price">${money(API.bag.lineTotal(item))}</span>
+            <span class="bag-unit">${money(API.bag.unitPrice(item.price))} each</span>
             <button class="bag-remove" data-remove="${i}" type="button">Remove</button>
           </div>
         </div>`);
@@ -551,7 +555,7 @@
             <span class="bag-name" style="font-size: 0.86rem;">${esc(item.display || item.name)}${item.size ? ` · ${esc(item.size)}` : ''}</span>
             <p class="bag-sub">QTY ${item.qty}</p>
           </div>
-          <strong style="font-size: 0.85rem;">${money(item.price * item.qty)}</strong>
+          <strong style="font-size: 0.85rem;">${money(API.bag.lineTotal(item))}</strong>
         </div>`);
       if (!items[i + 1] && summaryList.children.length) {
         summaryList.lastElementChild.style.borderBottom = 'none';
@@ -594,7 +598,7 @@
     line.name = product.name || line.name;
     line.display = product.name || line.display;
     line.sub = product.subcategory || line.sub;
-    line.price = Number(product.price) || line.price;
+    line.price = API.bag.unitPrice(product.price) || line.price;
     line.image = product.image_url || line.image;
     if (product.sku) line.sku = product.sku;
     API.bag.save(list);
@@ -738,7 +742,7 @@
       display: it.display || it.name || 'FAEE Piece',
       sub: it.sub || '',
       size: it.size || '',
-      price: Number(it.price) || 0,
+      price: API.bag.unitPrice(it.price),
       qty: Number(it.qty) || 1,
       image: it.image || it.image_url || it.img || '',
       image_url: it.image_url || it.image || it.img || '',
@@ -773,7 +777,7 @@
             subtotal: quoted.subtotal,
             shipping_fee: quoted.shipping_fee,
             total_amount: quoted.total_amount
-              || (Number.isFinite(Number(result.amount)) ? Number(result.amount) / 100 : undefined),
+              || (Number.isFinite(Number(result.amount)) ? wholeAed(Number(result.amount) / 100) : undefined),
             currency: result.currency || 'AED',
             placed_at: new Date().toISOString(),
             items_count: itemsCount,

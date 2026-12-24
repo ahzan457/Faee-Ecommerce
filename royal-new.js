@@ -87,10 +87,10 @@
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 
-  const amount = (n) => Number(n).toLocaleString('en-US', {
-    minimumFractionDigits: Number.isInteger(Number(n)) ? 0 : 2,
-    maximumFractionDigits: 2,
-  });
+  const amount = (n) => {
+    const v = Number(n);
+    return (Number.isFinite(v) ? Math.round(v) : 0).toLocaleString('en-US');
+  };
 
   const money = (n) => `AED ${amount(n)}`;
 

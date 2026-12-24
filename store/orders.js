@@ -162,13 +162,13 @@
     return Number.isFinite(n) ? n : null;
   };
 
-  const money = (value, currency = 'AED') => {
+  const wholeAed = (value) => {
     const amount = toNumber(value);
-    return `${text(currency, 'AED').toUpperCase()} ${(amount == null ? 0 : amount).toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+    return amount == null ? 0 : Math.round(amount);
   };
+
+  const money = (value, currency = 'AED') =>
+    `${text(currency, 'AED').toUpperCase()} ${wholeAed(value).toLocaleString('en-US')}`;
 
   const parseDate = (value) => {
     if (!value) return null;
@@ -219,35 +219,35 @@
 
   const itemRate = (item) => {
     const unit = toNumber(item.unit_price);
-    if (unit != null) return unit;
+    if (unit != null) return Math.round(unit);
     const line = toNumber(item.line_total);
-    if (line != null) return line / itemQty(item);
+    if (line != null) return Math.round(line / itemQty(item));
     const price = toNumber(item.price);
-    return price != null ? price : 0;
+    return price != null ? Math.round(price) : 0;
   };
 
   const itemLine = (item) => {
     const line = toNumber(item.line_total);
-    if (line != null) return line;
+    if (line != null) return Math.round(line);
     return itemRate(item) * itemQty(item);
   };
 
   /* Missing totals are rebuilt from the stored lines, then from the
-     server subtotal + delivery fee, so the card never reads AED 0.00. */
+     server subtotal + delivery fee, so the card never reads AED 0. */
   function orderTotal(order) {
     const exact = toNumber(order.total_amount);
     const items = Array.isArray(order.items) ? order.items : [];
     const shipping = toNumber(order.shipping_fee);
-    const fee = shipping == null ? 0 : shipping;
+    const fee = shipping == null ? 0 : Math.round(shipping);
 
-    if (exact != null && exact > 0) return exact;
+    if (exact != null && exact > 0) return Math.round(exact);
     if (items.length) {
       const lines = items.reduce((sum, item) => sum + itemLine(item), 0);
       if (lines > 0) return lines + fee;
     }
     const subtotal = toNumber(order.subtotal);
-    if (subtotal != null) return subtotal + fee;
-    return exact != null ? exact : 0;
+    if (subtotal != null) return Math.round(subtotal) + fee;
+    return exact != null ? Math.round(exact) : 0;
   }
 
   /* ============================================================

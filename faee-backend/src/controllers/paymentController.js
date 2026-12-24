@@ -43,7 +43,7 @@ function normalizeItems(rawItems) {
     .filter((it) => it && typeof it === 'object')
     .map((it) => ({
       product_id: String(it.product_id || '').trim().toLowerCase(),
-      quantity: Number(it.quantity) || 0,
+      quantity: Number(it.quantity ?? it.qty) || 0,
       size: it.size ? String(it.size).trim().slice(0, 60) || null : null,
     }));
 }
@@ -249,6 +249,12 @@ function mapStripeError(err) {
   }
   if (code === 'stripe_empty_bag') {
     return ApiError.unprocessable('The bag has no chargeable lines', 'bag_invalid');
+  }
+  if (code === 'stripe_total_mismatch') {
+    return ApiError.conflict(
+      'The bag total could not be reconciled with the payment amount — please retry',
+      'order_amount_mismatch',
+    );
   }
   if (err && (err.type === 'StripeInvalidRequestError' || err.statusCode === 404)) {
     return ApiError.notFound('The Stripe payment session could not be found', 'stripe_session_missing');

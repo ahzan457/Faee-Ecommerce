@@ -47,11 +47,11 @@ function getClient() {
   return client;
 }
 
-/** AED major units → fils (integer minor units). */
+/** Whole AED major units → fils (integer minor units). */
 function toMinorUnits(amountMajor) {
   const n = Number(amountMajor);
   if (!Number.isFinite(n) || n < 0) return NaN;
-  return Math.round(n * 100);
+  return Math.round(n) * 100;
 }
 
 const HTTPS_IMAGE = /^https:\/\/[^\s]+$/i;
@@ -59,7 +59,7 @@ const HTTPS_IMAGE = /^https:\/\/[^\s]+$/i;
 /** Build the Stripe line items from the server-priced order quote. */
 function buildLineItems(lines, shippingFee) {
   const items = (Array.isArray(lines) ? lines : []).map((line) => ({
-    quantity: Math.max(1, Number(line.quantity) || 1),
+    quantity: Math.max(1, Math.min(20, Math.round(Number(line.quantity) || 1))),
     price_data: {
       currency: env.STRIPE_CURRENCY,
       unit_amount: toMinorUnits(line.unit_price),
@@ -87,6 +87,15 @@ function buildLineItems(lines, shippingFee) {
   return items;
 }
 
+/** Sum of Stripe line items in fils (unit amount × quantity). */
+function lineItemsTotalMinor(items) {
+  return (Array.isArray(items) ? items : []).reduce((sum, item) => {
+    const unit = Number(item && item.price_data && item.price_data.unit_amount);
+    const qty = Number(item && item.quantity);
+    return sum + (unit * qty);
+  }, 0);
+}
+
 /**
  * Creates a Stripe Checkout Session for a pending FAEE order.
  * @param {object} order   pending order row returned by create_stripe_pending_order
@@ -101,6 +110,20 @@ async function createCheckoutSession(order, user, lines) {
   if (!lineItems.length) {
     const err = new Error('The bag has no chargeable lines');
     err.code = 'stripe_empty_bag';
+    throw err;
+  }
+
+  /* Refuse to open a session whose line items do not reconcile with the
+     server-priced order total stored in Postgres. */
+  const expectedMinor = toMinorUnits(order.total_amount);
+  const itemsMinor = lineItemsTotalMinor(lineItems);
+  if (!Number.isSafeInteger(expectedMinor) || !Number.isSafeInteger(itemsMinor)
+      || itemsMinor !== expectedMinor) {
+    const err = new Error(
+      `Stripe line items (${String(itemsMinor)} fils) do not match order total `
+      + `(${String(expectedMinor)} fils)`,
+    );
+    err.code = 'stripe_total_mismatch';
     throw err;
   }
 
@@ -165,6 +188,7 @@ function constructEvent(rawBody, signature) {
 module.exports = {
   configured,
   toMinorUnits,
+  buildLineItems,
   createCheckoutSession,
   retrieveCheckoutSession,
   constructEvent,

@@ -1055,7 +1055,7 @@
       .map((it) => {
         const line = {
           product_id: String(it.product_id).trim().toLowerCase(),
-          quantity: Math.max(1, Math.min(20, Number(it.quantity) || 1)),
+          quantity: Math.max(1, Math.min(20, Number(it.quantity ?? it.qty) || 1)),
         };
         const size = String(it.size || '').trim().slice(0, 60);
         if (size) line.size = size;
@@ -1075,7 +1075,24 @@
      live product_id (uuid) resolved from the catalogue at add
      time, so checkout can address them server-side verbatim.
        { product_id, name, display, sub, price, size, image, qty }
+     All money is whole AED: unit price rounded once, line total is
+     rounded unit price × quantity, and the subtotal is their exact sum.
      ------------------------------------------------------------ */
+  const roundAed = (value) => {
+    const n = Number(value);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return Math.round(n);
+  };
+  const bagQty = (value) => Math.max(1, Math.min(20, Math.floor(Number(value) || 1)));
+  const bagUnitPrice = (item) => roundAed(
+    item && typeof item === 'object' ? item.price : item,
+  );
+  const bagLineTotal = (item) => {
+    if (!item || typeof item !== 'object') return 0;
+    const rawQty = item.qty ?? item.quantity;
+    return bagUnitPrice(item) * bagQty(rawQty);
+  };
+
   const bag = {
     list() {
       try {
@@ -1088,7 +1105,7 @@
       return list.filter(Boolean).length;
     },
     count() {
-      return bag.list().reduce((n, it) => n + (Number(it.qty) || 1), 0);
+      return bag.list().reduce((n, it) => n + bagQty(it && (it.qty ?? it.quantity)), 0);
     },
     /* merge by product_id + size (same piece, different size = a line) */
     add(entry) {
@@ -1099,6 +1116,8 @@
           && String(it.size || '') === String(entry.size || ''));
         if (hit) {
           hit.qty = Math.min(20, (Number(hit.qty) || 1) + (Number(entry.qty) || 1));
+          if (entry.price != null && Number(entry.price) > 0) hit.price = roundAed(entry.price);
+          else hit.price = roundAed(hit.price);
           return bag.save(list);
         }
       }
@@ -1107,10 +1126,10 @@
         name: entry.name || 'FAEE Piece',
         display: entry.display || entry.name || 'FAEE Piece',
         sub: entry.sub || '',
-        price: Number(entry.price) || 0,
+        price: roundAed(entry.price),
         size: entry.size || '',
         image: entry.image || '',
-        qty: Math.max(1, Math.min(20, Number(entry.qty) || 1)),
+        qty: bagQty(entry.qty),
       });
       return bag.save(list);
     },
@@ -1130,12 +1149,14 @@
       return bag.count();
     },
     clear() { bag.save([]); },
+    unitPrice(itemOrPrice) { return bagUnitPrice(itemOrPrice); },
+    lineTotal(item) { return bagLineTotal(item); },
     subtotal() {
-      return bag.list().reduce((n, it) => n + (Number(it.price) || 0) * (Number(it.qty) || 1), 0);
+      return bag.list().reduce((n, it) => n + bagLineTotal(it), 0);
     },
     /* AED shipping rule mirrored from create_cod_order / quote_order */
     shippingFee(subtotal) {
-      return (Number(subtotal) >= 500) ? 0 : 20;
+      return (Math.round(Number(subtotal) || 0) >= 500) ? 0 : 20;
     },
     /* Try to resolve any unlinked bag lines against a live catalogue.
        Matching priority: existing product_id (kept) -> exact sku -> unique
@@ -1192,7 +1213,8 @@
         if (hit) {
           it.product_id = hit.id;
           if (!it.sku && hit.sku) it.sku = hit.sku;
-          if (!it.price || Number(it.price) <= 0) it.price = Number(hit.price) || it.price;
+          if (!it.price || Number(it.price) <= 0) it.price = roundAed(hit.price);
+          else it.price = roundAed(it.price);
           if (!it.image && hit.image_url) it.image = hit.image_url;
           if (!it.sub && hit.subcategory) it.sub = hit.subcategory;
           changed += 1;

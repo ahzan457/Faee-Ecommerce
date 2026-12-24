@@ -42,7 +42,7 @@
     .replace(/"/g, '&quot;');
 
   const money = (n, currency = 'AED') =>
-    `${currency} ${Number(n).toLocaleString('en-US')}`;
+    `${currency} ${Math.round(Number(n) || 0).toLocaleString('en-US')}`;
 
   /* an order that is confirmed (and belongs to this browser) means the
      bag was bought — reset YOUR BAG to 0 wherever tracking is opened */

@@ -2302,7 +2302,7 @@
      3 · HELPERS
      ============================================================ */
   const pad2 = (n) => String(n).padStart(2, '0');
-  const money = (n) => `AED ${Number(n).toLocaleString('en-US')}`;
+  const money = (n) => `AED ${Math.round(Number(n) || 0).toLocaleString('en-US')}`;
   const mod = (n, m) => ((n % m) + m) % m;
   const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
 

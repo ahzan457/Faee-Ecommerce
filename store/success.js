@@ -76,8 +76,12 @@
 
   const esc = (v) => String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&quot;');
+  const wholeAed = (n) => {
+    const v = Number(n);
+    return Number.isFinite(v) ? Math.round(v) : 0;
+  };
   const money = (n, currency = 'AED') =>
-    `${currency} ${Number(n).toLocaleString('en-US')}`;
+    `${currency} ${wholeAed(n).toLocaleString('en-US')}`;
 
   /* ----------------------------------------------------------------------
      Render the order confirmation section (order number, COPY button,
@@ -114,38 +118,41 @@
       return;
     }
 
-    // Render itemized rows
+    // Render itemized rows (whole-AED line totals equal to unit × qty)
     if (receiptItems) {
-      receiptItems.innerHTML = itemsList.map((it) => `
+      receiptItems.innerHTML = itemsList.map((it) => {
+        const qty = Math.max(1, Number(it.quantity ?? it.qty) || 1);
+        const unit = wholeAed(it.unit_price != null ? it.unit_price : it.price);
+        const lineTotal = it.line_total != null
+          ? wholeAed(it.line_total)
+          : unit * qty;
+        return `
         <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #F0E5D8; font-family: 'Jost', sans-serif;;">
           <span style="font-size: 0.85rem; color: #2B070B; font-family: 'Jost', sans-serif; flex: 1;">
-            ${esc(it.name || 'FAEE Piece')}${it.size ? ` · ${esc(it.size)}` : ''}
+            ${esc(it.name || it.product_name || 'FAEE Piece')}${it.size ? ` · ${esc(it.size)}` : ''}${qty > 1 ? ` × ${qty}` : ''}
           </span>
           <span style="font-size: 0.85rem; color: #2B070B; font-family: 'Jost', sans-serif; font-feature-settings: 'tnum';">
-            AED ${Number(it.price || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+            ${money(lineTotal, currency)}
           </span>
         </div>
-      `).join('');
+      `;
+      }).join('');
     }
 
     /* Crisp totals using tabular-nums (tabular-nums font-feature for
        right-aligned price appearance) */
-    const subtotal = Number(receipt.subtotal);
-    const fee = Number(receipt.shipping_fee);
-    const total = Number(receipt.total_amount);
+    const subtotal = wholeAed(receipt.subtotal);
+    const fee = wholeAed(receipt.shipping_fee);
+    const total = wholeAed(receipt.total_amount);
 
     if (subtotalEl) {
-      subtotalEl.textContent = hasMoney
-        ? `AED ${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-        : 'AED 0.00';
+      subtotalEl.textContent = hasMoney ? money(subtotal, currency) : 'AED 0';
     }
     if (deliveryEl) {
-      deliveryEl.textContent = fee === 0 ? 'COMPLIMENTARY' : `AED ${fee.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      deliveryEl.textContent = fee === 0 ? 'COMPLIMENTARY' : money(fee, currency);
     }
     if (totalEl) {
-      totalEl.textContent = hasMoney
-        ? `AED ${total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-        : 'AED 0.00';
+      totalEl.textContent = hasMoney ? money(total, currency) : 'AED 0';
     }
   }
 
@@ -318,10 +325,7 @@
   }
 
   function pdfMoney(value) {
-    return `AED ${Number(value || 0).toLocaleString('en-US', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    })}`;
+    return `AED ${wholeAed(value).toLocaleString('en-US')}`;
   }
 
   function pdfImageFormat(dataUrl) {
@@ -734,12 +738,15 @@
 
     const items = (Array.isArray(receipt.items) ? receipt.items : []).map((item) => {
       const qty = Math.max(1, Number(item.quantity || item.qty || 1) || 1);
-      const unit = Number(item.unit_price != null ? item.unit_price : item.price) || 0;
+      const unit = wholeAed(item.unit_price != null ? item.unit_price : item.price);
+      const line = item.line_total != null
+        ? wholeAed(item.line_total)
+        : unit * qty;
       return {
         ...item,
         _qty: qty,
         _unit: unit,
-        _line: Number(item.line_total) || unit * qty,
+        _line: line,
       };
     });
 
@@ -763,9 +770,13 @@
     const rawFee = Number(receipt.shipping_fee);
     const rawTotal = Number(receipt.total_amount);
     const itemsSubtotal = items.reduce((sum, item) => sum + item._line, 0);
-    const subtotal = (Number.isFinite(rawSubtotal) && rawSubtotal > 0) ? rawSubtotal : itemsSubtotal;
-    const fee = Number.isFinite(rawFee) ? rawFee : 0;
-    const total = (Number.isFinite(rawTotal) && rawTotal > 0) ? rawTotal : subtotal + fee;
+    const subtotal = (Number.isFinite(rawSubtotal) && rawSubtotal > 0)
+      ? wholeAed(rawSubtotal)
+      : itemsSubtotal;
+    const fee = Number.isFinite(rawFee) ? wholeAed(rawFee) : 0;
+    const total = (Number.isFinite(rawTotal) && rawTotal > 0)
+      ? wholeAed(rawTotal)
+      : subtotal + fee;
 
     const doc = new jsPDFCtor({ unit: 'mm', format: 'a4', orientation: 'portrait' });
     const pageWidth = doc.internal.pageSize.getWidth();
@@ -922,14 +933,22 @@
           currency: order.currency || 'AED',
           placed_at: order.placed_at,
           items_count: (Array.isArray(order.items) ? order.items : []).reduce((n, it) => n + (Number(it.quantity) || 1), 0),
-          items: (Array.isArray(order.items) ? order.items : []).map((it) => ({
-            product_id: it.product_id || it.productId || '',
-            sku: it.sku || '',
-            product_name: it.product_name || it.name || 'FAEE Piece',
-            image_url: it.image_url || it.image || it.thumbnail || '',
-            price: Number(it.unit_price != null ? it.unit_price : it.price) || 0,
-            qty: Number(it.quantity || it.qty) || 1,
-          })),
+          items: (Array.isArray(order.items) ? order.items : []).map((it) => {
+            const qty = Math.max(1, Number(it.quantity || it.qty) || 1);
+            const unit = wholeAed(it.unit_price != null ? it.unit_price : it.price);
+            return {
+              product_id: it.product_id || it.productId || '',
+              sku: it.sku || '',
+              product_name: it.product_name || it.name || 'FAEE Piece',
+              image_url: it.image_url || it.image || it.thumbnail || '',
+              unit_price: unit,
+              price: unit,
+              quantity: qty,
+              qty,
+              line_total: it.line_total != null ? wholeAed(it.line_total) : unit * qty,
+              size: it.size || '',
+            };
+          }),
         };
         orderNumberValue = normaliseOrderNumber(receipt.order_number) || orderNumberValue;
         API.bag.lastOrder.save(receipt);

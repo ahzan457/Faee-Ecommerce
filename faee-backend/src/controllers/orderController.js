@@ -60,7 +60,7 @@ function buildCheckoutPayload(req) {
     .filter((it) => it && typeof it === 'object')
     .map((it) => ({
       product_id: String(it.product_id || '').trim().toLowerCase(),
-      quantity: Number(it.quantity) || 0,
+      quantity: Number(it.quantity ?? it.qty) || 0,
       size: it.size ? String(it.size).trim().slice(0, 60) || null : null,
     }));
 

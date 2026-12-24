@@ -203,7 +203,7 @@ async function step2CatalogAndCart() {
     failStep('An in-stock piece exists to place an order with', 'nothing live to order');
     return null;
   }
-  logRaw(C.dim(`    ↳ picked: ${pick.name} · AED ${Number(pick.price).toFixed(2)} · stock ${pick.stock} · ${pick.sku || pick.id.slice(0, 8)}`));
+  logRaw(C.dim(`    ↳ picked: ${pick.name} · AED ${Math.round(Number(pick.price) || 0)} · stock ${pick.stock} · ${pick.sku || pick.id.slice(0, 8)}`));
 
   /* cart write */
   const add = await api('POST', '/api/cart', { body: { product_id: pick.id, quantity: 1 }, auth: true });
@@ -215,11 +215,11 @@ async function step2CatalogAndCart() {
   const cart = await api('GET', '/api/cart', { auth: true });
   dump(cart.json);
   const meta = (cart.json && cart.json.meta) || {};
-  const expectedSubtotal = Number(pick.price);
+  const expectedSubtotal = Math.round(Number(pick.price) || 0);
   assert(cart.ok && cart.status === 200
-    && Math.abs(Number(meta.subtotal) - expectedSubtotal) < 0.005,
-    'GET /api/cart — subtotal re-priced server-side from the DB',
-    `cart sub ${meta.subtotal} vs DB price AED ${expectedSubtotal}`,
+    && Number(meta.subtotal) === expectedSubtotal,
+    'GET /api/cart — whole-AED subtotal re-priced server-side from the DB',
+    `cart sub ${meta.subtotal} vs rounded DB price AED ${expectedSubtotal}`,
     `AED ${meta.subtotal} · price authority = the database`);
   return pick;
 }
@@ -231,9 +231,9 @@ async function step3CodCheckout(pick) {
   banner('STEP 3 · COD CHECKOUT — POST /api/orders/checkout');
   if (!pick) { skip('COD placement', 'no product to buy'); return; }
 
-  const expectedSub = Number(pick.price);
+  const expectedSub = Math.round(Number(pick.price) || 0);
   const expectedFee = expectedSub >= 500 ? 0 : 20;
-  const expectedTotal = +(expectedSub + expectedFee).toFixed(2);
+  const expectedTotal = expectedSub + expectedFee;
 
   /* a forged total_amount / amount ride along on purpose —
      the server must never read a client-supplied total. */
@@ -275,10 +275,10 @@ async function step3CodCheckout(pick) {
     'COD → payment_method COD · payment pending · order processing',
     `got ${order.payment_method}/${order.payment_status}/${order.order_status}`);
 
-  assert(Math.abs(Number(order.subtotal) - expectedSub) < 0.005
+  assert(Number(order.subtotal) === expectedSub
     && Number(order.shipping_fee) === expectedFee
-    && Math.abs(Number(order.total_amount) - expectedTotal) < 0.005,
-    'Totals are server-computed (forged client totals ignored)',
+    && Number(order.total_amount) === expectedTotal,
+    'Whole-AED totals are server-computed (forged client totals ignored)',
     `got sub ${order.subtotal} fee ${order.shipping_fee} total ${order.total_amount}`,
     `AED ${order.subtotal} + ${order.shipping_fee} = AED ${order.total_amount}`);
 
@@ -419,15 +419,15 @@ async function step5Stripe(pick) {
   assert(ORDER_NUMBER_RE.test(String(body.orderNumber || '')),
     'pending order number matches FAEE-MMYY-XXXXXXXX', `got "${body.orderNumber}"`, body.orderNumber);
 
-  /* Stripe charges AED in fils = round(total × 100), from the DB quote */
-  const expectedMinor = Math.round(Number(quoted.total_amount) * 100);
+  /* Stripe charges whole AED in fils = round(total) × 100, from the DB quote */
+  const expectedMinor = Math.round(Number(quoted.total_amount)) * 100;
   assert(Number.isInteger(amount) && amount === expectedMinor && body.currency === 'AED',
-    'amount = AED total × 100 in fils (forged client total ignored)',
+    'amount = whole-AED total × 100 in fils (forged client total ignored)',
     `got amount ${body.amount} (${body.currency}) vs ${expectedMinor}`,
-    `AED ${(amount / 100).toFixed(2)}`);
+    `AED ${Math.round(amount / 100)}`);
 
-  const expectedFee = Number(quoted.subtotal) >= 500 ? 0 : 20;
-  assert(Math.abs(Number(quoted.total_amount) - (Number(quoted.subtotal) + expectedFee)) < 0.005
+  const expectedFee = Math.round(Number(quoted.subtotal)) >= 500 ? 0 : 20;
+  assert(Number(quoted.total_amount) === Math.round(Number(quoted.subtotal)) + expectedFee
     && Number(quoted.shipping_fee) === expectedFee,
     'quoted.subtotal + shipping fee (= 20 when < 500) reconciles with the total',
     JSON.stringify(quoted).slice(0, 90),

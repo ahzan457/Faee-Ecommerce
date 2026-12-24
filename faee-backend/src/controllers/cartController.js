@@ -16,6 +16,12 @@ const { ApiError } = require('../middleware/errorHandler');
 
 const MAX_QTY = 20;
 
+const roundAed = (value) => {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return Math.round(n);
+};
+
 const safeStock = (product) => {
   const n = Number(product && product.stock);
   return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
@@ -41,15 +47,19 @@ const getCart = async (req, res) => {
 
     const rows = (Array.isArray(data) ? data : [])
       .filter((item) => item && item.product)
-      .map((item) => ({
-        ...item,
-        quantity: Math.max(1, Number(item.quantity) || 1),
-      }));
+      .map((item) => {
+        const quantity = Math.max(1, Number(item.quantity) || 1);
+        const unitPrice = roundAed(item.product.price);
+        return {
+          ...item,
+          quantity,
+          unit_price: unitPrice,
+          line_total: unitPrice * quantity,
+          product: { ...item.product, price: unitPrice },
+        };
+      });
 
-    const subtotal = rows.reduce(
-      (sum, item) => sum + (Number(item.product.price) || 0) * item.quantity,
-      0,
-    );
+    const subtotal = rows.reduce((sum, item) => sum + item.line_total, 0);
 
     return res.status(200).json({
       status: 'success',
@@ -57,7 +67,7 @@ const getCart = async (req, res) => {
       meta: {
         items: rows.length,
         currency: (rows[0] && rows[0].product && rows[0].product.currency) || 'AED',
-        subtotal: Number(subtotal.toFixed(2)),
+        subtotal,
       },
     });
   } catch (err) {

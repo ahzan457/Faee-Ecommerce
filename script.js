@@ -356,7 +356,11 @@
   let bagDrawerTotal = null;
   let bagReturnFocus = null;
 
-  const moneyAed = (n) => `AED ${Number(n).toLocaleString('en-US')}`;
+  const wholeAed = (n) => {
+    const v = Number(n);
+    return Number.isFinite(v) && v > 0 ? Math.round(v) : 0;
+  };
+  const moneyAed = (n) => `AED ${wholeAed(n).toLocaleString('en-US')}`;
   const bagAttr = (v) => String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -493,7 +497,9 @@
           </div>
           <div class="bag-drawer-side">
             <div class="bag-drawer-price">
-              <strong>${moneyAed((Number(item.price) || 0) * (Number(item.qty) || 1))}</strong>
+              <strong>${moneyAed(window.FAEE_API && window.FAEE_API.bag && window.FAEE_API.bag.lineTotal
+                ? window.FAEE_API.bag.lineTotal(item)
+                : wholeAed(item.price) * Math.max(1, Number(item.qty) || 1))}</strong>
             </div>
             <button type="button" class="bag-drawer-remove" data-bag-remove="${i}"
                     aria-label="Remove ${title}" title="Remove item">
@@ -2881,7 +2887,7 @@
     return node;
   }
 
-  const fmtPrice = (n) => `AED ${n.toLocaleString('en-US')}`;
+  const fmtPrice = (n) => `AED ${wholeAed(n).toLocaleString('en-US')}`;
   let activeSub = null; /* a category crumb (cat mode) or a sub name (sub mode) */
 
   /* ============================================================
@@ -3068,7 +3074,7 @@
       const cat = p.cat || DYN_SUB_TO_CAT[p.sub] || '';
       const sizes = Array.isArray(p.sizes) ? p.sizes : [];
       const id = p.id || '';
-      const price = Number(p.price) || 0;
+      const price = wholeAed(p.price);
       return `
       <article class="pl-card" data-product-id="${escAttr(id)}" data-id="${escAttr(id)}"
                data-sub="${escAttr(p.sub || '')}" data-cat="${escAttr(cat)}"
@@ -3235,7 +3241,7 @@
     lastTrigger: null
   };
 
-  const coMoney = (n) => `AED ${n.toLocaleString('en-US')}`;
+  const coMoney = (n) => `AED ${wholeAed(n).toLocaleString('en-US')}`;
 
   /* keep product-detail / Buy Now WhatsApp buttons on the current piece */
   function setWhatsAppProduct(ctx) {
@@ -3267,7 +3273,7 @@
     const img = card ? card.querySelector('img') : null;
 
     co.name = trigger.dataset.name || 'FAEE Piece';
-    co.price = Number(trigger.dataset.price) || 0;
+    co.price = wholeAed(trigger.dataset.price);
     co.sub = card?.dataset.sub || '';
     co.fabric = card?.dataset.fabric || '';
     co.fabricLabel = card?.dataset.fabricLabel || 'Fabric';
@@ -3446,7 +3452,7 @@
               subtotal: quoted.subtotal,
               shipping_fee: quoted.shipping_fee,
               total_amount: quoted.total_amount
-                || (Number.isFinite(Number(result.amount)) ? Number(result.amount) / 100 : undefined),
+                || (Number.isFinite(Number(result.amount)) ? wholeAed(Number(result.amount) / 100) : undefined),
               currency: result.currency || 'AED',
               placed_at: new Date().toISOString(),
               items_count: co.qty,
@@ -3603,7 +3609,7 @@
     if (!pd.modal || !card) return;
     pdState.card = card;
     pdState.name = card.dataset.name || card.querySelector('.pl-name, .bs-name')?.textContent.trim() || 'FAEE Piece';
-    pdState.price = Number(card.dataset.price) || parseTextPrice(card);
+    pdState.price = wholeAed(Number(card.dataset.price) || parseTextPrice(card));
     pdState.sizes = (card.dataset.sizes || '').trim().split(/\s+/).filter(Boolean);
     pdState.picked = card.dataset.pickedSize || '';
 
@@ -3627,7 +3633,7 @@
         : (card.dataset.cat || 'The Boutique').toUpperCase();
     }
     if (pd.name) pd.name.textContent = pdState.name;
-    if (pd.price) pd.price.textContent = pdState.price.toLocaleString('en-US');
+    if (pd.price) pd.price.textContent = wholeAed(pdState.price).toLocaleString('en-US');
 
     /* SKU — internal code revealed here and ONLY here: the grid card
        shows the clean name alone. Rail cards carry no data-sku, so
@@ -4748,7 +4754,7 @@
         sku: String((row && row.sku) || ''),
         name,
         displayTitle: name,
-        price: Number(row && row.price) || 0,
+        price: wholeAed(row && row.price),
         compare_at_price: row && row.compare_at_price != null ? Number(row.compare_at_price) : null,
         category: catKey,
         sub,
