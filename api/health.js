@@ -6,7 +6,7 @@
 
 const { resolveBackendBase, proxyRequest } = require('../lib/backendProxy');
 
-module.exports = async (req, res) => {
+async function healthHandler(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0');
   if (!resolveBackendBase()) {
     return res.status(503).json({
@@ -39,4 +39,7 @@ module.exports = async (req, res) => {
       message: 'The health check proxy failed. Please retry.',
     });
   }
-};
+}
+
+module.exports = healthHandler;
+module.exports.config = { maxDuration: 30 };

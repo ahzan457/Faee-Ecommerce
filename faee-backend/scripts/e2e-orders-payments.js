@@ -23,7 +23,8 @@
        FAEE_E2E_BASE            base URL  (default )
        FAEE_E2E_EMAIL           test account email (default: auto-generated
                                 fresh account each run; pin one to reuse it)
-       FAEE_E2E_PASSWORD        account password   (default FaeeTest2026)
+       FAEE_E2E_PASSWORD        account password   (default: random per-run
+                                password for the auto-generated account)
        FAEE_E2E_STRICT_GATEWAY=1  fail the Stripe step when the gateway
                                   is unconfigured instead of marking SKIP
 
@@ -31,6 +32,8 @@
    ============================================================ */
 
 'use strict';
+
+const crypto = require('crypto');
 
 /* ---------- console colours ---------- */
 const C = {
@@ -44,7 +47,8 @@ const C = {
 
 /* ---------- config ---------- */
 const BASE = (process.env.FAEE_E2E_BASE || '').replace(/\/+$/, '');
-const PASSWORD = process.env.FAEE_E2E_PASSWORD || 'FaeeTest2026';
+const PASSWORD = process.env.FAEE_E2E_PASSWORD
+  || `Qa-${crypto.randomBytes(18).toString('base64url')}`;
 const AUTO_EMAIL = `qa-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@faee-testing.local`;
 const EMAIL = (process.env.FAEE_E2E_EMAIL || AUTO_EMAIL).toLowerCase();
 const STRICT_GATEWAY = process.env.FAEE_E2E_STRICT_GATEWAY === '1';

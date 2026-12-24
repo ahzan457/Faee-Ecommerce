@@ -11,6 +11,7 @@
           required: without STRIPE_WEBHOOK_SECRET the endpoint answers 503
           and never parses or trusts an unverified payload. A paid session
           is finalized idempotently: order → paid, stock −, cart cleared.
+          Expired or failed async-payment sessions release the pending order.
    GET  /api/payments/session-status?session_id=cs_…
         → called when Stripe redirects back to success.html. Retrieves the
           session server-to-server, verifies it belongs to the signed-in
@@ -350,11 +351,11 @@ const stripeWebhook = async (req, res) => {
         && session && session.payment_status === 'paid') {
       const order = await finalizePaidSession(session);
       console.log(`⌘ Stripe webhook: ${type} → order ${order && order.order_number} paid`);
-    } else if (type === 'checkout.session.expired' && session) {
+    } else if ((type === 'checkout.session.expired' || type === 'checkout.session.async_payment_failed') && session) {
       const orderId = await findOrderIdForSession(session);
       if (orderId) {
         await runRpc('cancel_stripe_pending_order', { p_order_id: orderId });
-        console.log(`⌘ Stripe webhook: session ${session.id} expired — pending order released`);
+        console.log(`⌘ Stripe webhook: ${type} for session ${session.id} — pending order released`);
       }
     }
   } catch (err) {

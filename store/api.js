@@ -30,7 +30,8 @@
      The API base resolves itself at runtime. An explicit page
      override is tried first, then the published active port
      (faee-port.json), then same-origin (when the storefront is
-     served by this Express app), then the remembered base and the
+     served by this Express app or the Vercel proxy), then the
+     remembered base, the canonical production backend, and the
      canonical 3001 pair. Only when all of those fail is the
      fallback port range probed. The first candidate that answers
      /api/health AND identifies itself as FAEE is remembered in
@@ -65,6 +66,15 @@
   }
 
   const SAME_ORIGIN = sameOriginBase();
+  const CANONICAL_PROD_BACKEND = 'https://faee-backend.vercel.app';
+  const PROD_BACKENDS = (() => {
+    try {
+      const host = String(window.location.hostname || '').toLowerCase();
+      const isProdStorefront = window.location.protocol === 'https:'
+        && (host === 'faee.vercel.app' || host === 'www.faee.vercel.app');
+      return isProdStorefront ? [CANONICAL_PROD_BACKEND] : [];
+    } catch { return []; }
+  })();
   const EXPLICIT_BASE = window.FAEE_API_BASE ? stripBase(window.FAEE_API_BASE) : null;
   const LOCAL_BACKEND = `http://localhost:${DEV_PORT}`;
   const TOKEN_KEY = 'faee_token';
@@ -136,6 +146,7 @@
   let candidateBases = dedupeBases([
     EXPLICIT_BASE,
     SAME_ORIGIN,
+    ...PROD_BACKENDS,
     STORED_BASE,
     ...SCAN_PORTS.flatMap(localBases),
   ]);
@@ -150,7 +161,7 @@
   let monitorTicks = 0;
 
   const cfg = {
-    base: EXPLICIT_BASE || STORED_BASE || LOCAL_BACKEND,
+    base: EXPLICIT_BASE || STORED_BASE || PROD_BACKENDS[0] || LOCAL_BACKEND,
     candidates: candidateBases,
     sameOrigin: SAME_ORIGIN,
     setBase(base) {
@@ -251,6 +262,7 @@
       EXPLICIT_BASE,
       ...portHintBases,
       SAME_ORIGIN,
+      ...PROD_BACKENDS,
       cfg.base,
       ...candidateBases,
     ]);
@@ -285,7 +297,7 @@
       if (same) return same;
     }
 
-    const canonical = await walk([STORED_BASE, ...localBases(DEV_PORT)]);
+    const canonical = await walk([STORED_BASE, ...PROD_BACKENDS, ...localBases(DEV_PORT)]);
     if (canonical) return canonical;
 
     if (!deep) return null;
@@ -392,7 +404,7 @@
              likely base so a stopped backend does not flood the console
              with failed requests to every candidate. */
           await ensurePortHint(true);
-          const quick = dedupeBases([portHintBases[0], cfg.base, LOCAL_BACKEND]);
+          const quick = dedupeBases([portHintBases[0], cfg.base, ...PROD_BACKENDS, LOCAL_BACKEND]);
           for (const candidate of quick) {
             if (await probeBase(candidate)) {
               rememberBase(candidate);

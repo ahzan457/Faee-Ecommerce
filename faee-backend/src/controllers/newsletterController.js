@@ -134,9 +134,9 @@ const subscribe = async (req, res) => {
   if (storeError) {
     console.warn(`⌘ FAEE Circle: database store failed for ${maskEmail(email)} (${storeError.code || storeError.message || storeError}) — captured by ${mail.providerName || 'email'} notification instead.`);
   } else if (mail.sent) {
-    console.log(`⌘ FAEE Circle: stored ${name} <${email}> ✓ · email sent via ${mail.providerName} ✓${mail.to ? ` → ${mail.to}` : ''}`);
+    console.log(`⌘ FAEE Circle: stored subscriber ${maskEmail(email)} ✓ · email sent via ${mail.providerName} ✓${mail.to ? ` → ${maskEmail(mail.to)}` : ''}`);
   } else {
-    console.log(`⌘ FAEE Circle: stored ${name} <${email}> in backend ✓ · email ${mail.status}${mail.providerName ? ` via ${mail.providerName}` : ''}`);
+    console.log(`⌘ FAEE Circle: stored subscriber ${maskEmail(email)} in backend ✓ · email ${mail.status}${mail.providerName ? ` via ${mail.providerName}` : ''}`);
   }
   if (mail.status === 'not_configured') logCircleMailPending(email, mail.reason || 'not configured');
 
