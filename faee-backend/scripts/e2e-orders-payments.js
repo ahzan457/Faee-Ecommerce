@@ -232,7 +232,8 @@ async function step3CodCheckout(pick) {
   if (!pick) { skip('COD placement', 'no product to buy'); return; }
 
   const expectedSub = Math.round(Number(pick.price) || 0);
-  const expectedFee = expectedSub >= 500 ? 0 : 20;
+  /* TEMP WEBHOOK VERIFICATION TEST: AED 1 below AED 500 (original was AED 20). */
+  const expectedFee = expectedSub >= 500 ? 0 : 1; /* restore 20 after test */
   const expectedTotal = expectedSub + expectedFee;
 
   /* a forged total_amount / amount ride along on purpose —
@@ -426,10 +427,11 @@ async function step5Stripe(pick) {
     `got amount ${body.amount} (${body.currency}) vs ${expectedMinor}`,
     `AED ${Math.round(amount / 100)}`);
 
-  const expectedFee = Math.round(Number(quoted.subtotal)) >= 500 ? 0 : 20;
+  /* TEMP WEBHOOK VERIFICATION TEST: AED 1 below AED 500 (original was AED 20). */
+  const expectedFee = Math.round(Number(quoted.subtotal)) >= 500 ? 0 : 1; /* restore 20 after test */
   assert(Number(quoted.total_amount) === Math.round(Number(quoted.subtotal)) + expectedFee
     && Number(quoted.shipping_fee) === expectedFee,
-    'quoted.subtotal + shipping fee (= 20 when < 500) reconciles with the total',
+    'quoted.subtotal + shipping fee (= 1 temp test / original 20 when < 500) reconciles with the total',
     JSON.stringify(quoted).slice(0, 90),
     `sub ${quoted.subtotal} + fee ${quoted.shipping_fee} = ${quoted.total_amount}`);
 }

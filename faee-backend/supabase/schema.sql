@@ -387,8 +387,9 @@ declare
 begin
   v_priced   := public.faee_price_lines(p_items, false);
   v_subtotal := (v_priced->>'subtotal')::numeric(10,2);
-  /* Complimentary shipping on FAEE orders of AED 500 or more */
-  v_fee      := case when v_subtotal >= 500 then 0 else 20 end;
+  /* Complimentary shipping on FAEE orders of AED 500 or more.
+     TEMP WEBHOOK VERIFICATION TEST: AED 1 below AED 500 (original was AED 20). */
+  v_fee      := case when v_subtotal >= 500 then 0 else 1 end; /* restore 20 after test */
   v_total    := v_subtotal + v_fee;
 
   return json_build_object(
@@ -445,7 +446,8 @@ begin
   v_priced       := public.faee_price_lines(p_items, true);
   v_lines        := v_priced->'lines';
   v_subtotal     := (v_priced->>'subtotal')::numeric(10,2);
-  v_fee          := case when v_subtotal >= 500 then 0 else 20 end;
+  /* TEMP WEBHOOK VERIFICATION TEST: AED 1 below AED 500 (original was AED 20). */
+  v_fee          := case when v_subtotal >= 500 then 0 else 1 end; /* restore 20 after test */
   v_total        := v_subtotal + v_fee;
   v_order_number := public.faee_generate_order_number();
 
@@ -541,7 +543,8 @@ begin
   v_priced       := public.faee_price_lines(p_items, true);
   v_lines        := v_priced->'lines';
   v_subtotal     := (v_priced->>'subtotal')::numeric(10,2);
-  v_fee          := case when v_subtotal >= 500 then 0 else 20 end;
+  /* TEMP WEBHOOK VERIFICATION TEST: AED 1 below AED 500 (original was AED 20). */
+  v_fee          := case when v_subtotal >= 500 then 0 else 1 end; /* restore 20 after test */
   v_total        := v_subtotal + v_fee;
   v_order_number := public.faee_generate_order_number();
 

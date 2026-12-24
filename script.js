@@ -365,12 +365,13 @@
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
   /* display-only delivery rule, mirrored from FAEE_API.bag —
-     the server re-prices everything at checkout */
+     the server re-prices everything at checkout.
+     TEMP WEBHOOK VERIFICATION TEST: AED 1 below AED 500 (original was AED 20). */
   const bagDeliveryFee = (subtotal) => {
     if (window.FAEE_API && window.FAEE_API.bag && window.FAEE_API.bag.shippingFee) {
       return Number(window.FAEE_API.bag.shippingFee(subtotal)) || 0;
     }
-    return subtotal >= 500 ? 0 : 20;
+    return subtotal >= 500 ? 0 : 1; /* restore 20 after test */
   };
 
   function ensureBagDrawer() {
@@ -399,7 +400,7 @@
             </div>
             <div class="bag-drawer-row">
               <span class="bag-drawer-row-label">DELIVERY</span>
-              <em id="bagDrawerDelivery" class="bag-drawer-delivery">AED 20</em>
+              <em id="bagDrawerDelivery" class="bag-drawer-delivery">AED 1</em>
             </div>
             <div class="bag-drawer-row is-grand">
               <span class="bag-drawer-row-label">TOTAL</span>

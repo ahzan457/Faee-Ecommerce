@@ -72,6 +72,9 @@ function buildLineItems(lines, shippingFee) {
     },
   }));
 
+  /* TEMP WEBHOOK VERIFICATION TEST: DB sends shipping_fee = 1 below AED 500
+     (100 fils, whole AED) and 0 at AED 500+ (original fee was AED 20).
+     Complimentary orders (fee <= 0) must NOT carry a Delivery line item. */
   const fee = toMinorUnits(shippingFee);
   if (Number.isSafeInteger(fee) && fee > 0) {
     items.push({

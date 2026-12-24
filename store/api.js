@@ -1154,9 +1154,11 @@
     subtotal() {
       return bag.list().reduce((n, it) => n + bagLineTotal(it), 0);
     },
-    /* AED shipping rule mirrored from create_cod_order / quote_order */
+    /* AED shipping rule mirrored from create_cod_order / quote_order.
+       TEMP WEBHOOK VERIFICATION TEST: AED 1 below AED 500.
+       Original production fee was AED 20 — restore `: 1` to `: 20` after testing. */
     shippingFee(subtotal) {
-      return (Math.round(Number(subtotal) || 0) >= 500) ? 0 : 20;
+      return (Math.round(Number(subtotal) || 0) >= 500) ? 0 : 1; /* restore 20 after test */
     },
     /* Try to resolve any unlinked bag lines against a live catalogue.
        Matching priority: existing product_id (kept) -> exact sku -> unique
