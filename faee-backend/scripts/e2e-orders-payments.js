@@ -232,7 +232,7 @@ async function step3CodCheckout(pick) {
   if (!pick) { skip('COD placement', 'no product to buy'); return; }
 
   const expectedSub = Number(pick.price);
-  const expectedFee = expectedSub >= 500 ? 0 : 40;
+  const expectedFee = expectedSub >= 500 ? 0 : 20;
   const expectedTotal = +(expectedSub + expectedFee).toFixed(2);
 
   /* a forged total_amount / amount ride along on purpose —
@@ -426,10 +426,10 @@ async function step5Stripe(pick) {
     `got amount ${body.amount} (${body.currency}) vs ${expectedMinor}`,
     `AED ${(amount / 100).toFixed(2)}`);
 
-  const expectedFee = Number(quoted.subtotal) >= 500 ? 0 : 40;
+  const expectedFee = Number(quoted.subtotal) >= 500 ? 0 : 20;
   assert(Math.abs(Number(quoted.total_amount) - (Number(quoted.subtotal) + expectedFee)) < 0.005
     && Number(quoted.shipping_fee) === expectedFee,
-    'quoted.subtotal + shipping fee (= 40 when < 500) reconciles with the total',
+    'quoted.subtotal + shipping fee (= 20 when < 500) reconciles with the total',
     JSON.stringify(quoted).slice(0, 90),
     `sub ${quoted.subtotal} + fee ${quoted.shipping_fee} = ${quoted.total_amount}`);
 }

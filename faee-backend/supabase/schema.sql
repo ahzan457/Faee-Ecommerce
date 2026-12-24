@@ -375,7 +375,7 @@ begin
   v_priced   := public.faee_price_lines(p_items, false);
   v_subtotal := (v_priced->>'subtotal')::numeric(10,2);
   /* Complimentary shipping on FAEE orders of AED 500 or more */
-  v_fee      := case when v_subtotal >= 500.00 then 0.00 else 40.00 end;
+  v_fee      := case when v_subtotal >= 500.00 then 0.00 else 20.00 end;
 
   return json_build_object(
     'lines',         v_priced->'lines',
@@ -430,7 +430,7 @@ begin
   v_priced       := public.faee_price_lines(p_items, true);
   v_lines        := v_priced->'lines';
   v_subtotal     := (v_priced->>'subtotal')::numeric(10,2);
-  v_fee          := case when v_subtotal >= 500.00 then 0.00 else 40.00 end;
+  v_fee          := case when v_subtotal >= 500.00 then 0.00 else 20.00 end;
   v_order_number := public.faee_generate_order_number();
 
   insert into public.orders (
@@ -524,7 +524,7 @@ begin
   v_priced       := public.faee_price_lines(p_items, true);
   v_lines        := v_priced->'lines';
   v_subtotal     := (v_priced->>'subtotal')::numeric(10,2);
-  v_fee          := case when v_subtotal >= 500.00 then 0.00 else 40.00 end;
+  v_fee          := case when v_subtotal >= 500.00 then 0.00 else 20.00 end;
   v_order_number := public.faee_generate_order_number();
 
   insert into public.orders (

@@ -1135,7 +1135,7 @@
     },
     /* AED shipping rule mirrored from create_cod_order / quote_order */
     shippingFee(subtotal) {
-      return (Number(subtotal) >= 500) ? 0 : 40;
+      return (Number(subtotal) >= 500) ? 0 : 20;
     },
     /* Try to resolve any unlinked bag lines against a live catalogue.
        Matching priority: existing product_id (kept) -> exact sku -> unique

@@ -246,7 +246,7 @@ begin
 
   ---------------------------------------------------------------- totals
   /* Complimentary shipping on FAEE orders of AED 500 or more */
-  v_shipping_fee := case when v_subtotal >= 500.00 then 0.00 else 40.00 end;
+  v_shipping_fee := case when v_subtotal >= 500.00 then 0.00 else 20.00 end;
 
   insert into public.orders (
     user_id, status, subtotal, shipping_fee, total, currency,

@@ -366,7 +366,7 @@
     if (window.FAEE_API && window.FAEE_API.bag && window.FAEE_API.bag.shippingFee) {
       return Number(window.FAEE_API.bag.shippingFee(subtotal)) || 0;
     }
-    return subtotal >= 500 ? 0 : 40;
+    return subtotal >= 500 ? 0 : 20;
   };
 
   function ensureBagDrawer() {
@@ -395,7 +395,7 @@
             </div>
             <div class="bag-drawer-row">
               <span class="bag-drawer-row-label">DELIVERY</span>
-              <em id="bagDrawerDelivery" class="bag-drawer-delivery">AED 40</em>
+              <em id="bagDrawerDelivery" class="bag-drawer-delivery">AED 20</em>
             </div>
             <div class="bag-drawer-row is-grand">
               <span class="bag-drawer-row-label">TOTAL</span>
