@@ -371,7 +371,7 @@
     if (window.FAEE_API && window.FAEE_API.bag && window.FAEE_API.bag.shippingFee) {
       return Number(window.FAEE_API.bag.shippingFee(subtotal)) || 0;
     }
-    return subtotal >= 500 ? 0 : 1; /* restore 20 after test */
+    return wholeAed(subtotal) >= 500 ? 0 : 1; /* restore 20 after test */
   };
 
   function ensureBagDrawer() {
@@ -3208,6 +3208,7 @@
   const coQtyPlus = document.getElementById('coQtyPlus');
   const coSubtotal = document.getElementById('coSubtotal');
   const coSubtotalRow = document.getElementById('coSubtotalRow');
+  const coDelivery = document.getElementById('coDelivery');
   const coTotal = document.getElementById('coTotal');
   const coPayButton = document.getElementById('coPayButton');
   const coFieldName = document.getElementById('coFieldName');
@@ -3252,12 +3253,18 @@
   }
 
   function coSyncTotals() {
-    const subtotal = co.price * co.qty;
+    const subtotal = wholeAed(co.price * co.qty);
+    const fee = bagDeliveryFee(subtotal);
+    const total = subtotal + fee;
     if (coQtyValue) coQtyValue.textContent = String(co.qty);
     if (coSubtotal) coSubtotal.textContent = coMoney(subtotal);
     if (coSubtotalRow) coSubtotalRow.textContent = coMoney(subtotal);
-    if (coTotal) coTotal.textContent = coMoney(subtotal);
-    if (coPayButton) coPayButton.textContent = `PLACE ORDER — ${coMoney(subtotal)}`;
+    if (coDelivery) {
+      coDelivery.textContent = fee === 0 ? 'COMPLIMENTARY' : coMoney(fee);
+      coDelivery.classList.toggle('co-free', fee === 0);
+    }
+    if (coTotal) coTotal.textContent = coMoney(total);
+    if (coPayButton) coPayButton.textContent = `PLACE ORDER — ${coMoney(total)}`;
     if (co.name) setWhatsAppProduct({ name: co.name, size: co.size, qty: co.qty });
   }
 
