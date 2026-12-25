@@ -16,3 +16,8 @@ faee-backend/data/
 
 .vercel
 .env*
+*.mp4
+*.mov
+*.webm
+*.avi
+*.mkv

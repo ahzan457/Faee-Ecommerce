@@ -525,12 +525,12 @@
 
 .ni-footer-logo {
   margin: 0;
-  font-family: var(--ni-serif);
-  font-size: 1.9rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  line-height: 1;
-  color: var(--ni-beige);
+  width: 48px;
+  height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  object-fit: contain;
+  object-position: center;
 }
 
 .ni-footer-tag {

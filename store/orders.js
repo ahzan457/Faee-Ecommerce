@@ -599,13 +599,13 @@
     const image = imageFor(item, maps);
     const name = text(item && (item.product_name || item.name || item.productName), 'FAEE piece');
     if (!image) {
-      return '<div class="od-thumb is-empty" role="img" aria-label="FAEE product image placeholder"><span class="od-thumb-mark">FAEE</span></div>';
+      return '<div class="od-thumb is-empty" role="img" aria-label="FAEE product image placeholder"><img class="od-thumb-mark" src="./Logo/logo-circle-256.png" srcset="./Logo/logo-circle-256.png 1x, ./Logo/logo-circle-512.png 2x" onerror="this.onerror=null;this.removeAttribute(&quot;srcset&quot;);this.src=&quot;./Logo/Logo1.jpg&quot;" alt="FAEE" /></div>';
     }
     return `
       <div class="od-thumb">
         <img src="${esc(image)}" alt="${esc(name)}" loading="lazy"
           onerror="this.parentElement.classList.add('is-empty'); this.remove();" />
-        <span class="od-thumb-mark">FAEE</span>
+        <img class="od-thumb-mark" src="./Logo/logo-circle-256.png" srcset="./Logo/logo-circle-256.png 1x, ./Logo/logo-circle-512.png 2x" onerror="this.onerror=null;this.removeAttribute(&quot;srcset&quot;);this.src=&quot;./Logo/Logo1.jpg&quot;" alt="FAEE" />
       </div>`;
   }
 

@@ -11,7 +11,7 @@ window.FAEE_JOURNAL = {
     {
       name: 'Cordsets',
       href: 'collections.html?cat=CORDSETS',
-      image: './Collections/Name/cordsetcollection.jpg',
+      image: './Categories/cordset.jpg.jpeg',
       alt: 'Edit from the FAEE Cordsets collection'
     },
     {
@@ -35,19 +35,19 @@ window.FAEE_JOURNAL = {
     {
       name: 'Accessories',
       href: 'collections.html?cat=ACCESSORIES',
-      image: './Collections/Name/accessoriescollection.jpg',
+      image: './Categories/accessories.jpg.jpeg',
       alt: 'Edit from the FAEE Accessories collection'
     },
     {
       name: 'Kids',
       href: 'collections.html?cat=KIDS',
-      image: './Collections/Name/kidscollection.jpg',
+      image: './Categories/kids.jpg.jpeg',
       alt: 'Edit from the FAEE Kids collection'
     },
     {
       name: 'Kaftan',
       href: 'collections.html?cat=KAFTAN',
-      image: './Collections/Name/kaftancollection.jpg',
+      image: './Categories/kaftan.jpg.jpeg',
       alt: 'Edit from the FAEE Kaftan collection'
     },
     {

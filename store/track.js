@@ -243,7 +243,7 @@
     if (rItems) {
       rItems.innerHTML = list.map((it) => `
         <div class="tk-item">
-          <img src="${esc(it.image_url || './Categories/kaftan.jpg')}" alt="" onerror="this.style.visibility='hidden'"/>
+          <img src="${esc(it.image_url || './Categories/kaftan.jpg.jpeg')}" alt="" onerror="this.style.visibility='hidden'"/>
           <div>
             <div class="tk-item-name">${esc(it.product_name)}</div>
             <p class="tk-item-qty">Qty ${esc(it.quantity)}${it.size ? ` · Size ${esc(it.size)}` : ''}</p>

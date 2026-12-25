@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>audit</title>
+<style>html,body{margin:0;background:#888}iframe{border:0;display:block;background:#fff}</style>
+</head><body>
+<iframe id="f"></iframe>
+<pre id="out" style="display:none"></pre>
+<script>
+const q = new URLSearchParams(location.search);
+const page = q.get('page') || 'index.html';
+const w = +(q.get('w') || 375), h = +(q.get('h') || 812);
+const setup = q.get('setup') || '';
+const full = q.get('full') === '1';
+const delay = +(q.get('delay') || 1700);
+const scrollSel = q.get('scroll') || '';
+const seed = q.get('seed') || '';
+const f = document.getElementById('f');
+window.__seedError = null;
+if (seed) {
+  try { localStorage.clear(); (0, eval)(decodeURIComponent(seed)); } catch (e) { window.__seedError = String(e && e.stack || e); }
+}
+f.width = w; f.height = h; f.src = '/' + page;
+window.__result = null;
+const norm = s => s.replace(/:nth\(\d+\)/g, '');
+function resolvePath(el, root) {
+  const parts = []; let e = el;
+  while (e && e.nodeType === 1 && e !== root && parts.length < 5) {
+    let s = e.tagName.toLowerCase();
+    if (e.id) { parts.unshift(s + '#' + e.id); break; }
+    if (e.classList.length) s += '.' + [...e.classList].slice(0,2).join('.');
+    const p = e.parentElement;
+    if (p) { const sib = [...p.children].filter(c => c.tagName === e.tagName); if (sib.length > 1) s += ':nth(' + (sib.indexOf(e)+1) + ')'; }
+    parts.unshift(s); e = e.parentElement;
+  }
+  return parts.join(' > ');
+}
+f.addEventListener('load', async () => {
+  const win = f.contentWindow, doc = f.contentDocument;
+  try {
+    const st = doc.createElement('style'); st.id = '__audit_hidebars';
+    st.textContent = 'html{scrollbar-width:none!important}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}';
+    doc.head.appendChild(st);
+  } catch(e) {}
+  await new Promise(r => setTimeout(r, delay));
+  try {
+    if (setup) { await (new win.Function('return (async()=>{' + setup + '})()'))(); await new Promise(r => setTimeout(r, 700)); }
+  } catch (e) { window.__setupError = String(e && e.stack || e); }
+  try {
+    if (scrollSel) { const t = doc.querySelector(scrollSel); if (t) t.scrollIntoView({block: 'start'}); await new Promise(r => setTimeout(r, 250)); }
+  } catch(e) {}
+  const iw = win.innerWidth, ih = win.innerHeight;
+  const de = doc.documentElement, body = doc.body;
+  const vis = (el) => { const cs = win.getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && +cs.opacity > 0.01 && r.width > 0.5 && r.height > 0.5; };
+  const over = [], overUnclipped = [];
+  doc.querySelectorAll('body *').forEach(el => {
+    if (!vis(el)) return;
+    const cs = win.getComputedStyle(el); const r = el.getBoundingClientRect();
+    if (r.right > iw + 1 || r.left < -1) {
+      let clipped = false, p = el.parentElement;
+      while (p && p !== body) { const pcs = win.getComputedStyle(p); const ox = pcs.overflowX; if (ox === 'hidden' || ox === 'clip' || ox === 'auto' || ox === 'scroll') { clipped = true; break; } p = p.parentElement; }
+      const item = { sel: resolvePath(el, body), left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), clipped, pos: cs.position, txt: (el.textContent||'').trim().slice(0,40) };
+      over.push(item); if (!clipped) overUnclipped.push(item);
+    }
+  });
+  over.sort((a,b) => (b.right - iw) - (a.right - iw));
+  overUnclipped.sort((a,b) => (b.right - iw) - (a.right - iw));
+  const tiny = {}; const tinyAgg = {};
+  doc.querySelectorAll('body *').forEach(el => {
+    if (!vis(el)) return;
+    const hasText = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim().length > 1);
+    if (!hasText) return;
+    const cs = win.getComputedStyle(el); const fs = Math.round(parseFloat(cs.fontSize)*10)/10;
+    if (fs < 11) {
+      const k = fs + 'px'; tiny[k] = (tiny[k]||0)+1;
+      const sel = norm(resolvePath(el, body)); const kk = k + ' | ' + sel + ' | ' + (el.textContent||'').trim().slice(0,28);
+      tinyAgg[kk] = (tinyAgg[kk]||0)+1;
+    }
+  });
+  const taps = [], tapAgg = {};
+  doc.querySelectorAll('a,button,summary,input,select,textarea,[role="button"],[onclick]').forEach(el => {
+    if (!vis(el)) return; const r = el.getBoundingClientRect(); const cs = win.getComputedStyle(el);
+    if (r.width < 44 || r.height < 44) {
+      const item = { sel: resolvePath(el, body), w: Math.round(r.width), h: Math.round(r.height), font: cs.fontSize, txt: ((el.innerText||el.value||el.getAttribute('aria-label')||'')).trim().replace(/\s+/g,' ').slice(0,24) };
+      taps.push(item);
+      const kk = norm(item.sel) + ' | ' + item.w + 'x' + item.h + ' | ' + item.txt; tapAgg[kk] = (tapAgg[kk]||0)+1;
+    }
+  });
+  const fixed = [];
+  doc.querySelectorAll('body *').forEach(el => { if (!vis(el)) return; const cs = win.getComputedStyle(el); if (cs.position === 'fixed' || cs.position === 'sticky') { const r = el.getBoundingClientRect(); fixed.push({ sel: resolvePath(el, body), pos: cs.position, top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), h: Math.round(r.height), z: cs.zIndex }); } });
+  const sections = [];
+  doc.querySelectorAll('main, section, footer, header, .pl, .hero, .bs, .st-main, .st-card, .bag-drawer-panel').forEach(el => { if (!vis(el)) return; const r = el.getBoundingClientRect(); const cs = win.getComputedStyle(el); sections.push({ sel: norm(resolvePath(el, body)), top: Math.round(r.top + win.scrollY), h: Math.round(r.height), w: Math.round(r.width), sw: el.scrollWidth, cw: el.clientWidth, ox: cs.overflowX }); });
+  const bodyRect = body.getBoundingClientRect();
+  const fixedOverlaps = [];
+  const fixedEls = [...doc.querySelectorAll('body *')].filter(el => { if (!vis(el)) return false; const cs = win.getComputedStyle(el); return (cs.position === 'fixed' || cs.position === 'sticky'); });
+  doc.querySelectorAll('input,textarea,select,button.st-cta,.st-cta,.place-order,#placeOrderBtn').forEach(inp => {
+    if (!vis(inp)) return; const r = inp.getBoundingClientRect(); if (r.bottom < 0 || r.top > ih) return;
+    fixedEls.forEach(fe => { if (fe.contains(inp) || inp.contains(fe)) return; const fr = fe.getBoundingClientRect(); if (fr.height === 0 || fr.width === 0) return; const ox = Math.max(0, Math.min(r.right, fr.right) - Math.max(r.left, fr.left)); const oy = Math.max(0, Math.min(r.bottom, fr.bottom) - Math.max(r.top, fr.top)); if (ox > 2 && oy > 2) fixedOverlaps.push({ input: norm(resolvePath(inp, body)), fixed: norm(resolvePath(fe, body)), oy: Math.round(oy) }); });
+  });
+  const overflowY = de.scrollWidth - de.clientWidth;
+  const result = {
+    page, w: iw, h: ih, docClientW: de.clientWidth, docClientH: de.clientHeight,
+    docScrollW: de.scrollWidth, bodyScrollW: body.scrollWidth, pageOverflowX: Math.max(0, overflowY, body.scrollWidth - iw),
+    scrollH: de.scrollHeight,
+    overUnclippedCount: overUnclipped.length, overUnclipped: overUnclipped.slice(0, 30),
+    overClippedCount: over.filter(o=>o.clipped).length,
+    tinyFonts: tiny, tinyAgg: tinyAgg,
+    tapCount: taps.length, tapAgg: tapAgg,
+    fixed: fixed.slice(0, 30), fixedOverlaps: fixedOverlaps.slice(0,20), sections: sections.slice(0, 40),
+    setupError: window.__setupError || null
+  };
+  if (full) { f.height = de.scrollHeight; f.style.height = de.scrollHeight + 'px'; }
+  window.__result = result;
+  document.getElementById('out').textContent = JSON.stringify(result, null, 1);
+  document.title = 'AUDIT_DONE_' + page + '_' + w + '_' + (q.get('tag')||'');
+});
+</script>
+</body></html>

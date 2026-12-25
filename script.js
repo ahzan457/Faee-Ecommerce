@@ -385,7 +385,7 @@
       <aside class="bag-drawer-panel" role="dialog" aria-modal="true" aria-label="Your FAEE bag">
         <div class="bag-drawer-head">
           <div class="bag-drawer-heading">
-            <p class="bag-drawer-kicker">FAEE</p>
+            <img class="bag-drawer-kicker site-logo" src="./Logo/logo-circle-256.png" srcset="./Logo/logo-circle-256.png 1x, ./Logo/logo-circle-512.png 2x" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./Logo/Logo1.jpg'" alt="FAEE" />
             <h2 class="bag-drawer-title">YOUR BAG</h2>
             <p class="bag-drawer-count"><span id="bagDrawerCount">0</span> <span id="bagDrawerCountUnit">PIECES</span></p>
           </div>
@@ -484,7 +484,7 @@
       const title = bagAttr(item.display || item.name);
       const line = `
         <article class="bag-drawer-item${item.product_id ? '' : ' is-unlinked'}">
-          <img class="bag-drawer-thumb" src="${bagAttr(item.image || './Categories/kaftan.jpg')}"
+          <img class="bag-drawer-thumb" src="${bagAttr(item.image || './Categories/kaftan.jpg.jpeg')}"
                alt="" onerror="this.style.visibility='hidden'" />
           <div class="bag-drawer-info">
             <h3 class="bag-drawer-name">${title}</h3>
@@ -1101,12 +1101,12 @@
       subtitle: 'Grace in every drape.',
       desc: 'Experience the beauty of flowy elegance with our exquisite Kaftan collection.',
       cta: 'EXPLORE KAFTAN', alt: 'Luxury kaftan model in flowing drapes',
-      imgs: ['./Collections/kaftanhero.jpg', './Categories/kaftan.jpg'],
+      imgs: ['./Collections/kaftanhero.jpg', './Categories/kaftan.jpg.jpeg'],
       subs: [
-        { name: 'Kaftan Tops',    imgs: ['./Products/Kaftan/Kaftan Tops/kaftantops (1).jpeg', './Categories/kaftan.jpg'] },
-        { name: 'Kaftan Cordset', imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (1).jpg', './Categories/kaftan.jpg'] },
-        { name: 'Kaftan Nighties', imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (1).jpeg', './Categories/kaftan.jpg'] },
-        { name: 'Kaftan Shirt',   imgs: ['./Products/Kaftan/Kaftan Shirts/kaftanshirts (1).jpeg', './Collections/Name/kaftancollection.jpg'] }
+        { name: 'Kaftan Tops',    imgs: ['./Products/Kaftan/Kaftan Tops/kaftantops (1).jpeg', './Categories/kaftan.jpg.jpeg'] },
+        { name: 'Kaftan Cordset', imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (1).jpg', './Categories/kaftan.jpg.jpeg'] },
+        { name: 'Kaftan Nighties', imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (1).jpeg', './Categories/kaftan.jpg.jpeg'] },
+        { name: 'Kaftan Shirt',   imgs: ['./Products/Kaftan/Kaftan Shirts/kaftanshirts (1).jpeg', './Categories/kaftan.jpg.jpeg'] }
       ]
     },
     {
@@ -1127,10 +1127,10 @@
       subtitle: 'Effortless style, unmatched comfort.',
       desc: 'Discover modern chic and versatile cordsets tailored for every occasion.',
       cta: 'EXPLORE CORDSETS', alt: 'Luxury cordset model in tailored two-piece styling',
-      imgs: ['./Collections/cordsethero.jpg', './Categories/cordset.jpg'],
+      imgs: ['./Collections/cordsethero.jpg', './Categories/cordset.jpg.jpeg'],
       subs: [
         { name: 'Premium Cordset', imgs: ['./Products/Cordset/cordset (1).jpg', './Products/Cordset/cordset (2).jpg', './Products/Cordset/cordset (3).jpg', './Products/Cordset/cordset (4).jpg'] },
-        { name: 'Long Sleeve Cordset', imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (1).jpeg', './Products/Cordset/Long Sleeve Cordset/sleevecordset (2).jpeg', './Categories/cordset.jpg'] }
+        { name: 'Long Sleeve Cordset', imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (1).jpeg', './Products/Cordset/Long Sleeve Cordset/sleevecordset (2).jpeg', './Categories/cordset.jpg.jpeg'] }
       ]
     },
     {
@@ -1177,10 +1177,10 @@
       subtitle: 'The finishing touch.',
       desc: 'Elevate your everyday ensemble with delicate luxury details.',
       cta: 'EXPLORE ACCESSORIES', alt: 'Curated luxury accessories flat lay',
-      imgs: ['./Categories/accessories.jpg', './Collections/Name/accessoriescollection.jpg'],
+      imgs: ['./Categories/accessories.jpg.jpeg', './Categories/accessories.jpg.jpeg'],
       subs: [
-        { name: 'Sleeve Covers',      imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (1).jpeg', './Categories/accessories.jpg'] },
-        { name: 'Other Accessories',  imgs: ['./Products/Accessories/Other Accessories/otheraccessories (1).jpeg', './Collections/Name/accessoriescollection.jpg'] }
+        { name: 'Sleeve Covers',      imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (1).jpeg', './Categories/accessories.jpg.jpeg'] },
+        { name: 'Other Accessories',  imgs: ['./Products/Accessories/Other Accessories/otheraccessories (1).jpeg', './Categories/accessories.jpg.jpeg'] }
       ]
     },
     {
@@ -1188,10 +1188,10 @@
       subtitle: 'Little royalty.',
       desc: 'Adorable traditional and modern wear for your little ones.',
       cta: 'EXPLORE KIDS', alt: 'Children in elegant traditional and modern wear',
-      imgs: ['./Collections/kidshero.jpg', './Categories/kids.jpg'],
+      imgs: ['./Collections/kidshero.jpg', './Categories/kids.jpg.jpeg'],
       subs: [
-        { name: 'Pattupaavada', imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (1).jpeg', './Categories/kids.jpg'] },
-        { name: 'Frocks',       imgs: ['./Products/Kids/Frocks/kidsfrocks (1).jpeg', './Categories/kids.jpg'] }
+        { name: 'Pattupaavada', imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (1).jpeg', './Categories/kids.jpg.jpeg'] },
+        { name: 'Frocks',       imgs: ['./Products/Kids/Frocks/kidsfrocks (1).jpeg', './Categories/kids.jpg.jpeg'] }
         /* 'Kids Sets' retired — its only piece (Petit Prince Set) was
            a mock listing; the sub had nothing real to stock. */
       ]
@@ -1414,7 +1414,7 @@
       fabric: 'Rayon Cotton',
       sizeLabel: 'Free Size (Elastic Waist 38-39", Top Length 32")',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves',
-      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (1).jpg', './Categories/kaftan.jpg']
+      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (1).jpg', './Categories/kaftan.jpg.jpeg']
     },
     {
       name: 'Lagoon Palm Kaftan Cordset', price: 35, sub: 'Kaftan Cordset', flag: '',
@@ -1422,7 +1422,7 @@
       fabric: 'Rayon Cotton',
       sizeLabel: 'Free Size (Elastic Waist 38-39", Top Length 32")',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves',
-      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (2).jpg', './Categories/kaftan.jpg']
+      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (2).jpg', './Categories/kaftan.jpg.jpeg']
     },
     {
       name: 'Azure Diamond Kaftan Cordset', price: 35, sub: 'Kaftan Cordset', flag: 'NEW',
@@ -1430,7 +1430,7 @@
       fabric: 'Rayon Cotton',
       sizeLabel: 'Free Size (Elastic Waist 38-39", Top Length 32")',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves',
-      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (3).jpg', './Categories/kaftan.jpg']
+      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (3).jpg', './Categories/kaftan.jpg.jpeg']
     },
     {
       name: 'Scarlet Leaf Kaftan Cordset', price: 35, sub: 'Kaftan Cordset', flag: '',
@@ -1438,7 +1438,7 @@
       fabric: 'Rayon Cotton',
       sizeLabel: 'Free Size (Elastic Waist 38-39", Top Length 32")',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves',
-      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (4).jpg', './Categories/kaftan.jpg']
+      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (4).jpg', './Categories/kaftan.jpg.jpeg']
     },
     {
       name: 'Golden Cherry Kaftan Cordset', price: 35, sub: 'Kaftan Cordset', flag: '',
@@ -1446,7 +1446,7 @@
       fabric: 'Rayon Cotton',
       sizeLabel: 'Free Size (Elastic Waist 38-39", Top Length 32")',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves',
-      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (5).jpg', './Categories/kaftan.jpg']
+      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (5).jpg', './Categories/kaftan.jpg.jpeg']
     },
     {
       name: 'Rosewood Bloom Kaftan Cordset', price: 35, sub: 'Kaftan Cordset', flag: 'LIMITED',
@@ -1454,7 +1454,7 @@
       fabric: 'Rayon Cotton',
       sizeLabel: 'Free Size (Elastic Waist 38-39", Top Length 32")',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves',
-      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (6).jpg', './Categories/kaftan.jpg']
+      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (6).jpg', './Categories/kaftan.jpg.jpeg']
     },
     {
       name: 'Amber Lily Kaftan Cordset', price: 35, sub: 'Kaftan Cordset', flag: '',
@@ -1462,7 +1462,7 @@
       fabric: 'Rayon Cotton',
       sizeLabel: 'Free Size (Elastic Waist 38-39", Top Length 32")',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves',
-      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (7).jpg', './Categories/kaftan.jpg']
+      imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (7).jpg', './Categories/kaftan.jpg.jpeg']
     },
     /* --- KAFTAN NIGHTIES · rayon-cotton loungewear edit, 8 prints ---
        AED 25 each · feeding-friendly invisible zipper, half sleeves.
@@ -2013,7 +2013,7 @@
       fabric: 'Poly Linen',
       fabricLabel: 'Material',
       features: 'Two-piece co-ord, relaxed lapel shirt, matching trousers',
-      imgs: ['./Products/Cordset/cordset (1).jpg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/cordset (1).jpg', './Categories/cordset.jpg.jpeg']
     },
     {
       name: 'Ruby Regale Cordset', price: 55, sub: 'Premium Cordset', flag: 'BEST SELLER',
@@ -2022,7 +2022,7 @@
       fabric: 'Poly Linen',
       fabricLabel: 'Material',
       features: 'Two-piece co-ord, relaxed lapel shirt, matching trousers',
-      imgs: ['./Products/Cordset/cordset (2).jpg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/cordset (2).jpg', './Categories/cordset.jpg.jpeg']
     },
     {
       name: 'Lilac Velvet Cordset', price: 55, sub: 'Premium Cordset', flag: 'NEW',
@@ -2031,7 +2031,7 @@
       fabric: 'Poly Linen',
       fabricLabel: 'Material',
       features: 'Two-piece co-ord, relaxed lapel shirt, matching trousers',
-      imgs: ['./Products/Cordset/cordset (3).jpg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/cordset (3).jpg', './Categories/cordset.jpg.jpeg']
     },
     {
       name: 'Rose Poème Cordset', price: 55, sub: 'Premium Cordset', flag: 'LIMITED',
@@ -2040,7 +2040,7 @@
       fabric: 'Poly Linen',
       fabricLabel: 'Material',
       features: 'Two-piece co-ord, relaxed lapel shirt, matching trousers',
-      imgs: ['./Products/Cordset/cordset (4).jpg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/cordset (4).jpg', './Categories/cordset.jpg.jpeg']
     },
     /* --- LONG SLEEVE CORDSET · second Cordsets sub, 5 cuff-sleeve
        co-ord sets --- Supplier-locked SKUs CS001-CS005, EXACT
@@ -2058,35 +2058,35 @@
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
-      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (1).jpeg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (1).jpeg', './Categories/cordset.jpg.jpeg']
     },
     {
       name: 'Olive Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Long Sleeve Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
-      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (2).jpeg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (2).jpeg', './Categories/cordset.jpg.jpeg']
     },
     {
       name: 'Brown Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Long Sleeve Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
-      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (3).jpeg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (3).jpeg', './Categories/cordset.jpg.jpeg']
     },
     {
       name: 'Blue Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Long Sleeve Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
-      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (5).jpeg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (5).jpeg', './Categories/cordset.jpg.jpeg']
     },
     {
       name: 'Pink Cuff Sleeve Long Co-ord Set', price: 55, sub: 'Long Sleeve Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
-      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (4).jpeg', './Categories/cordset.jpg']
+      imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (4).jpeg', './Categories/cordset.jpg.jpeg']
     },
     /* --- PAYJAMS / NIGHTY / ROBES PLACEHOLDERS RETIRED ---
        The unsplash mock listings (Cloud Cotton Payjams AED 2699,
@@ -2468,15 +2468,15 @@
          TC009 Peacock        <- otheraccessories (9).jpeg
        All AED 10, Jersey Cotton · grid face = name + material + price
        only · SKU and full-screen image zoom live in the modal. */
-    { name: 'MOJA Mocha Brown Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (1).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
-    { name: 'MOJA Oak Brown Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (2).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
-    { name: 'MOJA Antique Brown Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (3).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
-    { name: 'MOJA Beige Cream Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (4).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
-    { name: 'MOJA Dusty Brown Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (5).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
-    { name: 'MOJA Opera Mauve Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (6).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
-    { name: 'MOJA Rouge Pink Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (7).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
-    { name: 'MOJA Baby Pink Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (8).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
-    { name: 'MOJA Peacock Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (9).jpeg', './Collections/Name/accessoriescollection.jpg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Mocha Brown Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (1).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Oak Brown Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (2).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Antique Brown Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (3).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Beige Cream Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (4).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Dusty Brown Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (5).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Opera Mauve Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (6).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Rouge Pink Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (7).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Baby Pink Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (8).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
+    { name: 'MOJA Peacock Tie Back Cap', price: 10, sub: 'Other Accessories', flag: '', fabric: 'Jersey Cotton', fabricLabel: 'Material', imgs: ['./Products/Accessories/Other Accessories/otheraccessories (9).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.' },
     /* --- SLEEVE COVERS · rehired sub, 3-piece edit, free size ---
        Supplier-locked SKUs SS001-SS003, sequential name-to-file
        mapping 1:1 (never re-order the array):
@@ -2488,9 +2488,9 @@
        NOTE: the on-disk supplier files are "sleevecovers (n).jpeg"
        (without the "tc") — the exact disk names win over the sheet's
        "sleevetcovers" spelling. */
-    { name: 'Cream Shoulder Sleeve Inner', price: 10, sub: 'Sleeve Covers', flag: '', sizeLabel: 'Free Size', showFaceSize: true, imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (1).jpeg', './Categories/accessories.jpg'], desc: 'A discreet shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.' },
-    { name: 'Pure White Shoulder Sleeve Inner', price: 10, sub: 'Sleeve Covers', flag: '', sizeLabel: 'Free Size', showFaceSize: true, imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (2).jpeg', './Categories/accessories.jpg'], desc: 'A pure white shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.' },
-    { name: 'Nude Skin Shoulder Sleeve Inner', price: 10, sub: 'Sleeve Covers', flag: '', sizeLabel: 'Free Size', showFaceSize: true, imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (3).jpeg', './Categories/accessories.jpg'], desc: 'A nude skin-tone shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.' },
+    { name: 'Cream Shoulder Sleeve Inner', price: 10, sub: 'Sleeve Covers', flag: '', sizeLabel: 'Free Size', showFaceSize: true, imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (1).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'A discreet shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.' },
+    { name: 'Pure White Shoulder Sleeve Inner', price: 10, sub: 'Sleeve Covers', flag: '', sizeLabel: 'Free Size', showFaceSize: true, imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (2).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'A pure white shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.' },
+    { name: 'Nude Skin Shoulder Sleeve Inner', price: 10, sub: 'Sleeve Covers', flag: '', sizeLabel: 'Free Size', showFaceSize: true, imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (3).jpeg', './Categories/accessories.jpg.jpeg'], desc: 'A nude skin-tone shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.' },
     /* Sunrise Pattupaavada (AED 2600 placeholder over the generic
        kidscollection image) retired — the real supplier-locked
        PP001-PP008 Pattu Pavada series below now stocks the sub. */
@@ -2507,7 +2507,7 @@
       age: '3-6 Years',
       ageGroup: '3-6',
       features: 'Kasavu weave, elasticated comfort waist, easy movement',
-      imgs: ['./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (1).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (1).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Rose Pink Kasavu Pattu Pavada', price: 29, sub: 'Pattupaavada', flag: '',
@@ -2518,7 +2518,7 @@
       age: '3-6 Years',
       ageGroup: '3-6',
       features: 'Kasavu weave, elasticated comfort waist, easy movement',
-      imgs: ['./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (2).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (2).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Emerald Checks Kasavu Pattu Pavada', price: 29, sub: 'Pattupaavada', flag: '',
@@ -2529,7 +2529,7 @@
       age: '3-6 Years',
       ageGroup: '3-6',
       features: 'Emerald check weave, elasticated comfort waist, easy movement',
-      imgs: ['./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (3).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (3).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Emerald Motif Kasavu Pattu Pavada', price: 29, sub: 'Pattupaavada', flag: '',
@@ -2540,7 +2540,7 @@
       age: '3-6 Years',
       ageGroup: '3-6',
       features: 'Woven emerald motifs, elasticated comfort waist, easy movement',
-      imgs: ['./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (4).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (4).jpeg', './Categories/kids.jpg.jpeg']
     },
     /* --- PATTUPAVADA · 2-3 Years · supplier-locked PP005-PP008 series ---
        Exact name-to-file mapping, sequential 1:1 (never re-order the
@@ -2555,7 +2555,7 @@
       age: '2-3 Years',
       ageGroup: '2-3',
       features: 'Kasavu weave, elasticated comfort waist, easy movement',
-      imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (1).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (1).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Coral Kasavu Pattu Pavada', price: 29, sub: 'Pattupaavada', flag: '',
@@ -2566,7 +2566,7 @@
       age: '2-3 Years',
       ageGroup: '2-3',
       features: 'Kasavu weave, elasticated comfort waist, easy movement',
-      imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (2).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (2).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Aqua Brocade Pattu Pavada', price: 29, sub: 'Pattupaavada', flag: '',
@@ -2577,7 +2577,7 @@
       age: '2-3 Years',
       ageGroup: '2-3',
       features: 'Brocade detailing, elasticated comfort waist, easy movement',
-      imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (3).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (3).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Royal Blue Border Pattu Pavada', price: 29, sub: 'Pattupaavada', flag: '',
@@ -2588,7 +2588,7 @@
       age: '2-3 Years',
       ageGroup: '2-3',
       features: 'Contrast woven border, elasticated comfort waist, easy movement',
-      imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (4).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (4).jpeg', './Categories/kids.jpg.jpeg']
     },
     /* --- KIDS FROCKS · supplier-locked KF001–KF004 series ---
        Exact name-to-file mapping. Price is fixed at AED 25 across the
@@ -2601,7 +2601,7 @@
       fabricLabel: 'Material',
       sizeLabel: 'Free Size',
       features: 'Comfort-fit silhouette, soft lining, easy movement',
-      imgs: ['./Products/Kids/Frocks/kidsfrocks (1).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Frocks/kidsfrocks (1).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Blush Stripe Kids Frock', price: 25, sub: 'Frocks', flag: 'NEW',
@@ -2610,7 +2610,7 @@
       fabricLabel: 'Material',
       sizeLabel: 'Free Size',
       features: 'Comfort-fit silhouette, soft lining, easy movement',
-      imgs: ['./Products/Kids/Frocks/kidsfrocks (2).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Frocks/kidsfrocks (2).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Terracotta Stripe Kids Frock', price: 25, sub: 'Frocks', flag: 'NEW',
@@ -2619,7 +2619,7 @@
       fabricLabel: 'Material',
       sizeLabel: 'Free Size',
       features: 'Comfort-fit silhouette, soft lining, easy movement',
-      imgs: ['./Products/Kids/Frocks/kidsfrocks (3).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Frocks/kidsfrocks (3).jpeg', './Categories/kids.jpg.jpeg']
     },
     {
       name: 'Emerald Ikat Kids Frock', price: 25, sub: 'Frocks', flag: 'NEW',
@@ -2628,7 +2628,7 @@
       fabricLabel: 'Material',
       sizeLabel: 'Free Size',
       features: 'Comfort-fit silhouette, soft lining, easy movement',
-      imgs: ['./Products/Kids/Frocks/kidsfrocks (4).jpeg', './Categories/kids.jpg']
+      imgs: ['./Products/Kids/Frocks/kidsfrocks (4).jpeg', './Categories/kids.jpg.jpeg']
     }
     /* Petit Prince Set (AED 2200 unsplash mock) retired — the 'Kids
        Sets' sub had no real stocked pieces and is retired with it. */

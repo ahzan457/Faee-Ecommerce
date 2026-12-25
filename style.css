@@ -29,6 +29,26 @@ body {
 
 img { display: block; max-width: 100%; }
 
+/* Shared FAEE image logo slot: crisp circular framing, never blurred or clipped. */
+.site-logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+  background: #ffffff;
+  padding: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  box-shadow: 0 0 0 1px rgba(43, 7, 11, 0.05);
+  image-rendering: auto;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
 button { font-family: inherit; cursor: pointer; border: none; background: none; }
 a { text-decoration: none; color: inherit; }
 
@@ -91,13 +111,11 @@ a { text-decoration: none; color: inherit; }
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  font-family: var(--serif);
-  font-weight: 900;
-  font-size: clamp(2.6rem, 8vw, 5.4rem);
-  letter-spacing: 0.28em;
-  text-indent: 0.28em; /* balances the tracking so the mark sits truly centered */
-  color: var(--ivory);
-  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.45);
+  height: clamp(140px, 28vw, 230px);
+  width: auto;
+  max-width: 74vw;
+  object-fit: contain;
+  object-position: center;
   will-change: transform, opacity;
   transition: transform 1.4s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
   z-index: 2;
@@ -165,12 +183,22 @@ body.loaded .curtain-brand {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--serif);
   font-weight: 900;
   font-size: 1.75rem;
   letter-spacing: 0.22em;
   color: var(--ivory);
   transition: opacity .3s;
+}
+.brand .site-logo {
+  width: 44px;
+  height: 44px;
+  max-width: 44px;
+  max-height: 44px;
+  object-fit: contain;
+  object-position: center;
 }
 .brand:hover { opacity: 0.75; }
 
@@ -579,7 +607,7 @@ body.loaded .curtain-brand {
   /* "center right" (100%) crops the face out of frame for this source.
      33% horizontal anchor places the face right-of-center with the left
      shadow-wall inside the fade zone — face 100% crisp, per CRITICAL rule. */
-  object-position: 33% 50%;
+  object-position: 100% 50%;
   image-rendering: -webkit-optimize-contrast;
   image-rendering: high-quality;
   filter: contrast(102%) brightness(101%);
@@ -2265,11 +2293,12 @@ body.loaded .hero-cta {
 
 /* Column 1 · brand & mission */
 .ft-logo {
-  font-family: var(--serif);
-  font-weight: 900;
-  font-size: 2.4rem;
-  letter-spacing: 0.24em;
-  color: var(--burgundy);
+  width: 48px;
+  height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  object-fit: contain;
+  object-position: center;
   margin-bottom: 10px;
 }
 .ft-tag {
@@ -2446,11 +2475,12 @@ body.loaded .hero-cta {
   max-width: 300px;
 }
 .ch-footer-logo {
-  font-family: var(--serif);
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: 0.24em;
-  color: var(--burgundy);
+  width: 48px;
+  height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  object-fit: contain;
+  object-position: center;
 }
 .ch-footer-tag {
   margin-top: 8px;
@@ -2771,6 +2801,7 @@ body.loaded .hero-cta {
 }
 
 @media (max-width: 820px) {
+  .brand .site-logo { width: 36px; height: 36px; max-width: 36px; max-height: 36px; }
   .nav-links { position: fixed; inset: var(--nav-h) 0 auto 0; flex-direction: column; gap: 0; background: var(--burgundy); padding: 12px 0 24px; transform: translateY(-130%); transition: transform .5s var(--ease); box-shadow: 0 24px 40px rgba(0,0,0,.25); }
   .nav-links.is-open { transform: translateY(0); }
   .nav-links a { padding: 15px 40px; font-size: 0.8rem; }
@@ -2867,24 +2898,8 @@ body.ch-page { background: var(--ivory); }
 /* Brand mark — gold sparkling star above a Cormorant Garamond wordmark */
 .ch-brand {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 2px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
-  font-weight: 600;
-  font-size: 1.6rem;
-  letter-spacing: 0.3em;
-  text-indent: 0.3em;
-}
-.ch-brand .brand-star {
-  color: var(--gold);
-  font-size: 0.62rem;
-  line-height: 1;
-  animation: brandSparkle 3.4s ease-in-out infinite;
-}
-@keyframes brandSparkle {
-  0%, 100% { opacity: 0.55; text-shadow: none; }
-  50%      { opacity: 1;    text-shadow: 0 0 10px rgba(212, 175, 55, 0.9); }
+  justify-content: center;
 }
 
 /* Active navigation item — gold underline + downward caret */
@@ -5046,11 +5061,13 @@ body.ch-page { background: var(--ivory); }
 }
 .bag-drawer-heading { min-width: 0; }
 .bag-drawer-kicker {
-  font-size: 10px;
-  font-weight: 500;
-  font-style: normal;
-  letter-spacing: 3.4px;
-  color: #D4AF37;
+  display: block;
+  width: 48px;
+  height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  object-fit: contain;
+  object-position: center;
   margin-bottom: 7px;
 }
 .bag-drawer-title {

@@ -694,12 +694,12 @@
 }
 .jr-footer-logo {
   margin: 0;
-  font-family: var(--jr-serif);
-  font-size: 1.6rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  line-height: 1;
-  color: var(--jr-ivory);
+  width: 48px;
+  height: 48px;
+  max-width: 48px;
+  max-height: 48px;
+  object-fit: contain;
+  object-position: center;
 }
 .jr-footer-tag {
   margin: 8px 0 0;
@@ -898,6 +898,10 @@ html.jr-lock body { padding-right: var(--jr-scrollbar, 0px); }
 .jr-reader-brand {
   flex: 1 1 auto;
   margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   text-align: center;
   font-family: var(--jr-serif);
   font-size: 0.66rem;
@@ -906,6 +910,22 @@ html.jr-lock body { padding-right: var(--jr-scrollbar, 0px); }
   line-height: 1.2;
   color: var(--jr-gold-bright);
   white-space: nowrap;
+}
+.jr-reader-logo {
+  display: block;
+  width: 32px;
+  height: 32px;
+  max-width: 32px;
+  max-height: 32px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  overflow: hidden;
+  image-rendering: auto;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
 }
 .jr-reader-brand span { opacity: 0.55; margin: 0 4px; }
 .jr-reader-count {

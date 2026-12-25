@@ -177,7 +177,7 @@
       category: p.subcategory || p.category || 'FAEE',
       collection: p.category || 'new',
       collectionLabel: p.category || 'New In',
-      image: p.image_url || p.image || './Categories/cordset.jpg',
+      image: p.image_url || p.image || './Categories/cordset.jpg.jpeg',
       alt: p.name || 'FAEE new arrival',
       offerPrice: price,
       compareAt: compare > price ? compare : price,
@@ -250,7 +250,7 @@
         <div class="rn-media">
           <img src="${esc(entry.image)}" alt="${esc(entry.alt || entry.title)}"
                loading="lazy" decoding="async"
-               onerror="this.onerror=null;this.src='./Categories/cordset.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/cordset.jpg.jpeg';" />
           <span class="rn-badge${isOffer ? '' : ' is-new'}">${isOffer ? 'NEW DROP · OFFER' : 'NEW IN'}</span>
         </div>
         <div class="rn-body">
@@ -332,7 +332,7 @@
       sub: entry.catalogSub || entry.category || '',
       price: Number(entry.offerPrice) || 0,
       size: size || '',
-      image: entry.image || './Categories/cordset.jpg',
+      image: entry.image || './Categories/cordset.jpg.jpeg',
       qty: 1,
     };
     if (live && live.sku) line.sku = live.sku;

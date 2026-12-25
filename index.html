@@ -1,10 +1,11 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="FAEE — Luxury women's fashion. Timeless pieces, made for you." />
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg" />
+  <link rel="icon" type="image/png" href="./Logo/favicon-128.png" />
+  <link rel="apple-touch-icon" href="./Logo/favicon-128.png" />
   <title>FAEE — Dress Your Moment</title>
 
   <!-- Brand pairing: Playfair Display (editorial serif) · Inter (story copy) · Jost (storefront chrome) -->
@@ -15,7 +16,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=13" />
+  <link rel="stylesheet" href="style.css?v=14" />
 </head>
 <body>
   <style>
@@ -50,14 +51,14 @@
   <div class="curtain-loader" id="curtainLoader">
     <div class="curtain-panel left-curtain"></div>
     <div class="curtain-panel right-curtain"></div>
-    <div class="curtain-brand">FAEE</div>
+    <img class="curtain-brand site-logo" src="./Logo/logo-circle-256.png" srcset="./Logo/logo-circle-256.png 1x, ./Logo/logo-circle-512.png 2x" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./Logo/Logo1.jpg'" alt="FAEE" />
   </div>
 
   <!-- ============ STICKY NAVBAR ============ -->
   <header class="navbar" id="navbar">
     <div class="nav-inner">
 
-      <a href="#hero" class="brand" aria-label="FAEE Home">FAEE</a>
+      <a href="#hero" class="brand" aria-label="FAEE Home"><img class="site-logo" src="./Logo/logo-circle-256.png" srcset="./Logo/logo-circle-256.png 1x, ./Logo/logo-circle-512.png 2x" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./Logo/Logo1.jpg'" alt="FAEE" /></a>
 
       <nav class="nav-links" aria-label="Primary navigation">
         <a href="#hero">HOME</a>
@@ -114,10 +115,10 @@
     <!-- Right-side full-height static image with masked fade -->
     <div class="hero-media">
       <img
-        src="./hero/Beige Elegance in Window Light.png"
+        src="./hero/hero-editorial.jpeg"
         alt="FAEE Hero Collection"
         class="hero-bg-img"
-        onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='./Collections/kaftanhero.jpg';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='./Categories/kaftan.jpg';}"
+        onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='./Collections/kaftanhero.jpg';}else if(!this.dataset.f2){this.dataset.f2=1;this.src='./Categories/kaftan.jpg.jpeg';}"
       />
     </div>
 
@@ -155,8 +156,8 @@
         <div class="badge">
           <span class="badge-icon"></span>
           <div class="badge-text">
-            <strong>WORLDWIDE SHIPPING</strong>
-            <span>Delivered to you</span>
+            <strong>UAE DELIVERY</strong>
+            <span>Delivered across the UAE</span>
           </div>
         </div>
       </div>
@@ -184,7 +185,7 @@
           <div class="arch-slide">
             <a href="collections.html?cat=KAFTAN" class="arch-card" data-cat="KAFTAN" aria-label="Explore the Kaftan Collection">
               <span class="arch-media">
-                <img src="./Categories/kaftan.jpg" alt="Royal navy velvet kaftan with crystal embellishment" />
+                <img src="./Home/kaftanhome.jpg" alt="Cream kaftan with burgundy botanical embroidery" />
               </span>
             </a>
             <span class="arch-name">Kaftan Collection</span>
@@ -194,7 +195,7 @@
           <div class="arch-slide">
             <a href="collections.html?cat=MATERNITY" class="arch-card" data-cat="MATERNITY" aria-label="Explore Maternity Collections">
               <span class="arch-media">
-                <img src="./Categories/maternity.jpg" alt="Burgundy velvet maternity gown with cape" />
+                <img src="./Home/maternityhome.jpg" alt="Dusty rose pleated maternity gown" />
               </span>
             </a>
             <span class="arch-name">Maternity Collections</span>
@@ -204,7 +205,7 @@
           <div class="arch-slide">
             <a href="collections.html?cat=CORDSETS" class="arch-card" data-cat="CORDSETS" aria-label="Explore Cordsets">
               <span class="arch-media">
-                <img src="./Categories/cordset.jpg" alt="Champagne ivory embroidered cordset" />
+                <img src="./Home/cordsethome.jpg" alt="Olive green relaxed shirt and wide-leg cordset" />
               </span>
             </a>
             <span class="arch-name">Cordsets</span>
@@ -232,19 +233,19 @@
           </div>
 
           <div class="arch-slide">
-            <a href="collections.html?cat=PRAYER%20WEAR" class="arch-card" data-cat="PRAYER WEAR" aria-label="Explore Prayer Wear">
+            <a href="collections.html?cat=PRAYER%20WEAR" class="arch-card" data-cat="PRAYER WEAR" aria-label="Explore Prayer Dress">
               <span class="arch-media">
-                <img src="./Categories/prayerwear.jpg" alt="Burgundy satin prayer abaya" />
+                <img src="./Home/prayerdresshome.jpg" alt="Plum prayer dress with lace-trimmed veil" />
               </span>
             </a>
-            <span class="arch-name">Prayer Wear</span>
+            <span class="arch-name">Prayer Dress</span>
             <span class="arch-sub">Serenity in every fold</span>
           </div>
 
           <div class="arch-slide">
             <a href="collections.html?cat=ACCESSORIES" class="arch-card" data-cat="ACCESSORIES" aria-label="Explore Accessories">
               <span class="arch-media">
-                <img src="./Categories/accessories.jpg" alt="Beige and gold luxury accessories flat-lay" />
+                <img src="./Home/accessorieshome.jpg" alt="Neutral luxury accessories flat-lay with cream top and gold jewellery" />
               </span>
             </a>
             <span class="arch-name">Accessories</span>
@@ -254,7 +255,7 @@
           <div class="arch-slide">
             <a href="collections.html?cat=KIDS" class="arch-card" data-cat="KIDS" aria-label="Explore Kids collections">
               <span class="arch-media">
-                <img src="./Categories/kids.jpg" alt="Young boy in elegant black formal suit" />
+                <img src="./Home/kidshome.jpg" alt="Two young girls in burgundy and blush occasion dresses" />
               </span>
             </a>
             <span class="arch-name">Kids collections</span>
@@ -283,7 +284,7 @@
         <div class="bs-media">
           <img src="./Products/Kaftan/Kaftan Cordset/kaftancordset (1).jpg"
                alt="Ivory Zebra Kaftan Cordset" loading="lazy"
-               onerror="this.onerror=null;this.src='./Categories/kaftan.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/kaftan.jpg.jpeg';" />
           <span class="bs-flag">Best Seller</span>
         </div>
         <div class="bs-body">
@@ -296,7 +297,7 @@
         <div class="bs-media">
           <img src="./Products/Kaftan/Kaftan Cordset/kaftancordset (3).jpg"
                alt="Azure Diamond Kaftan Cordset" loading="lazy"
-               onerror="this.onerror=null;this.src='./Categories/kaftan.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/kaftan.jpg.jpeg';" />
           <span class="bs-flag">New</span>
         </div>
         <div class="bs-body">
@@ -309,7 +310,7 @@
         <div class="bs-media">
           <img src="./Products/Cordset/cordset (2).jpg"
                alt="Ruby Regale Cordset" loading="lazy"
-               onerror="this.onerror=null;this.src='./Categories/cordset.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/cordset.jpg.jpeg';" />
           <span class="bs-flag">Best Seller</span>
         </div>
         <div class="bs-body">
@@ -322,7 +323,7 @@
         <div class="bs-media">
           <img src="./Products/Cordset/cordset (3).jpg"
                alt="Lilac Velvet Cordset" loading="lazy"
-               onerror="this.onerror=null;this.src='./Categories/cordset.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/cordset.jpg.jpeg';" />
           <span class="bs-flag">New</span>
         </div>
         <div class="bs-body">
@@ -384,7 +385,7 @@
         <div class="bs-media">
           <img src="./Products/Accessories/Other Accessories/otheraccessories (1).jpeg"
                alt="MOJA Mocha Brown Tie Back Cap" loading="lazy"
-               onerror="this.onerror=null;this.src='./Categories/accessories.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/accessories.jpg.jpeg';" />
         </div>
         <div class="bs-body">
           <h3 class="bs-name">MOJA Mocha Brown Tie Back Cap</h3>
@@ -396,7 +397,7 @@
         <div class="bs-media">
           <img src="./Products/Accessories/Other Accessories/otheraccessories (2).jpeg"
                alt="MOJA Oak Brown Tie Back Cap" loading="lazy"
-               onerror="this.onerror=null;this.src='./Categories/accessories.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/accessories.jpg.jpeg';" />
         </div>
         <div class="bs-body">
           <h3 class="bs-name">MOJA Oak Brown Tie Back Cap</h3>
@@ -457,7 +458,7 @@
         <div class="bs-media">
           <img src="./Products/Kids/Frocks/kidsfrocks (1).jpeg"
                alt="Colour Splash Kids Frock" loading="lazy"
-               onerror="this.onerror=null;this.src='./Categories/kids.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/kids.jpg.jpeg';" />
           <span class="bs-flag">New</span>
         </div>
         <div class="bs-body">
@@ -470,7 +471,7 @@
         <div class="bs-media">
           <img src="./Products/Kids/Frocks/kidsfrocks (2).jpeg"
                alt="Blush Stripe Kids Frock" loading="lazy"
-               onerror="this.onerror=null;this.src='./Categories/kids.jpg';" />
+               onerror="this.onerror=null;this.src='./Categories/kids.jpg.jpeg';" />
           <span class="bs-flag">New</span>
         </div>
         <div class="bs-body">
@@ -683,7 +684,7 @@
 
         <!-- Column 4 · Brand info & direct contact -->
         <div class="ft-col ft-brand" aria-label="About FAEE">
-          <p class="ft-logo">FAEE</p>
+          <img class="ft-logo site-logo" src="./Logo/logo-circle-256.png" srcset="./Logo/logo-circle-256.png 1x, ./Logo/logo-circle-512.png 2x" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./Logo/Logo1.jpg'" alt="FAEE" />
           <p class="ft-tag">UAE &bull; CLOTHING</p>
           <p class="ft-mission">Luxury modest wear for every moment — designed in Dubai, delivered across the Emirates.</p>
           <div class="ft-social" aria-label="Follow and contact FAEE">
@@ -768,7 +769,7 @@
           <form id="coForm" novalidate>
             <!-- order summary — filled live from the card you tapped -->
             <div class="co-item">
-              <img id="coThumb" src="./Categories/kaftan.jpg" alt="Selected piece" />
+              <img id="coThumb" src="./Categories/kaftan.jpg.jpeg" alt="Selected piece" />
               <div class="co-item-info">
                 <p class="co-item-sub" id="coSub">PREMIUM CORDSET</p>
                 <h3 class="co-item-name" id="coName">Mauve Muse Cordset</h3>

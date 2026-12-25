@@ -31,8 +31,8 @@
         subtitle: "Effortless style, unmatched comfort.",
         eyebrow: "CORDSETS",
         viewAll: "collections.html?cat=CORDSETS",
-        thumb: "./Collections/Name/cordsetcollection.jpg",
-        thumbFallback: "./Categories/cordset.jpg",
+        thumb: "./Categories/cordset.jpg.jpeg",
+        thumbFallback: "./Categories/cordset.jpg.jpeg",
         subs: [
           "Premium Cordset",
           "Long Sleeve Cordset"
@@ -49,7 +49,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Soft and flowy poly linen for effortless everyday elegance.",
             image: "./Products/Cordset/cordset (1).jpg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Mauve Muse Cordset — Premium Cordset"
           },
           {
@@ -63,7 +63,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Soft and flowy poly linen for effortless everyday elegance.",
             image: "./Products/Cordset/cordset (2).jpg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Ruby Regale Cordset — Premium Cordset"
           },
           {
@@ -77,7 +77,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Soft and flowy poly linen for effortless everyday elegance.",
             image: "./Products/Cordset/cordset (3).jpg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Lilac Velvet Cordset — Premium Cordset"
           },
           {
@@ -91,7 +91,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Soft and flowy poly linen for effortless everyday elegance.",
             image: "./Products/Cordset/cordset (4).jpg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Rose Poème Cordset — Premium Cordset"
           },
           {
@@ -105,7 +105,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (1).jpeg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Black Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
           },
           {
@@ -119,7 +119,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (2).jpeg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Olive Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
           },
           {
@@ -133,7 +133,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (3).jpeg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Brown Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
           },
           {
@@ -147,7 +147,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (5).jpeg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Blue Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
           },
           {
@@ -161,7 +161,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (4).jpeg",
-            fallback: "./Categories/cordset.jpg",
+            fallback: "./Categories/cordset.jpg.jpeg",
             alt: "Pink Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
           }
         ]
@@ -854,8 +854,8 @@
         subtitle: "The finishing touch.",
         eyebrow: "ACCESSORIES",
         viewAll: "collections.html?cat=ACCESSORIES",
-        thumb: "./Collections/Name/accessoriescollection.jpg",
-        thumbFallback: "./Categories/accessories.jpg",
+        thumb: "./Categories/accessories.jpg.jpeg",
+        thumbFallback: "./Categories/accessories.jpg.jpeg",
         subs: [
           "Sleeve Covers",
           "Other Accessories"
@@ -872,7 +872,7 @@
             sizes: ["Free Size"],
             copy: "A discreet shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.",
             image: "./Products/Accessories/Sleeve Covers/sleevecovers (1).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "Cream Shoulder Sleeve Inner — Sleeve Covers"
           },
           {
@@ -886,7 +886,7 @@
             sizes: ["Free Size"],
             copy: "A pure white shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.",
             image: "./Products/Accessories/Sleeve Covers/sleevecovers (2).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "Pure White Shoulder Sleeve Inner — Sleeve Covers"
           },
           {
@@ -900,7 +900,7 @@
             sizes: ["Free Size"],
             copy: "A nude skin-tone shoulder sleeve inner that keeps the silhouette smooth beneath any abaya or kaftan — soft on the skin, breathable through the day, and fully washable.",
             image: "./Products/Accessories/Sleeve Covers/sleevecovers (3).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "Nude Skin Shoulder Sleeve Inner — Sleeve Covers"
           },
           {
@@ -914,7 +914,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (1).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Mocha Brown Tie Back Cap — Other Accessories"
           },
           {
@@ -928,7 +928,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (2).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Oak Brown Tie Back Cap — Other Accessories"
           },
           {
@@ -942,7 +942,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (3).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Antique Brown Tie Back Cap — Other Accessories"
           },
           {
@@ -956,7 +956,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (4).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Beige Cream Tie Back Cap — Other Accessories"
           },
           {
@@ -970,7 +970,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (5).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Dusty Brown Tie Back Cap — Other Accessories"
           },
           {
@@ -984,7 +984,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (6).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Opera Mauve Tie Back Cap — Other Accessories"
           },
           {
@@ -998,7 +998,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (7).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Rouge Pink Tie Back Cap — Other Accessories"
           },
           {
@@ -1012,7 +1012,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (8).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Baby Pink Tie Back Cap — Other Accessories"
           },
           {
@@ -1026,7 +1026,7 @@
             sizes: ["One Size"],
             copy: "Soft Jersey Cotton tie back cap with a snug, stretchable fit — breathable, secure and easy to tie for all-day comfort.",
             image: "./Products/Accessories/Other Accessories/otheraccessories (9).jpeg",
-            fallback: "./Categories/accessories.jpg",
+            fallback: "./Categories/accessories.jpg.jpeg",
             alt: "MOJA Peacock Tie Back Cap — Other Accessories"
           }
         ]
@@ -1039,8 +1039,8 @@
         subtitle: "Little royalty.",
         eyebrow: "KIDS",
         viewAll: "collections.html?cat=KIDS",
-        thumb: "./Collections/Name/kidscollection.jpg",
-        thumbFallback: "./Categories/kids.jpg",
+        thumb: "./Categories/kids.jpg.jpeg",
+        thumbFallback: "./Categories/kids.jpg.jpeg",
         subs: [
           "Pattupaavada",
           "Frocks"
@@ -1057,7 +1057,7 @@
             sizes: ["Free Size"],
             copy: "A traditional kasavu pattu pavada cut for little ones — soft cotton weave, an elasticated comfort waist and a gracefully flared skirt.",
             image: "./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (1).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Royal Blue Kasavu Pattu Pavada — Pattupaavada"
           },
           {
@@ -1071,7 +1071,7 @@
             sizes: ["Free Size"],
             copy: "A traditional kasavu pattu pavada cut for little ones — soft cotton weave, an elasticated comfort waist and a gracefully flared skirt.",
             image: "./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (2).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Rose Pink Kasavu Pattu Pavada — Pattupaavada"
           },
           {
@@ -1085,7 +1085,7 @@
             sizes: ["Free Size"],
             copy: "A check-woven kasavu pattu pavada for little ones — a crisp emerald check pattern over soft cotton, with an elasticated comfort waist.",
             image: "./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (3).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Emerald Checks Kasavu Pattu Pavada — Pattupaavada"
           },
           {
@@ -1099,7 +1099,7 @@
             sizes: ["Free Size"],
             copy: "A motif-woven kasavu pattu pavada for little ones — traditional emerald motifs over soft cotton, with an elasticated comfort waist.",
             image: "./Products/Kids/Pattupavada/pattupavada3to6/pattupavada3to6 (4).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Emerald Motif Kasavu Pattu Pavada — Pattupaavada"
           },
           {
@@ -1113,7 +1113,7 @@
             sizes: ["Free Size"],
             copy: "A traditional kasavu pattu pavada cut for little ones — soft cotton weave, an elasticated comfort waist and a gracefully flared skirt.",
             image: "./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (1).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Sky Blue Kasavu Pattu Pavada — Pattupaavada"
           },
           {
@@ -1127,7 +1127,7 @@
             sizes: ["Free Size"],
             copy: "A traditional kasavu pattu pavada cut for little ones — soft cotton weave, an elasticated comfort waist and a gracefully flared skirt.",
             image: "./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (2).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Coral Kasavu Pattu Pavada — Pattupaavada"
           },
           {
@@ -1141,7 +1141,7 @@
             sizes: ["Free Size"],
             copy: "A festive brocade-accented pattu pavada for little ones — rich woven detailing over soft cotton, with an elasticated comfort waist.",
             image: "./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (3).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Aqua Brocade Pattu Pavada — Pattupaavada"
           },
           {
@@ -1155,7 +1155,7 @@
             sizes: ["Free Size"],
             copy: "A border-trimmed kasavu pattu pavada for little ones — a contrast woven border over soft cotton, with an elasticated comfort waist.",
             image: "./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (4).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Royal Blue Border Pattu Pavada — Pattupaavada"
           },
           {
@@ -1169,7 +1169,7 @@
             sizes: ["Free Size"],
             copy: "A playful, comfortable kids frock finished with a soft lining — exact design details to be confirmed.",
             image: "./Products/Kids/Frocks/kidsfrocks (1).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Colour Splash Kids Frock — Frocks"
           },
           {
@@ -1183,7 +1183,7 @@
             sizes: ["Free Size"],
             copy: "A playful, comfortable kids frock finished with a soft lining — exact design details to be confirmed.",
             image: "./Products/Kids/Frocks/kidsfrocks (2).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Blush Stripe Kids Frock — Frocks"
           },
           {
@@ -1197,7 +1197,7 @@
             sizes: ["Free Size"],
             copy: "A playful, comfortable kids frock finished with a soft lining — exact design details to be confirmed.",
             image: "./Products/Kids/Frocks/kidsfrocks (3).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Terracotta Stripe Kids Frock — Frocks"
           },
           {
@@ -1211,7 +1211,7 @@
             sizes: ["Free Size"],
             copy: "A playful, comfortable kids frock finished with a soft lining — exact design details to be confirmed.",
             image: "./Products/Kids/Frocks/kidsfrocks (4).jpeg",
-            fallback: "./Categories/kids.jpg",
+            fallback: "./Categories/kids.jpg.jpeg",
             alt: "Emerald Ikat Kids Frock — Frocks"
           }
         ]
@@ -1224,8 +1224,8 @@
         subtitle: "Grace in every drape.",
         eyebrow: "KAFTAN",
         viewAll: "collections.html?cat=KAFTAN",
-        thumb: "./Collections/Name/kaftancollection.jpg",
-        thumbFallback: "./Categories/kaftan.jpg",
+        thumb: "./Categories/kaftan.jpg.jpeg",
+        thumbFallback: "./Categories/kaftan.jpg.jpeg",
         subs: [
           "Kaftan Tops",
           "Kaftan Cordset",
@@ -1244,7 +1244,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Comfortable and elegantly cut free-size kaftans.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (1).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "TAUPE LEAF PRINT KAFTAN — Kaftan Tops"
           },
           {
@@ -1258,7 +1258,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Comfortable and elegantly cut free-size kaftans.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (2).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "TEAL CHECK PRINT KAFTAN — Kaftan Tops"
           },
           {
@@ -1272,7 +1272,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Comfortable and elegantly cut free-size kaftans.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (3).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "PASTEL GEOMETRIC PRINT KAFTAN — Kaftan Tops"
           },
           {
@@ -1286,7 +1286,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Comfortable and elegantly cut free-size kaftans.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (4).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "MULTICOLOUR FLORAL PAISLEY KAFTAN — Kaftan Tops"
           },
           {
@@ -1300,7 +1300,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Comfortable and elegantly cut free-size kaftans.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (5).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "BLACK & ORANGE STRIPED KAFTAN — Kaftan Tops"
           },
           {
@@ -1314,7 +1314,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Breechy off-white linen free-size kaftan with an elegant, airy drape.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (16).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Off-White Linen Kaftan — Kaftan Tops"
           },
           {
@@ -1328,7 +1328,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Glossy mint satin free-size kaftan with a fluid, elegant fall.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (17).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Mint Satin Kaftan — Kaftan Tops"
           },
           {
@@ -1342,7 +1342,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Glossy lilac satin free-size kaftan with a fluid, elegant fall.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (18).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Lilac Satin Kaftan — Kaftan Tops"
           },
           {
@@ -1356,7 +1356,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Tops – Glossy pink satin free-size kaftan with a fluid, elegant fall.",
             image: "./Products/Kaftan/Kaftan Tops/kaftantops (19).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Pink Satin Kaftan — Kaftan Tops"
           },
           {
@@ -1370,7 +1370,7 @@
             sizes: ["Free Size"],
             copy: "Feeding-friendly rayon cotton kaftan set with invisible zipper and elastic waist comfort.",
             image: "./Products/Kaftan/Kaftan Cordset/kaftancordset (1).jpg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Ivory Zebra Kaftan Cordset — Kaftan Cordset"
           },
           {
@@ -1384,7 +1384,7 @@
             sizes: ["Free Size"],
             copy: "Feeding-friendly rayon cotton kaftan set with invisible zipper and elastic waist comfort.",
             image: "./Products/Kaftan/Kaftan Cordset/kaftancordset (2).jpg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Lagoon Palm Kaftan Cordset — Kaftan Cordset"
           },
           {
@@ -1398,7 +1398,7 @@
             sizes: ["Free Size"],
             copy: "Feeding-friendly rayon cotton kaftan set with invisible zipper and elastic waist comfort.",
             image: "./Products/Kaftan/Kaftan Cordset/kaftancordset (3).jpg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Azure Diamond Kaftan Cordset — Kaftan Cordset"
           },
           {
@@ -1412,7 +1412,7 @@
             sizes: ["Free Size"],
             copy: "Feeding-friendly rayon cotton kaftan set with invisible zipper and elastic waist comfort.",
             image: "./Products/Kaftan/Kaftan Cordset/kaftancordset (4).jpg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Scarlet Leaf Kaftan Cordset — Kaftan Cordset"
           },
           {
@@ -1426,7 +1426,7 @@
             sizes: ["Free Size"],
             copy: "Feeding-friendly rayon cotton kaftan set with invisible zipper and elastic waist comfort.",
             image: "./Products/Kaftan/Kaftan Cordset/kaftancordset (5).jpg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Golden Cherry Kaftan Cordset — Kaftan Cordset"
           },
           {
@@ -1440,7 +1440,7 @@
             sizes: ["Free Size"],
             copy: "Feeding-friendly rayon cotton kaftan set with invisible zipper and elastic waist comfort.",
             image: "./Products/Kaftan/Kaftan Cordset/kaftancordset (6).jpg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Rosewood Bloom Kaftan Cordset — Kaftan Cordset"
           },
           {
@@ -1454,7 +1454,7 @@
             sizes: ["Free Size"],
             copy: "Feeding-friendly rayon cotton kaftan set with invisible zipper and elastic waist comfort.",
             image: "./Products/Kaftan/Kaftan Cordset/kaftancordset (7).jpg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Amber Lily Kaftan Cordset — Kaftan Cordset"
           },
           {
@@ -1468,7 +1468,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (1).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Violet Bloom — Kaftan Nighties"
           },
           {
@@ -1482,7 +1482,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (2).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Lavender Mist — Kaftan Nighties"
           },
           {
@@ -1496,7 +1496,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (3).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Marigold Garden — Kaftan Nighties"
           },
           {
@@ -1510,7 +1510,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (4).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Sage Meadow — Kaftan Nighties"
           },
           {
@@ -1524,7 +1524,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (5).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Peach Petal — Kaftan Nighties"
           },
           {
@@ -1538,7 +1538,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (6).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Periwinkle Bloom — Kaftan Nighties"
           },
           {
@@ -1552,7 +1552,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (7).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Midnight Coral — Kaftan Nighties"
           },
           {
@@ -1566,7 +1566,7 @@
             sizes: ["Free Size"],
             copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (8).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Blush Blossom — Kaftan Nighties"
           },
           {
@@ -1580,7 +1580,7 @@
             sizes: ["Free Size"],
             copy: "Shirt Kaftan – Breezy black & white gingham cotton with violet tulip embroidery on a collared shirt silhouette.",
             image: "./Products/Kaftan/Kaftan Shirts/kaftanshirts (1).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Violet Tulip Check — Kaftan Shirt"
           },
           {
@@ -1594,7 +1594,7 @@
             sizes: ["Free Size"],
             copy: "Shirt Kaftan – Breezy black & white gingham cotton with rose tulip embroidery on a collared shirt silhouette.",
             image: "./Products/Kaftan/Kaftan Shirts/kaftanshirts (2).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Rose Tulip Check — Kaftan Shirt"
           },
           {
@@ -1608,7 +1608,7 @@
             sizes: ["Free Size"],
             copy: "Shirt Kaftan – Breezy black & white gingham cotton with emerald tulip embroidery on a collared shirt silhouette.",
             image: "./Products/Kaftan/Kaftan Shirts/kaftanshirts (3).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Emerald Tulip Check — Kaftan Shirt"
           },
           {
@@ -1622,7 +1622,7 @@
             sizes: ["Free Size"],
             copy: "Shirt Kaftan – Breezy black & white gingham cotton with amber tulip embroidery on a collared shirt silhouette.",
             image: "./Products/Kaftan/Kaftan Shirts/kaftanshirts (4).jpeg",
-            fallback: "./Categories/kaftan.jpg",
+            fallback: "./Categories/kaftan.jpg.jpeg",
             alt: "Amber Tulip Check — Kaftan Shirt"
           }
         ]

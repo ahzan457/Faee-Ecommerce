@@ -66,13 +66,28 @@ input::placeholder { color: rgba(43, 7, 11, 0.35); }
   box-shadow: 0 6px 24px rgba(43, 7, 11, 0.25);
 }
 .st-brand {
-  font-family: var(--serif);
-  font-size: 1.9rem;
-  font-weight: 800;
-  letter-spacing: 4px;
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  max-width: 130px;
   color: var(--ivory);
 }
-.st-brand .st-brand-star { color: var(--gold); }
+.st-brand-logo {
+  display: block;
+  width: 44px;
+  height: 44px;
+  max-width: 44px;
+  max-height: 44px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  overflow: hidden;
+  image-rendering: auto;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
 .st-header-actions { display: flex; gap: 10px; align-items: center; justify-content: flex-end; flex-wrap: wrap; }
 .st-chip {
   border: 1px solid rgba(250, 246, 240, 0.35);
@@ -174,6 +189,7 @@ button.st-chip:hover, a.st-chip:hover { border-color: var(--gold); color: var(--
 }
 @media (max-width: 760px) {
   .st-header { padding: 14px 18px; }
+  .st-brand-logo { width: 36px; height: 36px; max-width: 36px; max-height: 36px; }
   .st-header-actions { gap: 6px; }
   .st-header-actions .st-chip { padding: 6px 10px; font-size: 0.6rem; letter-spacing: 1.2px; }
   .st-profile { max-width: 170px; padding: 4px 10px 4px 5px; gap: 7px; }
@@ -1721,12 +1737,15 @@ body.od-orders-page {
 .od-thumb { position: relative; }
 .od-thumb-mark {
   display: none;
-  font-family: var(--serif);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: rgba(43, 7, 11, 0.4);
-  text-transform: uppercase;
+  width: 78%;
+  height: auto;
+  max-height: 72%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 50%;
+  overflow: hidden;
+  image-rendering: auto;
+  opacity: 0.55;
 }
 .od-thumb.is-empty {
   display: grid;
@@ -1735,7 +1754,7 @@ body.od-orders-page {
     linear-gradient(135deg, rgba(43, 7, 11, 0.04) 25%, transparent 25%) 0 0 / 12px 12px,
     #EFE7DB;
 }
-.od-thumb.is-empty .od-thumb-mark { display: inline-block; }
+.od-thumb.is-empty .od-thumb-mark { display: block; }
 
 /* ---- action row: cancel / return beside track ---- */
 .od-actions {
