@@ -22,6 +22,7 @@ const {
   normalizeCategoryKey,
   normalizeProductList,
   readLocalStoreProducts,
+  readCustomCategories,
   readLatestVerifiedBackup,
   queryProducts,
 } = require('../services/catalogStoreService');
@@ -65,8 +66,15 @@ const getPublicCatalog = async (req, res) => {
     const start = (pageNum - 1) * limitNum;
     const end = start + limitNum - 1;
 
+    let categoryDefinitions = [];
+    try { categoryDefinitions = readCustomCategories(); } catch { categoryDefinitions = []; }
+
     const categoryRaw = category === undefined ? '' : String(category).trim();
-    const categoryKey = categoryRaw ? normalizeCategoryKey(categoryRaw) : undefined;
+    const customCategory = categoryRaw
+      ? categoryDefinitions.find((cat) => cat.key === categoryRaw.toLowerCase()
+        || cat.title.toLowerCase() === categoryRaw.toLowerCase())
+      : null;
+    const categoryKey = categoryRaw ? (normalizeCategoryKey(categoryRaw) || (customCategory ? customCategory.key : null)) : undefined;
     if (categoryRaw && !categoryKey) {
       throw ApiError.badRequest(
         `Unknown category. Valid categories: ${CATEGORIES.join(', ')}`,
@@ -133,6 +141,7 @@ const getPublicCatalog = async (req, res) => {
           degraded: false,
         },
         categories: CATEGORIES,
+        category_definitions: categoryDefinitions,
         seasons: SEASONS,
       });
     } catch (dbErr) {
@@ -159,6 +168,7 @@ const getPublicCatalog = async (req, res) => {
           degraded: true,
         },
         categories: CATEGORIES,
+        category_definitions: categoryDefinitions,
         seasons: SEASONS,
       });
     }

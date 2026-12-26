@@ -2090,6 +2090,9 @@ svg text { font-family: var(--adm-sans); font-variant-numeric: tabular-nums; }
 
 .adm-cat-panel { animation: admCatFadeIn 0.22s ease both; min-width: 0; max-width: 100%; }
 @keyframes admCatFadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.adm-cat-add-category { padding: 16px 18px; border-bottom: 1px solid var(--adm-line); background: #FCFAF6; }
+.adm-cat-add-category .adm-cat-form { gap: 12px; }
+.adm-cat-add-category .adm-cat-section-title { margin-bottom: 0; }
 
 /* ---- Catalog capacity headroom banner (500–700+ products) ---- */
 .adm-capacity-banner {

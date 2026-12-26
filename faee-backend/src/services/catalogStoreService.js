@@ -37,6 +37,8 @@ const SCHEMA_VERSION = 2;
 const MAX_BACKUPS = 100;
 /* Safety ceiling only (matches imageStorageService) — no 5 MB rejection. */
 const MAX_IMAGE_BYTES = storage.MAX_IMAGE_BYTES;
+const MAX_CUSTOM_CATEGORIES = 100;
+const MAX_CATEGORY_SUBCATEGORIES = 40;
 
 const CATEGORIES = ['kaftan', 'hijabs', 'cordset', 'prayerwear', 'nightwear', 'maternity', 'kids', 'accessories'];
 const CATEGORY_LABELS = {
@@ -78,6 +80,66 @@ function normalizeCategoryKey(value) {
 }
 const SEASONS = ['All-Season', 'Winter', 'Ramadan/Eid', 'Summer', 'Autumn', 'Spring'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const RESERVED_CATEGORY_KEYS = ['all', 'new-in', 'new', 'new-in-products'];
+
+function slugifyCategoryName(value) {
+  return String(value == null ? '' : value)
+    .toLowerCase()
+    .replace(/['\u2019`]/g, '')
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40)
+    .replace(/-+$/g, '');
+}
+
+function normalizeCustomCategory(raw) {
+  const source = raw && typeof raw === 'object' ? raw : {};
+  const title = asString(source.title || source.name || source.label, 80).replace(/\s+/g, ' ');
+  if (!title) return null;
+  const keyRaw = asString(source.key || source.slug, 80) || title;
+  const key = slugifyCategoryName(keyRaw);
+  if (!key || CATEGORIES.includes(key) || RESERVED_CATEGORY_KEYS.includes(key)) return null;
+  const subcategories = parseArray(source.subcategories || source.subs)
+    .map((sub) => asString(
+      typeof sub === 'string' ? sub : (sub && (sub.name || sub.title || sub.label)),
+      80,
+    ).replace(/\s+/g, ' '))
+    .filter((sub, index, list) => {
+      if (!sub) return false;
+      const lower = sub.toLowerCase();
+      return list.findIndex((item) => item.toLowerCase() === lower) === index;
+    })
+    .slice(0, MAX_CATEGORY_SUBCATEGORIES);
+  const imageUrl = safeImageUrl(source.image_url || source.hero_image || source.image || '');
+  const crumb = (asString(source.crumb, 80) || title).toUpperCase();
+  const now = new Date().toISOString();
+  return {
+    key,
+    title,
+    crumb,
+    headline: asString(source.headline || source.subtitle, 200).replace(/\s+/g, ' '),
+    description: asString(source.description || source.desc, 1200),
+    image_url: imageUrl,
+    subcategories,
+    created_at: asDateString(source.created_at) || now,
+    updated_at: asDateString(source.updated_at) || now,
+  };
+}
+
+function normalizeCustomCategoryList(input) {
+  const list = Array.isArray(input) ? input : parseArray(input);
+  const seen = new Set();
+  const out = [];
+  for (const item of list) {
+    const definition = normalizeCustomCategory(item);
+    if (!definition || seen.has(definition.key)) continue;
+    seen.add(definition.key);
+    out.push(definition);
+    if (out.length >= MAX_CUSTOM_CATEGORIES) break;
+  }
+  return out;
+}
 
 const round2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -355,6 +417,7 @@ function readLocalStore() {
       products,
       product_count: products.length,
       checksum: parsed && parsed.checksum ? String(parsed.checksum) : checksumOf(products),
+      categories: normalizeCustomCategoryList(parsed && parsed.categories),
       updated_at: parsed && parsed.updated_at ? parsed.updated_at : null,
       file: STORE_FILE,
     };
@@ -368,19 +431,32 @@ function readLocalStoreProducts() {
   return store ? store.products : null;
 }
 
-function writeLocalStore(products) {
+function readCustomCategories() {
+  const store = readLocalStore();
+  return store && Array.isArray(store.categories) ? store.categories : [];
+}
+
+function writeLocalStore(products, options = {}) {
   const list = normalizeProductList(products);
   const checksum = checksumOf(list);
   const existing = readLocalStore();
+  const hasCategoriesOption = Object.prototype.hasOwnProperty.call(options, 'categories');
+  const categories = hasCategoriesOption
+    ? normalizeCustomCategoryList(options.categories)
+    : (existing && Array.isArray(existing.categories) ? existing.categories : []);
+  const categoriesSame = !existing
+    || !hasCategoriesOption
+    || checksumOf(existing.categories || []) === checksumOf(categories);
   /* Read-only GET endpoints refresh this mirror; skip the disk write (and its
      Live Server file-watch event) when the product list is byte-identical. */
-  if (existing && existing.product_count === list.length && existing.checksum === checksum) {
+  if (existing && existing.product_count === list.length && existing.checksum === checksum && categoriesSame) {
     return {
       schema_version: SCHEMA_VERSION,
       kind: 'faee-catalog-primary-store',
       products: list,
       product_count: list.length,
       checksum,
+      categories,
       updated_at: existing.updated_at || new Date().toISOString(),
     };
   }
@@ -390,6 +466,41 @@ function writeLocalStore(products) {
     products: list,
     product_count: list.length,
     checksum,
+    categories,
+    updated_at: new Date().toISOString(),
+  };
+  atomicWriteJson(STORE_FILE, payload);
+  durableStorage.scheduleMirrorCatalogStore();
+  return payload;
+}
+
+/* Persist custom category definitions alongside the existing primary store
+   without touching the product rows or their checksum. */
+function writeCustomCategories(categories) {
+  const list = normalizeCustomCategoryList(categories);
+  const parsed = readJsonFile(STORE_FILE);
+  const rawProducts = parsed && Array.isArray(parsed.products) ? parsed.products : [];
+  const products = normalizeProductList(rawProducts);
+  const checksum = parsed && parsed.checksum ? String(parsed.checksum) : checksumOf(products);
+  const existingCategories = parsed ? normalizeCustomCategoryList(parsed.categories) : [];
+  if (parsed && checksumOf(existingCategories) === checksumOf(list)) {
+    return {
+      schema_version: parsed.schema_version || SCHEMA_VERSION,
+      kind: parsed.kind || 'faee-catalog-primary-store',
+      products: rawProducts,
+      product_count: typeof parsed.product_count === 'number' ? parsed.product_count : products.length,
+      checksum,
+      categories: list,
+      updated_at: parsed.updated_at || new Date().toISOString(),
+    };
+  }
+  const payload = {
+    schema_version: parsed && parsed.schema_version ? parsed.schema_version : SCHEMA_VERSION,
+    kind: (parsed && parsed.kind) || 'faee-catalog-primary-store',
+    products: rawProducts,
+    product_count: parsed && typeof parsed.product_count === 'number' ? parsed.product_count : products.length,
+    checksum,
+    categories: list,
     updated_at: new Date().toISOString(),
   };
   atomicWriteJson(STORE_FILE, payload);
@@ -714,7 +825,13 @@ module.exports = {
   LEGACY_LATEST_FILE,
   CATEGORIES,
   CATEGORY_LABELS,
+  CATEGORY_ALIASES,
   normalizeCategoryKey,
+  slugifyCategoryName,
+  normalizeCustomCategory,
+  normalizeCustomCategoryList,
+  readCustomCategories,
+  writeCustomCategories,
   SEASONS,
   UUID_RE,
   ensureDir,

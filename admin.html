@@ -649,6 +649,58 @@
               <span class="adm-capacity-meter" aria-hidden="true"><span id="catalogCapacityMeter"></span></span>
             </div>
 
+            <!-- Add New Category block -->
+            <div class="adm-cat-add-category" id="catalogCategoryAddBlock">
+              <p class="adm-cat-section-title">Add New Category</p>
+              <form class="adm-cat-form" id="catalogCategoryForm" novalidate>
+                <div class="adm-cat-form-grid">
+                  <div class="adm-cat-field">
+                    <label class="adm-cat-field-label" for="catalogCategoryName">Category Name</label>
+                    <input class="adm-input" id="catalogCategoryName" name="name" type="text" placeholder="e.g. Bridal" required />
+                  </div>
+                  <div class="adm-cat-field adm-cat-field-full">
+                    <label class="adm-cat-field-label" for="catalogCategoryHeadline">Headline</label>
+                    <input class="adm-input" id="catalogCategoryHeadline" name="headline" type="text" placeholder="e.g. Timeless bridal elegance" required />
+                  </div>
+                  <div class="adm-cat-field adm-cat-field-full">
+                    <label class="adm-cat-field-label" for="catalogCategoryDescription">Description</label>
+                    <textarea class="adm-input" id="catalogCategoryDescription" name="description" rows="2" placeholder="Describe the category…" required></textarea>
+                  </div>
+                  <div class="adm-cat-field adm-cat-field-full">
+                    <label class="adm-cat-field-label" for="catalogCategorySubcategories">Sub-categories (one per line)</label>
+                    <textarea class="adm-input" id="catalogCategorySubcategories" name="subcategories" rows="3" placeholder="e.g.&#10;Bridal Lehengas&#10;Bridal Dupattas" required></textarea>
+                  </div>
+                  <div class="adm-cat-field adm-cat-field-full">
+                    <label class="adm-cat-field-label">Hero Image</label>
+                    <div class="adm-cat-image-row">
+                      <div class="adm-cat-image-upload" id="catalogCategoryImageUploadZone" role="button" tabindex="0" aria-label="Choose a category hero image to upload" aria-controls="catalogCategoryImageInput">
+                        <span class="adm-cat-upload-icon" aria-hidden="true">↑</span>
+                        <span class="adm-cat-upload-text">JPEG · PNG · WEBP · any size (smart quality-safe upload)</span>
+                        <input type="file" id="catalogCategoryImageInput" class="adm-cat-file-input" accept="image/*" aria-label="Category hero image file" tabindex="-1" />
+                      </div>
+                    </div>
+                    <div class="adm-cat-image-feedback">
+                      <div class="adm-cat-image-status" id="catalogCategoryImageStatus" role="status" aria-live="polite" hidden></div>
+                      <div class="adm-cat-image-error" id="catalogCategoryImageError" role="alert" aria-live="assertive" hidden></div>
+                    </div>
+                    <div class="adm-cat-image-preview-wrap" id="catalogCategoryImagePreviewWrap" hidden>
+                      <img id="catalogCategoryImagePreview" src="" alt="Selected category hero image preview" class="adm-cat-preview-img" />
+                      <div class="adm-cat-preview-actions">
+                        <span class="adm-cat-preview-meta" id="catalogCategoryImagePreviewMeta"></span>
+                        <button type="button" class="adm-btn adm-btn-ghost adm-cat-image-clear" id="catalogCategoryImageClearBtn" hidden>Clear selection</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="adm-cat-form-error" id="catalogCategoryFormError" role="alert" aria-live="assertive" hidden></div>
+                <div class="adm-cat-form-actions">
+                  <button class="adm-btn adm-btn-primary" type="submit" id="catalogCategorySaveBtn">
+                    <span id="catalogCategorySaveLabel">Save Category</span>
+                  </button>
+                </div>
+              </form>
+            </div>
+
             <!-- Products table panel -->
             <div class="adm-cat-panel" id="catalogProductsPanel">
               <div class="adm-cat-chips-bar">
@@ -749,6 +801,10 @@
                     <div class="adm-cat-field">
                       <label class="adm-cat-field-label">Collection (Category)</label>
                       <select class="adm-select" id="catalogProductCategory" name="category" required></select>
+                    </div>
+                    <div class="adm-cat-field">
+                      <label class="adm-cat-field-label">Sub-Category</label>
+                      <select class="adm-select" id="catalogProductSubcategory" name="subcategory"></select>
                     </div>
                     <div class="adm-cat-field">
                       <label class="adm-cat-field-label">Season Tag</label>

@@ -30,6 +30,7 @@ const { getBackupProduct: getBackupStoredEntry, putBackupEntry, removeBackupProd
 const {
   normalizeProduct, normalizeProductList, normalizeCategoryKey, readLocalStoreProducts,
   readLatestVerifiedBackup, writeLocalStore, queryProducts,
+  slugifyCategoryName, normalizeCustomCategory, readCustomCategories, writeCustomCategories,
 } = require('../services/catalogStoreService');
 const { storeImage } = require('../services/imageStorageService');
 const { getDefaultCatalog } = require('../services/defaultCatalogService');
@@ -190,6 +191,44 @@ function isValidImageUrl(value) {
 function sanitizeImageUrl(value) {
   const u = sanitizeString(value, 2048);
   return u && isValidImageUrl(u) ? u : null;
+}
+
+function getCategoryDefinitions() {
+  try {
+    return readCustomCategories();
+  } catch {
+    return [];
+  }
+}
+
+function parseCategorySubcategories(value) {
+  let raw = value;
+  if (typeof raw === 'string') {
+    const text = raw.trim();
+    if (!text) return [];
+    try {
+      const parsed = JSON.parse(text);
+      raw = Array.isArray(parsed) ? parsed : text.split(/[\n,]+/);
+    } catch {
+      raw = text.split(/[\n,]+/);
+    }
+  }
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  const out = [];
+  for (const item of raw) {
+    const candidate = typeof item === 'string'
+      ? item
+      : (item && typeof item === 'object' ? (item.name || item.title || item.label || '') : '');
+    const name = sanitizeString(candidate, 80).replace(/\s+/g, ' ').trim();
+    if (!name) continue;
+    const lower = name.toLowerCase();
+    if (seen.has(lower)) continue;
+    seen.add(lower);
+    out.push(name);
+    if (out.length >= 40) break;
+  }
+  return out;
 }
 
 /* ---- Catalog capacity ---------------------------------------------------- */
@@ -534,6 +573,7 @@ const getCatalog = async (req, res) => {
           capacity: catalogCapacity(fallback.products.length),
         },
         categories: CATEGORIES,
+        category_definitions: getCategoryDefinitions(),
         seasons: SEASONS,
         warning: 'Database unreachable — serving the last known good catalog snapshot.',
       });
@@ -600,10 +640,127 @@ const getCatalog = async (req, res) => {
         ...(counts ? { counts } : {}),
       },
       categories: CATEGORIES,
+      category_definitions: getCategoryDefinitions(),
       seasons: SEASONS,
     });
   } catch (err) {
     if (err instanceof ApiError) return res.status(err.statusCode).json({ status: 'error', code: err.code, message: err.message });
+    throw err;
+  }
+};
+
+/* ---- GET /api/admin/catalog/categories — list custom categories ---------- */
+const listCategories = async (req, res) => {
+  return res.status(200).json({
+    status: 'success',
+    data: getCategoryDefinitions(),
+  });
+};
+
+/* ---- POST /api/admin/catalog/categories — add a custom category ----------
+   Accepts multipart/form-data (fields: name, headline, description,
+   subcategories + optional hero image file) or JSON with image_url. */
+const createCategory = async (req, res) => {
+  try {
+    const body = req.body || {};
+    const title = sanitizeString(body.title || body.name, 80).replace(/\s+/g, ' ').trim();
+    if (!title || title.length < 2) {
+      throw new ApiError(422, 'Category name must be at least 2 characters.', 'validation_failed');
+    }
+    const key = slugifyCategoryName(title);
+    if (!key) {
+      throw new ApiError(422, 'Category name could not be converted to a valid key.', 'validation_failed');
+    }
+    const reserved = ['all', 'new-in', 'new'];
+    if (CATEGORIES.includes(key) || reserved.includes(key)
+      || normalizeCategoryKey(title) || normalizeCategoryKey(key)) {
+      throw new ApiError(409, 'That category name conflicts with an existing built-in collection.', 'category_exists');
+    }
+    const existing = getCategoryDefinitions();
+    const crumb = title.toUpperCase();
+    if (existing.some((cat) => cat.key === key
+      || cat.title.toLowerCase() === title.toLowerCase()
+      || String(cat.crumb || '').toUpperCase() === crumb)) {
+      throw new ApiError(409, 'A category with this name already exists.', 'category_exists');
+    }
+
+    const headline = sanitizeString(body.headline || body.subtitle, 200).replace(/\s+/g, ' ').trim();
+    if (!headline) {
+      throw new ApiError(422, 'Headline is required.', 'validation_failed');
+    }
+    const description = sanitizeString(body.description || body.desc, 1200);
+    if (!description) {
+      throw new ApiError(422, 'Description is required.', 'validation_failed');
+    }
+    const subcategories = parseCategorySubcategories(body.subcategories !== undefined ? body.subcategories : body.subs);
+    if (!subcategories.length) {
+      throw new ApiError(422, 'Add at least one sub-category.', 'validation_failed');
+    }
+
+    let imageUrl = sanitizeImageUrl(body.image_url);
+    let uploaded = null;
+    if (req && req.file) {
+      uploaded = {
+        buffer: req.file.buffer,
+        originalname: String(req.file.originalname || 'category-hero').slice(0, 100),
+        mimetype: String(req.file.mimetype || 'image/jpeg'),
+      };
+    } else if (body.image_data && body.image_name) {
+      const raw = String(body.image_data);
+      const base64 = raw.replace(/^data:image\/[a-z0-9.+-]+;base64,/i, '').replace(/\s+/g, '');
+      let buffer;
+      try { buffer = Buffer.from(base64, 'base64'); } catch { buffer = null; }
+      if (!buffer || buffer.length === 0) {
+        throw new ApiError(422, 'Invalid image data', 'invalid_image');
+      }
+      uploaded = {
+        buffer,
+        originalname: String(body.image_name).slice(0, 100),
+        mimetype: String(body.image_mimetype || 'image/jpeg'),
+      };
+    }
+    if (uploaded) {
+      const stored = await storeImage(uploaded);
+      imageUrl = stored && stored.url ? stored.url : imageUrl;
+    }
+    if (!imageUrl) {
+      throw new ApiError(422, 'Please upload a hero image for the category.', 'validation_failed');
+    }
+
+    const now = new Date().toISOString();
+    const definition = normalizeCustomCategory({
+      key,
+      title,
+      crumb,
+      headline,
+      description,
+      image_url: imageUrl,
+      subcategories,
+      created_at: now,
+      updated_at: now,
+    });
+    if (!definition) {
+      throw new ApiError(422, 'Category details could not be validated.', 'validation_failed');
+    }
+    const nextList = [...existing, definition];
+    writeCustomCategories(nextList);
+    return res.status(201).json({
+      status: 'success',
+      data: definition,
+      categories: nextList,
+      message: `"${definition.title}" category saved.`,
+    });
+  } catch (err) {
+    if (err && err.code === 'validation_failed') {
+      return res.status(422).json({
+        status: 'error',
+        code: 'validation_failed',
+        message: err.message,
+      });
+    }
+    if (err instanceof ApiError) {
+      return res.status(err.statusCode).json({ status: 'error', code: err.code, message: err.message });
+    }
     throw err;
   }
 };
@@ -1758,6 +1915,8 @@ const restoreSnapshot = async (req, res) => {
 
 module.exports = {
   getCatalog,
+  listCategories,
+  createCategory,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -1770,6 +1929,7 @@ module.exports = {
   removeBackupStorageProduct,
   restoreSnapshot,
   seedProducts,
+  getCategoryDefinitions,
   CATEGORIES,
   SEASONS,
 };

@@ -875,6 +875,7 @@
         data: Array.isArray(body && body.data) ? body.data : [],
         meta: (body && body.meta) || {},
         categories: Array.isArray(body && body.categories) ? body.categories : [],
+        category_definitions: Array.isArray(body && body.category_definitions) ? body.category_definitions : [],
         seasons: Array.isArray(body && body.seasons) ? body.seasons : [],
       };
     },

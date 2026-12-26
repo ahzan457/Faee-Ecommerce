@@ -13,6 +13,8 @@ const { ApiError, asyncWrap } = require('../middleware/errorHandler');
 const { rateLimit } = require('../middleware/rateLimit');
 const {
   getCatalog,
+  listCategories,
+  createCategory,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -25,6 +27,7 @@ const {
   removeBackupStorageProduct,
   restoreSnapshot,
   seedProducts,
+  getCategoryDefinitions,
   CATEGORIES,
   SEASONS,
 } = require('../controllers/catalogController');
@@ -93,9 +96,17 @@ router.get('/', catalogReadLimiter, asyncWrap(getCatalog));
 router.get('/meta', catalogReadLimiter, (req, res) => {
   return res.status(200).json({
     status: 'success',
-    data: { categories: CATEGORIES, seasons: SEASONS },
+    data: {
+      categories: CATEGORIES,
+      category_definitions: getCategoryDefinitions(),
+      seasons: SEASONS,
+    },
   });
 });
+
+/* ---- Custom categories (Catalog / Storefront Manager) ---- */
+router.get('/categories', catalogReadLimiter, asyncWrap(listCategories));
+router.post('/categories', catalogWriteLimiter, uploadSingle, asyncWrap(createCategory));
 
 /* ---- Image upload (standalone, multipart) ---- */
 router.post(

@@ -79,9 +79,9 @@
   const ocActivate = (card) => {
     const cat = card.dataset.cat;
     if (!cat) return;
-    /* clicking the selected card releases the filter */
-    const wasActive = card.classList.contains('is-active') && FA.getActive() === cat;
-    FA.setFilter(wasActive ? null : cat); /* one writer → paint + hold */
+    /* every click applies this exact parent category and clears any
+       stale sub-category / age filter — never falls back to all pieces */
+    FA.setFilter(cat, { age: null }); /* one writer → paint + scroll + hold */
   };
   if (ourCollections) {
     ourCollections.addEventListener('click', (e) => {
@@ -98,6 +98,47 @@
       e.preventDefault();
       ocActivate(card);
     });
+  }
+
+  const marqueeTrack = document.getElementById('collectionsMarquee');
+  const marqueeEscHtml = typeof FA.escHtml === 'function'
+    ? FA.escHtml
+    : (v) => String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+  function customMarqueeCardHtml(cat) {
+    const title = cat.title || cat.crumb || '';
+    const crumb = cat.crumb || String(title).toUpperCase();
+    const img = Array.isArray(cat.imgs) && cat.imgs[0] ? cat.imgs[0] : '';
+    return `<div class="oc-card" data-cat="${FA.escAttr(crumb)}" data-custom-card="1" role="button" tabindex="0" aria-label="Shop the ${FA.escAttr(title)} collection" style="min-width: 180px; height: 280px; border-radius: 90px 90px 0 0; border: 1.5px solid #D4AF37; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex-shrink: 0;">
+      <img src="${FA.escAttr(img)}" style="width: 100%; height: 210px; object-fit: cover; object-position: center top;" alt="${FA.escAttr(title)}">
+      <div style="background: #2B070B; height: 70px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 6px;">
+        <span style="color: #D4AF37; font-size: 9px; margin-bottom: 3px;"></span>
+        <span style="color: #FAF6F0; font-family: 'Playfair Display', serif; font-size: 11px; letter-spacing: 1px; font-weight: bold; text-align: center;">${marqueeEscHtml(crumb)}</span>
+      </div>
+    </div>`;
+  }
+
+  /* Append saved custom categories to both halves of the duplicated
+     marquee track so the existing seamless loop keeps its period. */
+  function renderCustomMarqueeCards() {
+    if (!marqueeTrack) return;
+    marqueeTrack.querySelectorAll('.oc-card[data-custom-card]').forEach((card) => card.remove());
+    const customCats = (FA.categories || []).filter((cat) => cat && cat.custom === true);
+    if (!customCats.length) return;
+    const baseCount = Math.floor(marqueeTrack.children.length / 2);
+    const html = customCats.map(customMarqueeCardHtml).join('');
+    const firstHalf = document.createElement('template');
+    firstHalf.innerHTML = html;
+    if (marqueeTrack.children[baseCount]) {
+      marqueeTrack.insertBefore(firstHalf.content, marqueeTrack.children[baseCount]);
+    } else {
+      marqueeTrack.appendChild(firstHalf.content);
+    }
+    const secondHalf = document.createElement('template');
+    secondHalf.innerHTML = html;
+    marqueeTrack.appendChild(secondHalf.content);
   }
 
   /* ================================================================
@@ -126,7 +167,8 @@
 
     const ordered = [];
     (cat.subs || []).forEach((sub) => {
-      if (sub && owned.has(sub.name) && !ordered.includes(sub.name)) ordered.push(sub.name);
+      if (!sub || !sub.name) return;
+      if ((cat.custom || owned.has(sub.name)) && !ordered.includes(sub.name)) ordered.push(sub.name);
     });
     (FA.products || []).forEach((p) => {
       if (p && p.sub && owned.has(p.sub) && !ordered.includes(p.sub)) ordered.push(p.sub);
@@ -139,7 +181,7 @@
     if (!bar) return;
     const crumb = resolved.mode === 'cat'
       ? resolved.value
-      : (resolved.mode === 'sub' ? FA.subToCat[resolved.value] : null);
+      : (resolved.mode === 'sub' ? (resolved.cat || FA.subToCat[resolved.value]) : null);
     const cat = crumb ? FA.catByCrumb[crumb] : null;
     if (!cat) { bar.hidden = true; bar.innerHTML = ''; return; }
 
@@ -164,7 +206,9 @@
      ================================================================ */
   let applyingHistory = false;
 
-  const SECTION_KEYS = new Set((FA.categories || []).map((cat) => cat.key));
+  function isSectionKey(token) {
+    return (FA.categories || []).some((cat) => cat && cat.key === token);
+  }
 
   function decodeHash() {
     const raw = String(window.location.hash || '').replace(/^#/, '');
@@ -194,7 +238,7 @@
   function categoryKeyForResolved(resolved) {
     if (!resolved || resolved.mode === 'all') return null;
     const crumb = resolved.mode === 'sub'
-      ? (FA.subToCat[resolved.value] || null)
+      ? (resolved.cat || FA.subToCat[resolved.value] || null)
       : resolved.value;
     if (!crumb || !FA.catByCrumb || !FA.catByCrumb[crumb]) return null;
     return FA.catByCrumb[crumb].key;
@@ -213,20 +257,31 @@
     }
   }
 
+  function activeAgeKey(resolved) {
+    if (resolved && resolved.age) return resolved.age;
+    if (typeof FA.getAge === 'function') return FA.getAge() || null;
+    return null;
+  }
+
   function urlForFilter(resolved) {
     const url = new URL(window.location.href);
     url.searchParams.delete('category'); /* legacy alias folds into ?cat= */
     if (resolved && resolved.mode === 'sub') {
-      const crumb = FA.subToCat[resolved.value] || null;
+      const crumb = resolved.cat || FA.subToCat[resolved.value] || null;
       if (crumb) url.searchParams.set('cat', crumb);
       else url.searchParams.delete('cat');
       url.searchParams.set('sub', resolved.value);
+      const age = activeAgeKey(resolved);
+      if (age) url.searchParams.set('age', age);
+      else url.searchParams.delete('age');
     } else if (resolved && resolved.mode === 'cat') {
       url.searchParams.set('cat', resolved.value);
       url.searchParams.delete('sub');
+      url.searchParams.delete('age');
     } else {
       url.searchParams.delete('cat');
       url.searchParams.delete('sub');
+      url.searchParams.delete('age');
     }
     return url;
   }
@@ -239,6 +294,7 @@
     if (next === current) return;
     const state = {
       faFilter: resolved && resolved.mode !== 'all' ? resolved.value : null,
+      faAge: activeAgeKey(resolved),
       faSection: sectionKey || null,
     };
     try {
@@ -256,8 +312,8 @@
     const activeHash = decodeHash();
     /* keep a discovered section hash aligned with the active category */
     if (activeKey) {
-      if (SECTION_KEYS.has(activeHash) && activeHash !== activeKey) url.hash = '#' + activeKey;
-    } else if (SECTION_KEYS.has(activeHash)) {
+      if (isSectionKey(activeHash) && activeHash !== activeKey) url.hash = '#' + activeKey;
+    } else if (isSectionKey(activeHash)) {
       url.hash = '';
     }
     const next = url.pathname + url.search + url.hash;
@@ -266,6 +322,7 @@
 
     const state = {
       faFilter: resolved && resolved.mode !== 'all' ? resolved.value : null,
+      faAge: activeAgeKey(resolved),
     };
     try {
       if (options.replace) window.history.replaceState(state, '', next);
@@ -275,17 +332,22 @@
     }
   }
 
-  /* Read the canonical filter from the address bar, tolerant of the
-     ?category= alias, slug casing and a ?sub= deep link. */
-  function filterFromUrl() {
+  /* Read the canonical filter + age bracket from the address bar,
+     tolerant of the ?category= alias, slug casing and ?sub= links. */
+  function filterStateFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const rawSub = params.get('sub');
     const sub = FA.normalize(rawSub)
       || (rawSub && (FA.products || []).some((p) => p.sub === rawSub) ? rawSub : null);
-    if (sub && (FA.subToCat[sub] || (FA.products || []).some((p) => p.sub === sub))) return sub;
+    const age = typeof FA.normalizeAge === 'function'
+      ? FA.normalizeAge(params.get('age'))
+      : null;
+    if (sub && (FA.subToCat[sub] || (FA.products || []).some((p) => p.sub === sub))) {
+      return { value: sub, age };
+    }
 
     const cat = FA.normalize(params.get('cat') || params.get('category'));
-    return cat || null;
+    return { value: cat || null, age: null };
   }
 
   /* the engine contract: re-render the bar and mirror state to the URL */
@@ -297,10 +359,10 @@
 
   /* back / forward — re-apply the historical filter without scrolling */
   window.addEventListener('popstate', () => {
-    const value = filterFromUrl();
+    const state = filterStateFromUrl();
     applyingHistory = true;
     try {
-      FA.setFilter(value, { scroll: false });
+      FA.setFilter(state.value, { scroll: false, age: state.age });
     } finally {
       applyingHistory = false;
     }
@@ -313,7 +375,7 @@
     plSubBar.addEventListener('click', (e) => {
       const chip = e.target.closest('.pl-chip');
       if (!chip) return;
-      FA.setFilter(chip.dataset.sub || chip.dataset.cat || null, { scroll: false });
+      FA.setFilter(chip.dataset.sub || chip.dataset.cat || null, { scroll: true, age: null });
     });
   }
 
@@ -324,10 +386,22 @@
      so a category link from the homepage lands on the products instead
      of the top hero. Only fires when the URL carries a filter; a plain
      collections.html visit stays at the top. */
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
   function autoScrollToListing() {
     const target = document.getElementById('productListing');
     if (!target) return;
-    const glide = () => target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+    const glide = () => {
+      try {
+        target.scrollIntoView({ behavior, block: 'start' });
+      } catch {
+        try { target.scrollIntoView(true); } catch { /* no scroll support */ }
+      }
+    };
     /* two frames let the chips, count and grid classes paint first */
     requestAnimationFrame(() => requestAnimationFrame(glide));
   }
@@ -341,7 +415,7 @@
     const target = document.getElementById('our-collections');
     if (!target) return;
     const glide = () => {
-      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      target.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
       if (window.__faDeepLinkSection === 'our-collections'
           && window.location.hash !== '#our-collections') {
         try {
@@ -403,7 +477,7 @@
   }
 
   function glideToSection(section, opts = {}) {
-    const behavior = opts.behavior === 'auto' ? 'auto' : 'smooth';
+    const behavior = opts.behavior === 'auto' || prefersReducedMotion() ? 'auto' : 'smooth';
     const target = sectionTargetFor(section);
     paintActiveAnchor(section);
     if (!target) return false;
@@ -433,7 +507,7 @@
 
   function openCollection(value, options = {}) {
     const section = sectionByKey(value);
-    const behavior = options.behavior === 'auto' ? 'auto' : 'smooth';
+    const behavior = options.behavior === 'auto' || prefersReducedMotion() ? 'auto' : 'smooth';
 
     /* unknown token → safe fallback: scroll to a real element if present,
        otherwise leave the page untouched (never throw / never hard jump) */
@@ -515,11 +589,14 @@
   /* boot paint — the engine's fa-filter dispatches fired before this
      controller existed, so paint once from the live filter state */
   const bootFilter = FA.getActive();
-  const bootResolved = FA.resolve(bootFilter);
+  const bootResolved = Object.assign({}, FA.resolve(bootFilter), {
+    age: typeof FA.getAge === 'function' ? FA.getAge() : null,
+  });
   const bootParams = new URLSearchParams(window.location.search);
   const bootHasFilterQuery = bootParams.has('cat')
     || bootParams.has('category')
-    || bootParams.has('sub');
+    || bootParams.has('sub')
+    || bootParams.has('age');
   const bootHashRaw = window.__faDeepLinkSection || decodeHash();
   const bootHashToken = String(bootHashRaw || '').replace(/^#/, '');
   const bootSectionHash = bootHashToken === 'our-collections';
@@ -553,12 +630,12 @@
     const activeKey = categoryKeyForResolved(bootResolved);
     if (bootHashSection && activeKey && bootHashSection.key === activeKey) {
       /* reloaded/opened a Discover deep link whose filter matches the
-         section hash — keep the chosen category/sub filter and glide
-         straight to that collection section */
+         section hash — keep the chosen category/sub filter aligned with
+         the section hash and still land on the filtered product listing */
       applyUrlForSection(bootResolved, bootHashSection.key, 'replace');
       if (typeof FA.setDiscoverIndex === 'function') FA.setDiscoverIndex(bootHashSection.index);
       paintActiveAnchor(bootHashSection);
-      glideToSection(bootHashSection, { behavior: 'smooth', focus: true });
+      autoScrollToListing();
       if (dyn) holdCarousel4s();
     } else {
       /* An explicit filter query is the more specific intent (and can coexist
@@ -584,4 +661,29 @@
       autoScrollToCollections();
     }
   }
+
+  renderCustomMarqueeCards();
+
+  /* custom categories arrive with the live catalog sync — append their
+     marquee cards and refresh the sub-category bar from the new list */
+  window.addEventListener('faee:catalog-live', () => {
+    renderCustomMarqueeCards();
+    const resolved = Object.assign({}, FA.resolve(FA.getActive()), {
+      age: typeof FA.getAge === 'function' ? FA.getAge() : null,
+    });
+    renderSubBar(resolved);
+    if (!FA.getActive()) {
+      const hashSection = sectionByKey(decodeHash());
+      const customHash = hashSection
+        && (FA.categories || []).some((cat) => cat && cat.key === hashSection.key && cat.custom);
+      if (customHash) {
+        openCollection(hashSection.key, {
+          history: 'replace',
+          behavior: 'smooth',
+          focus: false,
+          source: 'custom-live',
+        });
+      }
+    }
+  });
 })();

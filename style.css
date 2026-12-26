@@ -3558,7 +3558,7 @@ body.ch-page { background: var(--ivory); }
 }
 /* keep the fixed navbar / page chrome clear when a category deep link
    auto-scrolls straight to the listing */
-#productListing { scroll-margin-top: calc(var(--nav-h) + 14px); }
+#productListing { scroll-margin-top: calc(var(--nav-h) + 16px); }
 
 /* Deep-link target for the homepage campaign banner. The navbar on this page
    is in-flow, but the offset keeps the heading comfortably clear on mobile

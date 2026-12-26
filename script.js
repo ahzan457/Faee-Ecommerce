@@ -1400,6 +1400,9 @@
   /* own-key guard — URL input must never resolve Object prototype names */
   const dynHasOwn = (map, key) => Object.prototype.hasOwnProperty.call(map, key);
 
+  /* unresolved ?cat= / ?sub= deep link retried once custom categories arrive */
+  let pendingCustomDeepLink = null;
+
   /* ============================================================
      URL FILTER NORMALISATION
      Deep links may arrive as a crumb (?cat=KAFTAN), a category
@@ -1408,45 +1411,208 @@
      folded to the canonical value the filter engine understands:
      a category crumb or an exact sub-category name.
      ============================================================ */
+  function dynDecodeFilterToken(value) {
+    let raw = String(value == null ? '' : value).trim();
+    if (!raw) return '';
+    for (let pass = 0; pass < 2; pass++) {
+      if (!/%[0-9a-f]{2}/i.test(raw)) break;
+      try {
+        const decoded = decodeURIComponent(raw);
+        if (!decoded || decoded === raw) break;
+        raw = decoded;
+      } catch { break; }
+    }
+    return raw.replace(/\+/g, ' ').trim();
+  }
+
   function dynFilterSlug(value) {
-    return String(value == null ? '' : value)
+    return dynDecodeFilterToken(value)
       .toLowerCase()
+      .replace(/['\u2019`]/g, '')
       .replace(/&/g, ' and ')
-      .replace(/[_/\s]+/g, ' ')
+      .replace(/[_/\s-]+/g, ' ')
       .replace(/[^a-z0-9]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
   }
 
+  /* plural/singular tolerant token canonicaliser — "Nighties"/"Nighty",
+     "Dresses"/"Dress", "Tops"/"Top", "Hijabs"/"Hijab" all fold to the
+     same comparison token without touching display names. */
+  function dynCanonicalToken(token) {
+    const t = String(token || '');
+    if (t.length > 4 && /ies$/.test(t)) return t.slice(0, -3) + 'y';
+    if (t.length > 4 && /(?:ches|shes|sses|xes|zes)$/.test(t)) return t.slice(0, -2);
+    if (t.length > 3 && /s$/.test(t) && !/(?:ss|us|is)$/.test(t)) return t.slice(0, -1);
+    return t;
+  }
+
+  function dynFilterSignature(value, opts = {}) {
+    const slug = dynFilterSlug(value);
+    if (!slug) return '';
+    let tokens = slug.split(' ').map(dynCanonicalToken);
+    if (opts.dropAnd) tokens = tokens.filter((token) => token !== 'and');
+    return tokens.join(' ');
+  }
+
+  function dynFilterTokenMatches(a, b) {
+    const sigA = dynFilterSignature(a);
+    const sigB = dynFilterSignature(b);
+    if (!sigA || !sigB) return false;
+    return [
+      [sigA, sigB],
+      [dynFilterSignature(a, { dropAnd: true }), dynFilterSignature(b, { dropAnd: true })],
+      [sigA.replace(/ /g, ''), sigB.replace(/ /g, '')],
+    ].some(([left, right]) => left && left === right);
+  }
+
+  function dynAllProductsSafe() {
+    try { return Array.isArray(PRODUCT_SET) ? PRODUCT_SET : []; } catch { return []; }
+  }
+
+  /* folder-name aliases → canonical sub name, sourced from the explicit
+     folder map and every product's real ./Products/... asset path. */
+  function dynFolderAliasMap() {
+    const map = {};
+    const add = (crumb, alias, sub) => {
+      if (!crumb || !alias || !sub) return;
+      if (!map[crumb]) map[crumb] = {};
+      map[crumb][alias] = sub;
+    };
+    try {
+      Object.keys(SUBCATEGORY_BY_FOLDER).forEach((crumb) => {
+        const entries = SUBCATEGORY_BY_FOLDER[crumb] || {};
+        Object.keys(entries).forEach((folder) => add(crumb, folder, entries[folder]));
+      });
+    } catch { /* path map hydrates from live product rows below */ }
+    dynAllProductsSafe().forEach((product) => {
+      if (!product) return;
+      const imgs = Array.isArray(product.imgs) ? product.imgs : [];
+      imgs.forEach((img) => {
+        const path = typeof decodeAssetPath === 'function' ? decodeAssetPath(img) : '';
+        if (!path) return;
+        const segments = path.split('/').map((part) => part.trim()).filter(Boolean);
+        const rootIdx = segments.findIndex((part) => part.toLowerCase() === 'products');
+        if (rootIdx < 0 || rootIdx >= segments.length - 2) return;
+        const folders = segments.slice(rootIdx + 1, -1);
+        if (!folders.length) return;
+        const folderSlug = String(folders[0]).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '');
+        const crumb = CATEGORY_FOLDER_TO_CRUMB[folderSlug];
+        if (!crumb || !folders[1] || !product.sub) return;
+        const subFolder = String(folders[1]).toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '');
+        add(crumb, subFolder, product.sub);
+      });
+    });
+    return map;
+  }
+
+  const CATEGORY_TEXT_ALIASES = {
+    KAFTAN: ['Kaftan', 'Kaftans', 'Kaftan Collection', 'Kaftan Collections'],
+    MATERNITY: ['Maternity', 'Maternity Collection', 'Maternity Collections', 'Maternity Wear'],
+    CORDSETS: ['Cordset', 'Cordsets', 'Cord Set', 'Cord Sets', 'Co-ord Set', 'Co-ord Sets', 'Co Ord Set', 'Co Ord Sets', 'Cordset Collection', 'Cordsets Collection'],
+    NIGHTWEAR: ['Nightwear', 'Night Wears', 'Nightwear Collection', 'Nightwear Collections'],
+    HIJABS: ['Hijab', 'Hijabs', 'Hijab Collection', 'Hijabs Collection', 'Hijab Collections'],
+    'PRAYER WEAR': ['Prayer Wear', 'Prayer Wears', 'Prayer Wear Collection', 'Prayer Wear Collections'],
+    ACCESSORIES: ['Accessory', 'Accessories', 'Accessories Collection'],
+    KIDS: ['Kid', 'Kids', 'Kids Collection', 'Kids Collections', 'Kids Wear'],
+  };
+  const SUBCATEGORY_TEXT_ALIASES = {
+    'Pattupaavada': ['Pattupavada', 'Pattu Pavada', 'Pattu Pavadam', 'Pattu Pavadai'],
+    'Aura Cross Cut Cordset': ['Aura Cut Cordset', 'Aura Cut Co-ord Set', 'Aura Cross Cut Co-ord Set', 'Aura Cordset', 'Aura Cut Cord Set'],
+    'Zipless Feeding Gown': ['Zipless Maternity Gown', 'Zipless Gown', 'Zipless Maternity Nighty'],
+    'Kaftan Shirt': ['Kaftan Shirts'],
+    'Kaftan Tops': ['Kaftan Top'],
+    'Kaftan Nighties': ['Kaftan Nighty', 'Kaftan Nightie'],
+    'Anarkali Nighties': ['Anarkali Nighty', 'Anarkali Nightie'],
+    'Premium Cordset': ['Premium Cordsets', 'Premium Cord Set', 'Premium Cord Sets'],
+    'Long Sleeve Cordset': ['Long Sleeve Cordsets', 'Long Sleeve Cord Set', 'Long Sleeve Cord Sets'],
+    'Maxi Dress': ['Maxi Dresses'],
+    'Ribbed Nightwear Sets': ['Ribbed Nightwear Set', 'Ribbed Nightwear'],
+    'Jersey Hijabs': ['Jersey Hijab'],
+    'Chiffon Hijabs': ['Chiffon Hijab'],
+    "Women's Prayer Dresses": ["Women's Prayer Dress", 'Womens Prayer Dress', 'Womens Prayer Dresses', 'Women Prayer Dress', 'Women Prayer Dresses'],
+    'Kids Prayer Wear': ['Kids Prayer Dress', 'Kids Prayer Dresses', 'Kid Prayer Wear'],
+    'Sleeve Covers': ['Sleeve Cover'],
+    'Other Accessories': ['Other Accessory'],
+    'Frocks': ['Frock'],
+  };
+
+  function dynCategoryAliases(cat) {
+    if (!cat) return [];
+    const aliases = [cat.crumb, cat.key, cat.title, ...(CATEGORY_TEXT_ALIASES[cat.crumb] || [])];
+    const stripped = String(cat.title || '').replace(/\s+collections?\b/i, '').trim();
+    if (stripped) aliases.push(stripped);
+    try {
+      Object.keys(CATEGORY_FOLDER_TO_CRUMB).forEach((folder) => {
+        if (CATEGORY_FOLDER_TO_CRUMB[folder] === cat.crumb) aliases.push(folder);
+      });
+    } catch { /* no folder aliases */ }
+    return aliases.filter(Boolean);
+  }
+
+  function dynSubAliases(crumb, subName) {
+    const aliases = [subName, ...(SUBCATEGORY_TEXT_ALIASES[subName] || [])];
+    const folderMap = dynFolderAliasMap()[crumb] || {};
+    Object.keys(folderMap).forEach((folder) => {
+      if (folderMap[folder] === subName) aliases.push(folder);
+    });
+    return aliases;
+  }
+
   function dynNormalizeFilterToken(value) {
-    const raw = String(value == null ? '' : value).trim();
+    const raw = dynDecodeFilterToken(value);
     if (!raw) return null;
 
     /* exact fast path — the canonical form most links already use */
     if (dynHasOwn(DYN_CAT_BY_CRUMB, raw) || dynHasOwn(DYN_SUB_TO_CAT, raw)) return raw;
 
-    const wanted = dynFilterSlug(raw);
-    if (!wanted) return null;
-
+    /* 1 · category aliases (crumb, key, display title, folder names) */
     for (const cat of DYN_CATEGORIES) {
-      if (dynFilterSlug(cat.crumb) === wanted
-        || dynFilterSlug(cat.key) === wanted
-        || dynFilterSlug(cat.title) === wanted) return cat.crumb;
-
-      for (const sub of cat.subs) {
-        if (dynFilterSlug(sub.name) === wanted) return sub.name;
+      if (dynCategoryAliases(cat).some((alias) => dynFilterTokenMatches(raw, alias))) {
+        return cat.crumb;
       }
+    }
+
+    /* 2 · configured sub-category aliases + path-derived folder keys */
+    for (const cat of DYN_CATEGORIES) {
+      for (const sub of cat.subs) {
+        if (dynSubAliases(cat.crumb, sub.name).some((alias) => dynFilterTokenMatches(raw, alias))) {
+          return sub.name;
+        }
+      }
+    }
+
+    /* 3 · live catalog sub-categories (registered or arriving in rows) */
+    const candidateSubs = new Set();
+    Object.keys(DYN_SUB_TO_CAT).forEach((name) => candidateSubs.add(name));
+    dynAllProductsSafe().forEach((product) => {
+      if (product && product.sub) candidateSubs.add(product.sub);
+    });
+    for (const subName of candidateSubs) {
+      const crumb = DYN_SUB_TO_CAT[subName]
+        || (dynAllProductsSafe().find((p) => p && p.sub === subName && p.cat) || {}).cat
+        || null;
+      const aliases = crumb ? dynSubAliases(crumb, subName) : [subName];
+      if (aliases.some((alias) => dynFilterTokenMatches(raw, alias))) return subName;
     }
     return null;
   }
 
   /* paint every highlightable surface from the resolved filter state */
   function paintFilterChrome(resolved) {
+    const activeCat = resolved.mode === 'cat'
+      ? resolved.value
+      : (resolved.mode === 'sub'
+        ? (resolved.cat || DYN_SUB_TO_CAT[resolved.value] || null)
+        : null);
+
     /* 1 · dynasty arch-cards (gold ring) — this slideshow rebuilds its
-       cards constantly, so always re-query and never cache the list */
+       cards constantly, so always re-query and never cache the list.
+       A sub card only glows when BOTH its parent category and sub match. */
     document.querySelectorAll('#dynasty .d-card[data-sub]').forEach((card) => {
       const on = resolved.mode === 'sub'
-        ? card.dataset.sub === resolved.value
+        ? (card.dataset.sub === resolved.value
+          && (!activeCat || card.dataset.cat === activeCat))
         : (resolved.mode === 'cat' && card.dataset.cat === resolved.value);
       card.classList.toggle('is-active', on);
     });
@@ -1455,9 +1621,6 @@
        markup, so highlight every copy of the selected category; the
        parent card stays ringed while one of its sub tabs is active,
        so browsing a sub never visually orphans its parent */
-    const activeCat = resolved.mode === 'cat'
-      ? resolved.value
-      : (resolved.mode === 'sub' ? DYN_SUB_TO_CAT[resolved.value] : null);
     document.querySelectorAll('.oc-card[data-cat]').forEach((card) => {
       card.classList.toggle('is-active', resolved.mode !== 'all' && card.dataset.cat === activeCat);
     });
@@ -1489,6 +1652,172 @@
       e.stopPropagation();
       window.location.href = `collections.html?cat=${encodeURIComponent(cat)}`;
     });
+  }
+
+  /* ============================================================
+     ASSET-PATH FILTER CLASSIFICATION — category, sub-category and
+     age filter keys are derived strictly from the product's actual
+     ./Products/... image path. Names, prices, currency, image lists
+     and descriptive metadata are never rewritten here.
+     ============================================================ */
+  const AGE_PATH_GROUPS = {
+    '2-3': '2-3 Years',
+    '3-6': '3-6 Years',
+    '3-4': '3-4 Years',
+    '5-6': '5-6 Years',
+    '7-8': '7-8 Years',
+    '9-14': '9-14 Years',
+  };
+  const CATEGORY_FOLDER_TO_CRUMB = {
+    kaftan: 'KAFTAN', maternity: 'MATERNITY',
+    cordset: 'CORDSETS', cordsets: 'CORDSETS', cordsetcollection: 'CORDSETS',
+    nightwear: 'NIGHTWEAR',
+    hijab: 'HIJABS', hijabs: 'HIJABS',
+    prayerwear: 'PRAYER WEAR',
+    accessories: 'ACCESSORIES',
+    kids: 'KIDS',
+  };
+  const CATEGORY_FOLDER_TO_KEY = {
+    KAFTAN: 'kaftan', MATERNITY: 'maternity', CORDSETS: 'cordset',
+    NIGHTWEAR: 'nightwear', HIJABS: 'hijabs', 'PRAYER WEAR': 'prayerwear',
+    ACCESSORIES: 'accessories', KIDS: 'kids',
+  };
+  const SUBCATEGORY_BY_FOLDER = {
+    KAFTAN: {
+      kaftantops: 'Kaftan Tops',
+      kaftancordset: 'Kaftan Cordset',
+      kaftannighties: 'Kaftan Nighties',
+      kaftanshirts: 'Kaftan Shirt',
+      kaftanshirt: 'Kaftan Shirt',
+    },
+    MATERNITY: {
+      anarkalinighties: 'Anarkali Nighties',
+      maxidress: 'Maxi Dress',
+      auracutcordset: 'Aura Cross Cut Cordset',
+      auracrosscutcordset: 'Aura Cross Cut Cordset',
+      ziplessmaternitygown: 'Zipless Feeding Gown',
+      ziplessfeedinggown: 'Zipless Feeding Gown',
+    },
+    CORDSETS: {
+      premiumcordset: 'Premium Cordset',
+      longsleevecordset: 'Long Sleeve Cordset',
+    },
+    NIGHTWEAR: {
+      ribbednightwearsets: 'Ribbed Nightwear Sets',
+    },
+    HIJABS: {
+      jerseyhijabs: 'Jersey Hijabs',
+      chiffonhijabs: 'Chiffon Hijabs',
+    },
+    'PRAYER WEAR': {
+      kidsprayerwear: 'Kids Prayer Wear',
+      wsprayerdresses: "Women's Prayer Dresses",
+    },
+    ACCESSORIES: {
+      sleevecovers: 'Sleeve Covers',
+      otheraccessories: 'Other Accessories',
+    },
+    KIDS: {
+      pattupavada: 'Pattupaavada',
+      pattupaavada: 'Pattupaavada',
+      frocks: 'Frocks',
+    },
+  };
+  const ROOT_FOLDER_SUBCATEGORY = {
+    CORDSETS: 'Premium Cordset',
+    NIGHTWEAR: 'Ribbed Nightwear Sets',
+    'PRAYER WEAR': "Women's Prayer Dresses",
+  };
+
+  function assetPathSlug(value) {
+    return String(value == null ? '' : value)
+      .toLowerCase()
+      .replace(/&/g, ' and ')
+      .replace(/[^a-z0-9]+/g, '');
+  }
+
+  function decodeAssetPath(value) {
+    let raw = String(value == null ? '' : value).trim();
+    if (!raw) return '';
+    raw = raw.split(/[?#]/)[0];
+    try { raw = decodeURIComponent(raw); } catch { /* keep raw */ }
+    return raw.replace(/\\/g, '/').replace(/\/+/g, '/');
+  }
+
+  function deriveFilterKeysFromAssetPath(value) {
+    const path = decodeAssetPath(value);
+    if (!path) return null;
+    const segments = path.split('/').map((part) => part.trim()).filter(Boolean);
+    const rootIdx = segments.findIndex((part) => part.toLowerCase() === 'products');
+    if (rootIdx < 0 || rootIdx >= segments.length - 2) return null;
+    const rel = segments.slice(rootIdx + 1);
+    const folders = rel.slice(0, -1);
+    if (!folders.length) return null;
+
+    const crumb = CATEGORY_FOLDER_TO_CRUMB[assetPathSlug(folders[0])] || null;
+    if (!crumb) return null;
+
+    const subFolder = folders[1] ? assetPathSlug(folders[1]) : '';
+    const subMap = SUBCATEGORY_BY_FOLDER[crumb] || {};
+    const sub = subFolder
+      ? (subMap[subFolder] || '')
+      : (ROOT_FOLDER_SUBCATEGORY[crumb] || '');
+
+    let ageGroup = '';
+    for (const part of rel) {
+      const match = part.toLowerCase().match(/(?:^|[^0-9])(\d{1,2})\s*(?:to|-|\u2013|\u2014)\s*(\d{1,2})(?:[^0-9]|$)/);
+      if (!match) continue;
+      const key = `${parseInt(match[1], 10)}-${parseInt(match[2], 10)}`;
+      if (AGE_PATH_GROUPS[key]) { ageGroup = key; break; }
+    }
+
+    return {
+      categoryKey: CATEGORY_FOLDER_TO_KEY[crumb] || null,
+      cat: crumb,
+      sub,
+      ageGroup,
+      ageLabel: ageGroup ? AGE_PATH_GROUPS[ageGroup] : '',
+    };
+  }
+
+  function deriveFilterKeysFromPaths(paths) {
+    const list = Array.isArray(paths) ? paths : [paths];
+    for (const item of list) {
+      const derived = deriveFilterKeysFromAssetPath(item);
+      if (derived) return derived;
+    }
+    return null;
+  }
+
+  function normalizeAgeGroupKey(value) {
+    if (value == null) return null;
+    let raw = String(value).trim().toLowerCase();
+    if (!raw) return null;
+    raw = raw.replace(/[\u2013\u2014]/g, '-').replace(/^age\s+/, '').replace(/\s*years?\b/g, '').replace(/\s+/g, '');
+    const match = raw.match(/^(\d{1,2})(?:-|to)(\d{1,2})$/);
+    if (!match) return null;
+    const key = `${parseInt(match[1], 10)}-${parseInt(match[2], 10)}`;
+    return AGE_PATH_GROUPS[key] ? key : null;
+  }
+
+  function applyPathDerivedFilterKeys(product, paths) {
+    if (!product || typeof product !== 'object') return product;
+    const list = Array.isArray(paths) ? paths : (Array.isArray(product.imgs) ? product.imgs : []);
+    const derived = deriveFilterKeysFromPaths(list);
+    if (!derived) return product;
+    if (derived.cat) product.cat = derived.cat;
+    if (derived.sub) product.sub = derived.sub;
+    if (derived.ageGroup) {
+      product.ageGroup = derived.ageGroup;
+      const existingAge = typeof product.age === 'string' ? product.age.trim() : '';
+      if (!existingAge || normalizeAgeGroupKey(existingAge) !== derived.ageGroup) {
+        product.age = derived.ageLabel;
+      }
+    } else {
+      delete product.ageGroup;
+      delete product.age;
+    }
+    return product;
   }
 
   /* ============================================================
@@ -2816,6 +3145,11 @@
        Sets' sub had no real stocked pieces and is retired with it. */
   ];
 
+  /* Attach path-derived filter keys to every static entry before the
+     grid renders; product names, prices, images and other metadata
+     are left exactly as declared. */
+  PRODUCT_SET.forEach((product) => applyPathDerivedFilterKeys(product));
+
   /* ============================================================
      SKU REGISTRY — internal codes, assigned by ONE writer pass so
      numbers are stable across sessions (array order + per-sub
@@ -3072,6 +3406,7 @@
 
   const fmtPrice = (n) => `AED ${wholeAed(n).toLocaleString('en-US')}`;
   let activeSub = null; /* a category crumb (cat mode) or a sub name (sub mode) */
+  let activeCat = null; /* exact parent category crumb for the active filter */
 
   /* ============================================================
      AGE FILTER PILLS — age-bracket selector per kids sub-category
@@ -3107,6 +3442,9 @@
       if (ageBar) ageBar.hidden = true;
       return;
     }
+    if (activeAge && !brackets.some((bracket) => bracket.key === activeAge)) {
+      activeAge = null; /* a bracket from another sub never leaks across */
+    }
     if (!ageBar) {
       ageBar = document.createElement('div');
       ageBar.className = 'age-bar';
@@ -3116,8 +3454,8 @@
       ageBar.addEventListener('click', (e) => {
         const tab = e.target.closest('.age-tab');
         if (!tab) return;
-        activeAge = (activeAge === tab.dataset.age) ? null : tab.dataset.age;
-        setSubFilter(ageBar.dataset.sub, { scroll: false }); /* one writer repaints all */
+        const nextAge = (activeAge === tab.dataset.age) ? null : tab.dataset.age;
+        setSubFilter(ageBar.dataset.sub, { scroll: true, age: nextAge }); /* one writer repaints all */
       });
       plGrid.insertAdjacentElement('beforebegin', ageBar);
     }
@@ -3135,6 +3473,13 @@
     ageBar.hidden = false;
   }
 
+  function dynParentCatForSub(sub) {
+    if (!sub) return null;
+    if (dynHasOwn(DYN_SUB_TO_CAT, sub)) return DYN_SUB_TO_CAT[sub];
+    const hit = PRODUCT_SET.find((p) => p && p.sub === sub && p.cat);
+    return hit ? hit.cat : null;
+  }
+
   /* filter resolution: exact sub → owning category card → category
      crumb (Our Collections cards) → everything */
   function dynResolveFilter(value) {
@@ -3143,48 +3488,82 @@
        when its edit is temporarily empty, so the graceful empty
        state shows instead of silently widening to the whole shop */
     if (dynHasOwn(DYN_SUB_TO_CAT, value) || PRODUCT_SET.some((p) => p.sub === value)) {
-      return { mode: 'sub', value };
+      return { mode: 'sub', value, cat: dynParentCatForSub(value) };
     }
-    if (dynHasOwn(DYN_CAT_BY_CRUMB, value)) return { mode: 'cat', value }; /* category click */
+    if (dynHasOwn(DYN_CAT_BY_CRUMB, value)) return { mode: 'cat', value, cat: value }; /* category click */
     return { mode: 'all' };
+  }
+
+  function prefersReducedMotion() {
+    return typeof window.matchMedia === 'function'
+      && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+
+  function scrollToListing() {
+    if (!productListingSection) return;
+    const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
+    try {
+      productListingSection.scrollIntoView({ behavior, block: 'start' });
+    } catch {
+      try { productListingSection.scrollIntoView(true); } catch { /* no scroll support */ }
+    }
   }
 
   /* one writer for filter state → grid, count, reset, breadcrumbs,
      sub-bar and every category highlight surface */
   function setSubFilter(sub, opts = {}) {
     const { scroll = true, onResume, silent = false } = opts;
+    if (sub && pendingCustomDeepLink) pendingCustomDeepLink = null;
     /* normalise every entry point (deep links, chips, cards) to one
        canonical value so highlights and URL state can never drift */
     const requested = dynNormalizeFilterToken(sub);
     activeSub = requested
       || (sub && PRODUCT_SET.some((p) => p.sub === sub) ? sub : null);
     const resolved = dynResolveFilter(activeSub);
+    /* exact parent category — either the sub's true owner or the category
+       crumb itself; an explicit opts.cat only fills a missing owner. */
+    if (resolved.mode === 'sub' && !resolved.cat && opts.cat != null) {
+      const parentToken = dynNormalizeFilterToken(opts.cat);
+      if (parentToken && dynHasOwn(DYN_CAT_BY_CRUMB, parentToken)) resolved.cat = parentToken;
+    }
+    activeCat = resolved.mode === 'all' ? null : (resolved.cat || null);
+    const ageBrackets = resolved.mode === 'sub' ? AGE_FILTER_SUBS[resolved.value] : null;
+    const hasAgeOpt = Object.prototype.hasOwnProperty.call(opts, 'age');
+    const requestedAge = hasAgeOpt ? normalizeAgeGroupKey(opts.age) : null;
+    activeAge = ageBrackets && requestedAge
+      && ageBrackets.some((bracket) => bracket.key === requestedAge)
+      ? requestedAge
+      : null;
+    const filterState = Object.assign({}, resolved, { cat: activeCat, age: activeAge });
 
     /* one truth for every highlight: arch-cards, marquee cards,
        sub-category chip bar — plus the Kids Prayer Wear age cards */
-    paintFilterChrome(resolved);
-    renderAgeBar(resolved);
+    paintFilterChrome(filterState);
+    renderAgeBar(filterState);
 
     /* carousel sync — one event, two consumers: the in-file listener
        hops the hero/banner to the selected category slide instantly;
        collections.js owns the timer policy (hold exactly 4s, then the
        natural loop resumes unless interacted with again) */
     if (dynasty && !silent) {
-      const crumb = resolved.mode === 'cat'
-        ? resolved.value
-        : (resolved.mode === 'sub' ? DYN_SUB_TO_CAT[resolved.value] : null);
+      const crumb = resolved.mode === 'all'
+        ? null
+        : (resolved.cat || (resolved.mode === 'sub' ? DYN_SUB_TO_CAT[resolved.value] : null));
       const catKey = crumb && DYN_CAT_BY_CRUMB[crumb] ? DYN_CAT_BY_CRUMB[crumb].key : null;
       dynasty.dispatchEvent(new CustomEvent('dyn-goto', { detail: { cat: catKey, pause: !!activeSub } }));
     }
 
     /* grid visibility + staggered rise-in.
-       Resolution order: sub → card. */
+       Resolution order: sub → card. Sub matches require the exact
+       sub-category key AND the exact parent category so a stray or
+       stale filter can never dump the full catalogue. */
     let shown = 0;
     if (plGrid) {
       plGrid.querySelectorAll('.pl-card').forEach((card) => {
         let pass = true;
         if (resolved.mode === 'sub') {
-          pass = card.dataset.sub === resolved.value;
+          pass = card.dataset.sub === resolved.value
+            && (!activeCat || card.dataset.cat === activeCat);
           /* inside an age-tagged sub an active bracket narrows further */
           if (pass && AGE_FILTER_SUBS[resolved.value] && activeAge) {
             pass = card.dataset.ageGroup === activeAge;
@@ -3224,7 +3603,7 @@
     if (crumbCat && crumbCatSep && crumbSubSep && crumbCurrent) {
       const hasCat = resolved.mode !== 'all';
       const catLabel = resolved.mode === 'sub'
-        ? DYN_SUB_TO_CAT[resolved.value]
+        ? (resolved.cat || DYN_SUB_TO_CAT[resolved.value] || '')
         : (resolved.mode === 'cat' ? resolved.value : '');
       crumbCat.textContent = catLabel;
       crumbCat.hidden = !hasCat;
@@ -3236,9 +3615,7 @@
     }
 
     /* settle the viewport on the product grid section */
-    if (scroll && productListingSection) {
-      productListingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    if (scroll && productListingSection) scrollToListing();
 
     /* resume the auto-loop after the scroll completes */
     if (typeof onResume === 'function') {
@@ -3348,13 +3725,17 @@
     const urlParams = new URLSearchParams(window.location.search);
     const rawSub = urlParams.get('sub');
     const rawCat = urlParams.get('cat') || urlParams.get('category');
+    const rawAge = urlParams.get('age');
 
     const urlSub = dynNormalizeFilterToken(rawSub)
       || (rawSub && PRODUCT_SET.some((p) => p.sub === rawSub) ? rawSub : null);
     const urlCat = dynNormalizeFilterToken(rawCat);
+    if (!urlSub && !urlCat && (rawCat || rawSub)) {
+      pendingCustomDeepLink = { cat: rawCat, sub: rawSub, age: rawAge };
+    }
 
     /* both tokens are already canonical — a valid sub wins over cat */
-    setSubFilter(urlSub || urlCat || null, { scroll: false });
+    setSubFilter(urlSub || urlCat || null, { scroll: false, age: rawAge });
   }
 
   plReset && plReset.addEventListener('click', () => setSubFilter(null, { scroll: false }));
@@ -4060,6 +4441,9 @@
       const slidesFrag = document.createDocumentFragment();
       const titlesFrag = document.createDocumentFragment();
       const cardsFrag = document.createDocumentFragment();
+      const initialResolved = dynResolveFilter(activeSub);
+      const initialCat = activeCat
+        || (initialResolved.mode === 'sub' ? initialResolved.cat : null);
 
       DYN_CATEGORIES.forEach((cat, i) => {
         const first = i === 0;
@@ -4073,21 +4457,37 @@
           <div class="d-slide-veil" role="presentation"></div>
           <div class="d-slide-copy">
             <p class="d-eyebrow">THE SIGNATURE EDIT</p>
-            <h2 class="d-heading">${cat.title}</h2>
+            <h2 class="d-heading">${escHtml(cat.title)}</h2>
             <div class="d-divider" role="presentation">
               <span class="d-divider-line"></span>
               <span class="d-divider-star"></span>
               <span class="d-divider-line"></span>
             </div>
-            <p class="d-subtitle">${cat.subtitle}</p>
-            <p class="d-desc">${cat.desc}</p>
-            <a href="#productListing" class="d-cta">${cat.cta} <span class="d-cta-arrow">→</span></a>
+            <p class="d-subtitle">${escHtml(cat.subtitle)}</p>
+            <p class="d-desc">${escHtml(cat.desc)}</p>
+            <a href="#productListing" class="d-cta" data-cat="${escAttr(cat.crumb)}" data-sub="">${escHtml(cat.cta)} <span class="d-cta-arrow">→</span></a>
           </div>`;
         const heroImg = document.createElement('img');
         heroImg.className = 'd-slide-img';
         heroImg.alt = cat.alt;
         slide.insertBefore(heroImg, slide.firstChild);
         dynLoadWithFallback(heroImg, cat.imgs);
+
+        /* left hero CTA → exact parent category (sub/age cleared),
+           URL synced via collections.js, smooth glide to #productListing */
+        const heroCta = slide.querySelector('.d-cta');
+        if (heroCta) {
+          heroCta.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (dynHeartbeat !== null) {
+              clearInterval(dynHeartbeat);
+              dynHeartbeat = null;
+            }
+            setSubFilter(cat.crumb, { scroll: true, cat: cat.crumb, age: null });
+          });
+        }
+
         slidesFrag.appendChild(slide);
 
         /* right-panel dynamic title */
@@ -4104,20 +4504,25 @@
         layer.setAttribute('aria-hidden', String(!first));
         cat.subs.forEach((sub) => {
           const card = document.createElement('a');
-          card.className = 'd-card';
+          const cardActive = initialResolved.mode === 'sub'
+            ? (initialResolved.value === sub.name
+              && (!initialCat || initialCat === cat.crumb))
+            : (initialResolved.mode === 'cat' && initialResolved.value === cat.crumb);
+          card.className = 'd-card' + (cardActive ? ' is-active' : '');
           card.dataset.sub = sub.name;
           card.dataset.cat = cat.crumb; /* category surface — gold ring via setSubFilter */
           card.href = '#productListing';
           card.innerHTML = `
-            <span class="d-card-media"><img alt="${sub.name}" loading="lazy" /></span>
-            <span class="d-card-label">${sub.name}</span>`;
+            <span class="d-card-media"><img alt="${escAttr(sub.name)}" loading="lazy" /></span>
+            <span class="d-card-label">${escHtml(sub.name)}</span>`;
           layer.appendChild(card);
           dynLoadWithFallback(card.querySelector('.d-card-media img'), sub.imgs);
 
           /* card click → instantly filter the product grid to this
-             sub-category; clicking the active card clears the filter.
-             ONE listener per card — click already covers touch, pen
-             and keyboard activation, and never double-fires. */
+             exact (parent category, sub-category) pair. Every click
+             re-applies the filter — never toggles back to an unfiltered
+             catalogue dump. ONE listener per card — click already covers
+             touch, pen and keyboard activation, and never double-fires. */
           card.addEventListener('click', (e) => {
             e.preventDefault();
             e.stopPropagation();
@@ -4126,8 +4531,7 @@
               clearInterval(dynHeartbeat);
               dynHeartbeat = null;
             }
-            const wasActive = card.classList.contains('is-active');
-            setSubFilter(wasActive ? null : sub.name, { scroll: true });
+            setSubFilter(sub.name, { scroll: true, cat: cat.crumb, age: null });
           });
         });
         cardsFrag.appendChild(layer);
@@ -4260,6 +4664,31 @@
       dynSetIndex(currentIndex);
     }
 
+    /* rebuild every layer + dot from the current DYN_CATEGORIES list
+       (used after live-sync appends custom categories) */
+    function dynRebuild() {
+      if (!dynStage || !dynTitlesWrap || !dynCardsWrap) return;
+      try {
+        dynStage.querySelectorAll('.d-slide, .d-dots').forEach((node) => node.remove());
+        dynTitlesWrap.innerHTML = '';
+        dynCardsWrap.innerHTML = '';
+        dynBuildAll();
+        dynRefreshDots();
+        const resolved = dynResolveFilter(activeSub);
+        const activeCrumb = activeCat
+          || (resolved.mode === 'sub' ? resolved.cat : null)
+          || (resolved.mode === 'cat' ? resolved.value : null);
+        if (activeCrumb) {
+          const activeIdx = DYN_CATEGORIES.findIndex((c) => c.crumb === activeCrumb);
+          if (activeIdx >= 0) currentIndex = activeIdx;
+        }
+        if (currentIndex >= DYN_CATEGORIES.length) currentIndex = 0;
+        dynSetIndex(currentIndex);
+      } catch (err) {
+        dynWarnOnce('rebuild failed', err);
+      }
+    }
+
     /* ---- the rock-solid heartbeat ------------------------------
        ONE setInterval(4000): fires unconditionally, try/catch on
        every beat, and self-heals by rebuilding the stage shells
@@ -4318,6 +4747,7 @@
           if (dynHeartbeat !== null) { clearInterval(dynHeartbeat); dynHeartbeat = null; }
         },
         resumeLoop: () => { dynStartHeartbeat(); },
+        rebuild: dynRebuild,
         period: DYN_PERIOD,
       };
     }
@@ -4710,7 +5140,11 @@
     normalize: (v) => dynNormalizeFilterToken(v), /* URL token → canonical */
     setFilter: (v, opts) => setSubFilter(v, opts), /* one writer    */
     getActive: () => activeSub,
+    getActiveCat: () => activeCat,
+    getAge: () => activeAge,
+    normalizeAge: (v) => normalizeAgeGroupKey(v),
     escAttr,
+    escHtml,
     /* shared chrome contract for page controllers (collections,
        lookbook, …): the ONE bag drawer and the ONE toast renderer */
     openBag: () => openBagDrawer(),
@@ -4907,6 +5341,120 @@
     accessory: 'accessories',
   };
 
+  function dynCategoryFromDefinition(def) {
+    if (!def || typeof def !== 'object') return null;
+    const title = String(def.title || def.name || '').trim().replace(/\s+/g, ' ');
+    if (!title) return null;
+    const key = String(def.key || title).trim().toLowerCase()
+      .replace(/['\u2019`]/g, '')
+      .replace(/&/g, ' and ')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    if (!key) return null;
+    const crumb = String(def.crumb || title).trim().toUpperCase();
+    if (!crumb) return null;
+    const headline = String(def.headline != null ? def.headline : (def.subtitle || '')).trim();
+    const description = String(def.description != null ? def.description : (def.desc || '')).trim();
+    const imageUrl = String(def.image_url || def.hero_image || def.image || '').trim();
+    const heroImgs = imageUrl ? [imageUrl] : [];
+    const rawSubs = Array.isArray(def.subcategories)
+      ? def.subcategories
+      : (Array.isArray(def.subs) ? def.subs : []);
+    const seen = new Set();
+    const subs = [];
+    rawSubs.forEach((sub) => {
+      const name = String(typeof sub === 'string'
+        ? sub
+        : ((sub && (sub.name || sub.title || sub.label)) || ''))
+        .trim().replace(/\s+/g, ' ');
+      if (!name) return;
+      const lower = name.toLowerCase();
+      if (seen.has(lower)) return;
+      seen.add(lower);
+      subs.push({ name, imgs: heroImgs });
+    });
+    return {
+      key,
+      title,
+      crumb,
+      subtitle: headline,
+      desc: description,
+      cta: `EXPLORE ${title.toUpperCase()}`,
+      alt: `${title} collection`,
+      imgs: heroImgs,
+      subs,
+      custom: true,
+    };
+  }
+
+  function customCategorySignature(list) {
+    return JSON.stringify((Array.isArray(list) ? list : []).map((cat) => ({
+      key: cat.key,
+      title: cat.title,
+      crumb: cat.crumb,
+      subtitle: cat.subtitle,
+      desc: cat.desc,
+      imgs: cat.imgs,
+      subs: (cat.subs || []).map((sub) => sub.name),
+    })));
+  }
+
+  /* merge saved custom category definitions into the storefront category
+     lists; existing products, SKUs and fixed collections stay untouched */
+  function applyCustomCategoryDefinitions(input) {
+    const definitions = Array.isArray(input) ? input : [];
+    const builtInKeys = new Set(DYN_CATEGORIES.filter((cat) => cat && !cat.custom).map((cat) => cat.key));
+    const builtInCrumbs = new Set(DYN_CATEGORIES.filter((cat) => cat && !cat.custom).map((cat) => cat.crumb));
+    const wanted = [];
+    definitions.forEach((def) => {
+      const cat = dynCategoryFromDefinition(def);
+      if (!cat) return;
+      if (builtInKeys.has(cat.key) || builtInCrumbs.has(cat.crumb)) return;
+      if (wanted.some((item) => item.key === cat.key || item.crumb === cat.crumb)) return;
+      wanted.push(cat);
+    });
+
+    const existing = DYN_CATEGORIES.filter((cat) => cat && cat.custom);
+    if (customCategorySignature(existing) === customCategorySignature(wanted)) return false;
+
+    for (let i = DYN_CATEGORIES.length - 1; i >= 0; i -= 1) {
+      const cat = DYN_CATEGORIES[i];
+      if (!cat || !cat.custom) continue;
+      delete DYN_CAT_BY_CRUMB[cat.crumb];
+      (cat.subs || []).forEach((sub) => {
+        if (sub && dynHasOwn(DYN_SUB_TO_CAT, sub.name) && DYN_SUB_TO_CAT[sub.name] === cat.crumb) {
+          delete DYN_SUB_TO_CAT[sub.name];
+        }
+      });
+      Object.keys(LIVE_CATEGORY_TO_CRUMB).forEach((key) => {
+        if (LIVE_CATEGORY_TO_CRUMB[key] === cat.crumb) delete LIVE_CATEGORY_TO_CRUMB[key];
+      });
+      DYN_CATEGORIES.splice(i, 1);
+    }
+
+    wanted.forEach((cat) => {
+      DYN_CATEGORIES.push(cat);
+      DYN_CAT_BY_CRUMB[cat.crumb] = cat;
+      LIVE_CATEGORY_TO_CRUMB[cat.key] = cat.crumb;
+      (cat.subs || []).forEach((sub) => {
+        if (sub && sub.name && !dynHasOwn(DYN_SUB_TO_CAT, sub.name)) {
+          DYN_SUB_TO_CAT[sub.name] = cat.crumb;
+        }
+      });
+    });
+
+    if (window.FAEE) {
+      window.FAEE.sections = DYN_CATEGORIES.map((cat, i) => ({
+        index: i,
+        key: cat.key,
+        crumb: cat.crumb,
+        title: cat.title,
+        hash: '#' + cat.key,
+      }));
+    }
+    return true;
+  }
+
   function liveCategoryKey(product) {
     const raw = String((product && product.category) || '').trim().toLowerCase();
     if (!raw) return 'accessories';
@@ -4933,9 +5481,15 @@
   function liveProductsForGrid(rows) {
     const list = Array.isArray(rows) ? rows : [];
     return list.map((row) => {
-      const catKey = liveCategoryKey(row);
+      const fallbackCatKey = liveCategoryKey(row);
+      const imgs = liveImageList(row, fallbackCatKey);
+      const pathKeys = deriveFilterKeysFromPaths(imgs);
+      const catKey = (pathKeys && pathKeys.categoryKey) || fallbackCatKey;
+      const cat = (pathKeys && pathKeys.cat) || LIVE_CATEGORY_TO_CRUMB[catKey];
       const name = String((row && row.name) || '').trim() || 'Untitled piece';
-      const sub = String((row && row.subcategory) || '').trim();
+      const metaSub = String((row && row.subcategory) || '').trim();
+      const sub = (pathKeys && pathKeys.sub) || metaSub;
+      const ageGroup = (pathKeys && pathKeys.ageGroup) || '';
       const sizes = Array.isArray(row && row.sizes)
         ? row.sizes.map((s) => String(s == null ? '' : s).trim()).filter(Boolean)
         : [];
@@ -4948,11 +5502,13 @@
         compare_at_price: row && row.compare_at_price != null ? Number(row.compare_at_price) : null,
         category: catKey,
         sub,
-        cat: LIVE_CATEGORY_TO_CRUMB[catKey],
+        cat,
+        age: ageGroup ? AGE_PATH_GROUPS[ageGroup] : '',
+        ageGroup,
         flag: row && row.new_in ? 'NEW' : '',
         desc: String((row && row.description) || ''),
         sizes,
-        imgs: liveImageList(row, catKey),
+        imgs,
         new_in: Boolean(row && row.new_in),
         created_at: String((row && row.created_at) || ''),
       };
@@ -5043,6 +5599,18 @@
         }
       });
 
+      /* merge saved custom categories so the showcase, marquee and filter
+         chips render them through the existing engine */
+      const categoriesChanged = applyCustomCategoryDefinitions(result && result.category_definitions);
+      PRODUCT_SET.forEach((p) => {
+        if (p.sub && p.cat && !dynHasOwn(DYN_SUB_TO_CAT, p.sub)) {
+          DYN_SUB_TO_CAT[p.sub] = p.cat;
+        }
+      });
+      if (categoriesChanged && window.FAEE_dynasty && typeof window.FAEE_dynasty.rebuild === 'function') {
+        try { window.FAEE_dynasty.rebuild(); } catch { /* rebuild retries on next heartbeat */ }
+      }
+
       liveCatalogStatus.live = true;
       liveCatalogStatus.source = (result.meta && result.meta.source) || 'database';
       liveCatalogStatus.count = PRODUCT_SET.length;
@@ -5054,7 +5622,16 @@
 
       if (plGrid) {
         renderProductGrid();
-        setSubFilter(activeSub, { scroll: false, silent: true });
+        setSubFilter(activeSub, { scroll: false, silent: true, age: activeAge });
+      }
+
+      if (pendingCustomDeepLink) {
+        const pending = pendingCustomDeepLink;
+        pendingCustomDeepLink = null;
+        if (!activeSub) {
+          const retry = dynNormalizeFilterToken(pending.sub) || dynNormalizeFilterToken(pending.cat);
+          if (retry) setSubFilter(retry, { scroll: false, age: pending.age || null });
+        }
       }
       rebuildBsRailFromLive(live);
 
