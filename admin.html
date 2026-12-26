@@ -25,6 +25,13 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="admin.css?v=8" />
+  <style>
+    /* Performance-only hints: keep long admin table rows off the main paint path. */
+    .adm-table tbody tr {
+      content-visibility: auto;
+      contain-intrinsic-size: 88px;
+    }
+  </style>
 </head>
 <body class="adm-body">
 

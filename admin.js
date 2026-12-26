@@ -148,8 +148,9 @@
   const CATALOG_PAGE_SIZES = [25, 50, 100];
   const CATALOG_PAGE_SIZE_DEFAULT = 25;
   const CATALOG_BACKUP_PAGE_SIZE = 10;
-  const CATALOG_SEARCH_DEBOUNCE_MS = 260;
-  const CATALOG_BACKUP_SEARCH_DEBOUNCE_MS = 140;
+  const CATALOG_SEARCH_DEBOUNCE_MS = 120;
+  const SEARCH_DEBOUNCE_MS = 120;
+  const CATALOG_BACKUP_SEARCH_DEBOUNCE_MS = 120;
   const CATALOG_UPLOAD_TIMEOUT_MS = 180000;
   /* Smart quality-safe image pipeline (mirrors backend imageStorageService):
      · files ≤ 4 MB and ≤ 2048 px longest side are uploaded untouched
@@ -249,6 +250,9 @@
   const state = {
     ...STATE_DEFAULTS,
     catalog: [],
+    catalogAll: [],
+    catalogFullTotal: 0,
+    catalogLoaded: false,
     catalogEditing: null,
     catalogBusy: null,
     catalogView: CATALOG_VIEW_PRODUCTS,
@@ -285,6 +289,16 @@
     catalogCategoryImageOptimizing: false,
     catalogCategoryImageTask: null,
     catalogCategoryImageSelectionSeq: 0,
+    ordersSearchTimer: null,
+    customersSearchTimer: null,
+    ordersRowsSig: '',
+    customersRowsSig: '',
+    archiveRowsSig: '',
+    archiveMonthOptionsCache: { version: -1, keys: [] },
+    archiveSummaryCache: { key: '', summary: null },
+    archiveRenderedKey: '',
+    dataVersion: 0,
+    lastFilterAt: 0,
   };
   const dom = {};
   const initialMarkup = {};
@@ -1060,6 +1074,10 @@
   function isPollingBlocked() {
     if (!session || !autoRefreshOptIn || !state.autoRefresh || document.hidden) return true;
     if (state.loading || state.catalogLoading || state.catalogSyncing || state.statusBusy || state.archiveBusy || state.deleteBusy || state.etaBusy) return true;
+    if (state.ordersSearchTimer || state.customersSearchTimer || state.catalogSearchTimer || state.catalogBackupSearchTimer) return true;
+    if (state.lastFilterAt && Date.now() - state.lastFilterAt < 1000) return true;
+    const active = document.activeElement;
+    if (active && active.matches && active.matches('input, select, textarea')) return true;
     if (document.body.classList.contains('adm-no-scroll')) return true;
     if (state.navOpen || state.activeOrderId || state.catalogBackupOpen || state.catalogEditing) return true;
     if (dom.orderDrawer && dom.orderDrawer.classList.contains('is-open')) return true;
@@ -1946,6 +1964,29 @@
     </tr>`;
   }
 
+  function setTbodyRows(tbody, html) {
+    if (!tbody) return;
+    const holder = document.createElement('tbody');
+    holder.innerHTML = html || '';
+    const fragment = document.createDocumentFragment();
+    while (holder.firstChild) fragment.appendChild(holder.firstChild);
+    tbody.replaceChildren(fragment);
+  }
+
+  function bumpDataVersion() {
+    state.dataVersion = (state.dataVersion || 0) + 1;
+    state.archiveSummaryCache = { key: '', summary: null };
+    state.archiveMonthOptionsCache = { version: -1, keys: [] };
+    state.archiveRenderedKey = '';
+  }
+
+  function refreshOrderViews() {
+    renderNavCounts();
+    renderOrders();
+    if (state.view === 'archive') renderArchiveView();
+    if (state.activeOrderId) renderOpenDrawer();
+  }
+
   function renderOrders() {
     if (!dom.ordersTbody) return;
     if (!ORDER_STATUSES.includes(state.ordersStatus)) state.ordersStatus = 'all';
@@ -1968,7 +2009,11 @@
 
     const visible = filteredOrders();
     if (!isEditingEtaIn(dom.ordersTbody)) {
-      dom.ordersTbody.innerHTML = visible.map(orderRowHtml).join('');
+      const rowsHtml = visible.map(orderRowHtml).join('');
+      if (rowsHtml !== state.ordersRowsSig) {
+        state.ordersRowsSig = rowsHtml;
+        setTbodyRows(dom.ordersTbody, rowsHtml);
+      }
     }
     if (dom.ordersTableWrap) dom.ordersTableWrap.hidden = visible.length === 0;
     if (dom.ordersEmpty) dom.ordersEmpty.hidden = visible.length !== 0;
@@ -2015,6 +2060,9 @@
   }
 
   function archiveMonthOptions() {
+    if (state.archiveMonthOptionsCache && state.archiveMonthOptionsCache.version === state.dataVersion) {
+      return state.archiveMonthOptionsCache.keys;
+    }
     const keys = new Set();
     for (const order of allOrdersById()) {
       const key = monthKeyOf(order.placed_at) || monthKeyOf(order.archived_at);
@@ -2022,7 +2070,9 @@
     }
     const currentKey = state.overview && state.overview.kpis ? String(state.overview.kpis.monthly_key || '') : '';
     if (currentKey) keys.add(currentKey);
-    return [...keys].sort((a, b) => b.localeCompare(a));
+    const sorted = [...keys].sort((a, b) => b.localeCompare(a));
+    state.archiveMonthOptionsCache = { version: state.dataVersion, keys: sorted };
+    return sorted;
   }
 
   function inArchiveMonth(order, monthKey) {
@@ -2098,6 +2148,16 @@
       cod: { count: codOrders.length, amount: codAmount },
       online: { count: onlineOrders.length, amount: onlineAmount },
     };
+  }
+
+  function getArchiveSummaryCached(monthKey) {
+    const key = `${state.dataVersion}|${monthKey}`;
+    if (state.archiveSummaryCache && state.archiveSummaryCache.key === key) {
+      return state.archiveSummaryCache.summary;
+    }
+    const summary = computeArchiveSummary(monthKey);
+    state.archiveSummaryCache = { key, summary };
+    return summary;
   }
 
   function renderArchiveKpis(summary) {
@@ -2284,7 +2344,11 @@
     const s = summary;
     const visible = s.historyOrders;
     const totalHistory = s.historyTotal;
-    dom.archiveTbody.innerHTML = visible.map(archiveRowHtml).join('');
+    const rowsHtml = visible.map(archiveRowHtml).join('');
+    if (rowsHtml !== state.archiveRowsSig) {
+      state.archiveRowsSig = rowsHtml;
+      setTbodyRows(dom.archiveTbody, rowsHtml);
+    }
     if (dom.archiveTableWrap) dom.archiveTableWrap.hidden = visible.length === 0;
     if (dom.archiveEmpty) dom.archiveEmpty.hidden = visible.length !== 0;
     if (dom.archiveEmptyTitle && dom.archiveEmptyCopy) {
@@ -2319,7 +2383,20 @@
     if (state.archiveMonth !== 'all' && !keys.includes(state.archiveMonth)) state.archiveMonth = 'all';
     syncArchiveMonthSelect(keys);
 
-    const summary = computeArchiveSummary(state.archiveMonth);
+    const renderKey = [
+      state.dataVersion,
+      state.archiveMonth,
+      currentKey,
+      state.archiveBusy ? `${state.archiveBusy.orderId}:${state.archiveBusy.archived}` : '-',
+      state.deleteBusy ? state.deleteBusy.orderId : '-',
+      state.statusBusy ? `${state.statusBusy.orderId}:${state.statusBusy.status}` : '-',
+    ].join('|');
+    if (state.archiveRenderedKey === renderKey && dom.archiveKpis && !dom.archiveKpis.querySelector('.adm-kpi-skeleton')) {
+      return;
+    }
+    state.archiveRenderedKey = renderKey;
+
+    const summary = getArchiveSummaryCached(state.archiveMonth);
     if (dom.archiveRangeNote) {
       dom.archiveRangeNote.textContent = state.archiveMonth === 'all'
         ? `All Months · ${count(summary.totalOrders)} non-cancelled ${plural(summary.totalOrders, 'order', 'orders')} across Live Orders and History.`
@@ -2362,7 +2439,11 @@
     if (!dom.customersTbody) return;
     const visible = filteredCustomers();
     const total = state.customers.length;
-    dom.customersTbody.innerHTML = visible.map(customerRowHtml).join('');
+    const rowsHtml = visible.map(customerRowHtml).join('');
+    if (rowsHtml !== state.customersRowsSig) {
+      state.customersRowsSig = rowsHtml;
+      setTbodyRows(dom.customersTbody, rowsHtml);
+    }
     if (dom.customersTableWrap) dom.customersTableWrap.hidden = visible.length === 0;
     if (dom.customersEmpty) dom.customersEmpty.hidden = visible.length !== 0;
     if (dom.customersCount) {
@@ -2374,7 +2455,13 @@
     if (dom.navOrdersCount) dom.navOrdersCount.textContent = count(state.orders.length);
     if (dom.navArchiveCount) dom.navArchiveCount.textContent = count(state.archivedOrders.length);
     if (dom.navCustomersCount) dom.navCustomersCount.textContent = count(state.customers.length);
-    if (dom.navCatalogCount) dom.navCatalogCount.textContent = count(Math.max(state.catalogTotal || 0, state.catalog.length));
+    if (dom.navCatalogCount) {
+      dom.navCatalogCount.textContent = count(Math.max(
+        Number(state.catalogFullTotal) || 0,
+        (state.catalogAll || []).length,
+        (state.catalog || []).length,
+      ));
+    }
   }
 
   /* ------------------------------------------------------------
@@ -2397,6 +2484,7 @@
     else state.orders.push(updated);
     sortByPlacedDesc(state.orders);
     sortByPlacedDesc(state.archivedOrders);
+    bumpDataVersion();
   }
 
   function isEditingEtaIn(container) {
@@ -2678,10 +2766,14 @@
       return;
     }
 
+    const previousOrder = { ...order };
     state.statusBusy = { orderId, status };
-    renderOrders();
-    renderArchiveView();
-    if (state.activeOrderId === orderId) renderOpenDrawer();
+    /* Optimistic UI: show the new status immediately, sync in background. */
+    order.order_status = status;
+    order.updated_at = new Date().toISOString();
+    replaceOrderInState(order);
+    state.lastFilterAt = Date.now();
+    refreshOrderViews();
 
     let succeeded = false;
     let message = '';
@@ -2702,15 +2794,17 @@
       succeeded = true;
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
+        replaceOrderInState(previousOrder);
         state.statusBusy = null;
         handleAuthLost('Your admin session has expired — sign in again to continue.');
         return;
       }
+      replaceOrderInState(previousOrder);
       message = (error && error.message) || 'The status could not be saved. Please try again.';
     }
 
     state.statusBusy = null;
-    renderAll();
+    refreshOrderViews();
     if (succeeded) {
       toast(message);
       loadDashboard({ silent: true });
@@ -2734,10 +2828,16 @@
     }
     if (want === Boolean(order.archived)) return;
 
+    const previousOrder = { ...order };
+
     state.archiveBusy = { orderId, archived: want };
-    renderOrders();
-    renderArchiveView();
-    if (state.activeOrderId === orderId) renderOpenDrawer();
+    /* Optimistic UI: move/restore immediately, sync in background. */
+    order.archived = want;
+    order.archived_at = want ? new Date().toISOString() : null;
+    order.archived_from_status = want ? order.order_status : null;
+    replaceOrderInState(order);
+    state.lastFilterAt = Date.now();
+    refreshOrderViews();
 
     let succeeded = false;
     let message = '';
@@ -2761,15 +2861,17 @@
       succeeded = true;
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
+        replaceOrderInState(previousOrder);
         state.archiveBusy = null;
         handleAuthLost('Your admin session has expired — sign in again to continue.');
         return;
       }
+      replaceOrderInState(previousOrder);
       message = (error && error.message) || 'The order could not be moved to History. Please try again.';
     }
 
     state.archiveBusy = null;
-    renderAll();
+    refreshOrderViews();
     if (succeeded) {
       toast(message);
       loadDashboard({ silent: true });
@@ -2799,30 +2901,40 @@
     }
     if (!confirmed) return;
 
+    const previousOrders = state.orders;
+    const previousArchived = state.archivedOrders;
     state.deleteBusy = { orderId };
-    renderArchiveView();
-    if (state.activeOrderId === orderId) renderOpenDrawer();
+    /* Optimistic UI: remove immediately, sync in background. */
+    state.archivedOrders = state.archivedOrders.filter((o) => o && o.id !== orderId);
+    state.orders = state.orders.filter((o) => o && o.id !== orderId);
+    if (state.activeOrderId === orderId) closeDrawer(true);
+    bumpDataVersion();
+    state.lastFilterAt = Date.now();
+    refreshOrderViews();
 
     let succeeded = false;
     let message = '';
     try {
       const res = await apiRequest(`/api/admin/orders/${encodeURIComponent(orderId)}`, { method: 'DELETE' });
-      state.archivedOrders = state.archivedOrders.filter((o) => o && o.id !== orderId);
-      state.orders = state.orders.filter((o) => o && o.id !== orderId);
-      if (state.activeOrderId === orderId) closeDrawer(true);
       message = (res && res.message) || `${order.order_number} permanently deleted from History.`;
       succeeded = true;
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
+        state.orders = previousOrders;
+        state.archivedOrders = previousArchived;
+        bumpDataVersion();
         state.deleteBusy = null;
         handleAuthLost('Your admin session has expired — sign in again to continue.');
         return;
       }
+      state.orders = previousOrders;
+      state.archivedOrders = previousArchived;
+      bumpDataVersion();
       message = (error && error.message) || 'The order could not be permanently deleted. Please try again.';
     }
 
     state.deleteBusy = null;
-    renderAll();
+    refreshOrderViews();
     if (succeeded) {
       toast(message);
       loadDashboard({ silent: true });
@@ -2874,10 +2986,19 @@
       return;
     }
 
+    const previousOrder = { ...order };
+    const placedTs = Date.parse(order.placed_at);
     state.etaBusy = { orderId };
-    if (inputEl) {
-      inputEl.disabled = true;
-      const wrap = wrapOf(inputEl);
+    /* Optimistic UI: apply the new ETA immediately, sync in background. */
+    order.shipping_eta_days = days;
+    order.estimated_ship_date = Number.isFinite(placedTs) ? new Date(placedTs + days * DAY_MS).toISOString() : null;
+    order.updated_at = new Date().toISOString();
+    replaceOrderInState(order);
+    refreshOrderViews();
+    const activeEtaInput = inputEl && inputEl.isConnected ? inputEl : null;
+    if (activeEtaInput) {
+      activeEtaInput.disabled = true;
+      const wrap = wrapOf(activeEtaInput);
       if (wrap) wrap.classList.add('is-saving');
     }
 
@@ -2893,7 +3014,6 @@
         replaceOrderInState(updated);
       } else {
         order.shipping_eta_days = days;
-        const placedTs = Date.parse(order.placed_at);
         order.estimated_ship_date = Number.isFinite(placedTs) ? new Date(placedTs + days * DAY_MS).toISOString() : null;
         replaceOrderInState(order);
       }
@@ -2901,10 +3021,12 @@
       succeeded = true;
     } catch (error) {
       if (error && (error.status === 401 || error.status === 403)) {
+        replaceOrderInState(previousOrder);
         state.etaBusy = null;
         handleAuthLost('Your admin session has expired — sign in again to continue.');
         return;
       }
+      replaceOrderInState(previousOrder);
       message = (error && error.message) || 'The shipping ETA could not be saved. Please try again.';
     }
 
@@ -2915,15 +3037,15 @@
         try { active.blur(); } catch { /* ignore */ }
       }
       toast(message);
-      renderAll();
+      refreshOrderViews();
     } else {
       if (inputEl) {
         inputEl.disabled = false;
         const wrap = wrapOf(inputEl);
         if (wrap) wrap.classList.remove('is-saving');
-        if (inputEl.isConnected) inputEl.value = String(current);
+        if (inputEl.isConnected) inputEl.value = String(etaDaysOf(previousOrder));
       }
-      if (state.activeOrderId) renderOpenDrawer();
+      refreshOrderViews();
       toast(message, true);
     }
   }
@@ -2977,6 +3099,7 @@
     sortByPlacedDesc(state.archivedOrders);
     state.customers = Array.isArray(customersSource) ? customersSource.filter(Boolean) : [];
     state.lastSync = new Date();
+    bumpDataVersion();
   }
 
   function renderAll() {
@@ -3091,6 +3214,10 @@
     }
     state.ordersFilterSig = '';
     state.archiveMonthSig = '';
+    state.ordersRowsSig = '';
+    state.customersRowsSig = '';
+    state.archiveRowsSig = '';
+    state.archiveRenderedKey = '';
   }
 
   function resetToLogin(message, options = {}) {
@@ -3128,6 +3255,19 @@
     state.archiveMonth = '';
     state.archiveMonthSig = '';
     state.customersSearch = '';
+    clearTimeout(state.ordersSearchTimer);
+    clearTimeout(state.customersSearchTimer);
+    clearTimeout(state.catalogSearchTimer);
+    state.ordersSearchTimer = null;
+    state.customersSearchTimer = null;
+    state.catalogSearchTimer = null;
+    state.archiveMonthOptionsCache = { version: -1, keys: [] };
+    state.archiveSummaryCache = { key: '', summary: null };
+    state.archiveRenderedKey = '';
+    state.dataVersion = 0;
+    state.lastFilterAt = 0;
+    state.catalogLoaded = false;
+    lastCatalogSyncAt = 0;
 
     if (dom.orderDrawer) {
       dom.orderDrawer.classList.remove('is-open');
@@ -3489,6 +3629,7 @@
         if (!chip) return;
         const value = chip.getAttribute('data-status-filter');
         state.ordersStatus = value === 'all' || ORDER_STATUSES.includes(value) ? value : 'all';
+        state.lastFilterAt = Date.now();
         renderOrders();
       });
     }
@@ -3496,13 +3637,20 @@
       dom.ordersPaymentFilter.addEventListener('change', () => {
         const value = String(dom.ordersPaymentFilter.value || 'all');
         state.ordersPayment = value === 'COD' || value === 'ONLINE' ? value : 'all';
+        state.lastFilterAt = Date.now();
         renderOrders();
       });
     }
     if (dom.ordersSearch) {
       dom.ordersSearch.addEventListener('input', () => {
         state.ordersSearch = String(dom.ordersSearch.value || '');
-        renderOrders();
+        state.lastFilterAt = Date.now();
+        clearTimeout(state.ordersSearchTimer);
+        state.ordersSearchTimer = setTimeout(() => {
+          state.ordersSearchTimer = null;
+          state.lastFilterAt = Date.now();
+          renderOrders();
+        }, SEARCH_DEBOUNCE_MS);
       });
     }
     if (dom.ordersTbody) {
@@ -3540,6 +3688,7 @@
       dom.archiveMonthSelect.addEventListener('change', () => {
         const value = String(dom.archiveMonthSelect.value || 'all');
         state.archiveMonth = value === 'all' ? 'all' : value;
+        state.lastFilterAt = Date.now();
         renderArchiveView();
       });
     }
@@ -3577,7 +3726,13 @@
     if (dom.customersSearch) {
       dom.customersSearch.addEventListener('input', () => {
         state.customersSearch = String(dom.customersSearch.value || '');
-        renderCustomers();
+        state.lastFilterAt = Date.now();
+        clearTimeout(state.customersSearchTimer);
+        state.customersSearchTimer = setTimeout(() => {
+          state.customersSearchTimer = null;
+          state.lastFilterAt = Date.now();
+          renderCustomers();
+        }, SEARCH_DEBOUNCE_MS);
       });
     }
 
@@ -3625,10 +3780,14 @@
       if (active && active === dom.ordersSearch && active.value) {
         active.value = '';
         state.ordersSearch = '';
+        clearTimeout(state.ordersSearchTimer);
+        state.ordersSearchTimer = null;
         renderOrders();
       } else if (active && active === dom.customersSearch && active.value) {
         active.value = '';
         state.customersSearch = '';
+        clearTimeout(state.customersSearchTimer);
+        state.customersSearchTimer = null;
         renderCustomers();
       }
     });
@@ -3715,7 +3874,7 @@
     const base = CATALOG_SUBCATEGORIES[categoryKey] || [];
     const list = [];
     base.forEach((name) => { if (name && !list.includes(name)) list.push(name); });
-    (state.catalog || []).forEach((p) => {
+    catalogSourceList().forEach((p) => {
       if (p && p.category === categoryKey && p.subcategory && !list.includes(p.subcategory)) list.push(p.subcategory);
     });
     if (selected && !list.includes(selected)) list.push(selected);
@@ -3771,35 +3930,57 @@
     return product.category === category;
   }
 
+  function catalogSourceList() {
+    if (Array.isArray(state.catalogAll)) return state.catalogAll;
+    return Array.isArray(state.catalog) ? state.catalog : [];
+  }
+
+  function findCatalogProduct(id) {
+    if (!id) return null;
+    const all = catalogSourceList();
+    return all.find((p) => p && p.id === id)
+      || (state.catalog || []).find((p) => p && p.id === id)
+      || null;
+  }
+
   function catalogFilteredProducts(overrides = {}) {
     const filter = Object.assign({}, state.catalogFilter || {}, overrides);
     const category = normalizeCatalogFilterCategory(filter.category);
     const { season, search } = filter;
-    const q = String(search || '').trim().toLowerCase();
-    return (state.catalog || []).filter((p) => {
+    const rawSearch = String(search || '').trim().slice(0, 100);
+    const q = rawSearch.length >= 2
+      ? rawSearch.replace(/[%_,()]/g, ' ').trim().replace(/\s+/g, ' ').toLowerCase()
+      : '';
+    return catalogSourceList().filter((p) => {
       if (!p) return false;
       if (!catalogMatchesCategory(p, category)) return false;
       if (season !== 'all' && p.season !== season) return false;
-      if (q) {
-        const hay = [p.name, p.sku, p.description, p.category_label, p.subcategory].filter(Boolean).join(' ').toLowerCase();
-        if (!hay.includes(q)) return false;
+      if (q.length >= 2) {
+        const hay = [p.name, p.sku, p.description, p.subcategory].map((v) => String(v || '').toLowerCase());
+        if (!hay.some((field) => field.includes(q))) return false;
       }
       return true;
     });
   }
 
-  /* Live per-chip counts. Server meta.counts is authoritative (covers the
-     whole catalog for the active search/season, not just the current page). */
+  function applyCatalogLocalView() {
+    const filtered = catalogFilteredProducts();
+    const pageSize = Math.max(1, Number(state.catalogPageSize) || CATALOG_PAGE_SIZE_DEFAULT);
+    const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+    const page = Math.min(Math.max(1, Number(state.catalogPage) || 1), pages);
+    state.catalogPage = page;
+    state.catalogPages = pages;
+    state.catalogTotal = filtered.length;
+    const start = (page - 1) * pageSize;
+    state.catalog = filtered.slice(start, start + pageSize);
+    state.catalogCounts = null;
+    return filtered;
+  }
+
+  /* Live per-chip counts, computed in memory from the cached full catalog. */
   function catalogCategoryCounts() {
     const counts = { all: 0, new_in: 0 };
     CATALOG_FILTER_COLLECTIONS.forEach((c) => { counts[c.key] = 0; });
-    if (state.catalogCounts && typeof state.catalogCounts === 'object') {
-      Object.keys(state.catalogCounts).forEach((key) => {
-        const value = Number(state.catalogCounts[key]);
-        if (Number.isFinite(value)) counts[key] = value;
-      });
-      return counts;
-    }
     const base = catalogFilteredProducts({ category: 'all' });
     counts.all = base.length;
     base.forEach((p) => {
@@ -3876,15 +4057,18 @@
     if (!cached || !cached.products.length) return false;
     const list = catalogSortByNewest(cached.products.map(shapeCatalogProduct).filter(Boolean));
     if (!list.length) return false;
-    state.catalog = list;
-    state.catalogTotal = Math.max(Number(cached.total) || 0, list.length);
+    state.catalogAll = list;
+    state.catalogFullTotal = Math.max(Number(cached.total) || 0, list.length);
+    applyCatalogLocalView();
     return true;
   }
 
   /* ---- Catalog API ---------------------------------------------------- */
   /* Single-flight guard: concurrent callers share the active request and
      every request is bound to an AbortController so it can be cancelled when
-     the view changes, the session ends, or a mutation forces a fresh read. */
+     the view changes, the session ends, or a mutation forces a fresh read.
+     The full catalog is cached once (all pages, limit 200) so category pills,
+     dropdowns and search filter locally in memory without re-fetching. */
   async function fetchCatalog(options = {}) {
     if (!session) return null;
     const { force = false } = options || {};
@@ -3900,52 +4084,65 @@
     catalogFetchController = controller;
     const request = (async () => {
       try {
-        const res = await apiRequest(`/api/admin/catalog?${catalogQueryString()}`, {
+        const pageLimit = 200;
+        const fetchPage = (page) => apiRequest(`/api/admin/catalog?page=${page}&limit=${pageLimit}`, {
           timeout: CATALOG_TIMEOUT_MS,
           signal: controller.signal,
         });
+        const firstRes = await fetchPage(1);
         if (controller.signal.aborted) return null;
-        if (res && Array.isArray(res.category_definitions)) {
-          state.catalogCategories = res.category_definitions;
+        if (firstRes && Array.isArray(firstRes.category_definitions)) {
+          state.catalogCategories = firstRes.category_definitions;
         }
-        const meta = res && res.meta && typeof res.meta === 'object' ? res.meta : {};
-        const listSource = res && Array.isArray(res.data)
-          ? res.data
-          : (res && res.data && Array.isArray(res.data.products) ? res.data.products : null);
-        if (listSource) {
-          const nextList = catalogSortByNewest(listSource.map(shapeCatalogProduct).filter(Boolean));
-          const hasTotal = Number.isFinite(Number(meta.total));
-          const total = hasTotal ? Math.max(0, Number(meta.total)) : null;
-          const pages = Number.isFinite(Number(meta.pages))
-            ? Math.max(1, Number(meta.pages))
-            : Math.max(1, Math.ceil((total || nextList.length) / state.catalogPageSize));
+        const metaOf = (res) => (res && res.meta && typeof res.meta === 'object' ? res.meta : {});
+        const listOf = (res) => {
+          if (!res) return null;
+          if (Array.isArray(res.data)) return res.data;
+          if (res.data && Array.isArray(res.data.products)) return res.data.products;
+          return null;
+        };
+        const firstMeta = metaOf(firstRes);
+        const firstList = listOf(firstRes);
+        const hasTotal = Number.isFinite(Number(firstMeta.total));
+        const totalReported = hasTotal ? Math.max(0, Number(firstMeta.total)) : null;
+        const totalPages = Number.isFinite(Number(firstMeta.pages))
+          ? Math.min(1000, Math.max(1, Math.floor(Number(firstMeta.pages))))
+          : 1;
+        if (firstList) {
+          let nextList = firstList.map(shapeCatalogProduct).filter(Boolean);
+          for (let page = 2; page <= totalPages; page += 1) {
+            const pageRes = await fetchPage(page);
+            if (controller.signal.aborted) return null;
+            const part = listOf(pageRes);
+            if (!part || !part.length) break;
+            nextList = nextList.concat(part.map(shapeCatalogProduct).filter(Boolean));
+          }
+          const seen = new Set();
+          nextList = catalogSortByNewest(nextList.filter((p) => {
+            if (!p || !p.id || seen.has(p.id)) return false;
+            seen.add(p.id);
+            return true;
+          }));
           /* Never wipe rendered rows because a background read came back empty
-             without pagination metadata; a real empty page still renders. */
-          const keepExisting = nextList.length === 0 && state.catalog.length > 0 && !hasTotal;
+             without pagination metadata; a real empty catalog still renders. */
+          const hasMeta = hasTotal || totalPages > 1;
+          const keepExisting = nextList.length === 0 && catalogSourceList().length > 0 && !hasMeta;
           if (!keepExisting) {
-            state.catalog = nextList;
+            state.catalogAll = nextList;
             state.catalogError = '';
             state.catalogOffline = false;
-            state.catalogTotal = total !== null ? Math.max(total, nextList.length) : nextList.length;
-            state.catalogPages = pages;
-            if (Number.isFinite(Number(meta.page)) && Number(meta.page) > 0) {
-              state.catalogPage = Number(meta.page);
-            }
-            state.catalogCounts = meta.counts && typeof meta.counts === 'object' ? meta.counts : null;
-            if (meta.capacity && typeof meta.capacity === 'object') state.catalogCapacity = meta.capacity;
-            if (!meta.degraded) writeCatalogCache(state.catalog, state.catalogTotal);
+            state.catalogFullTotal = totalReported !== null ? Math.max(totalReported, nextList.length) : nextList.length;
+            if (firstMeta.capacity && typeof firstMeta.capacity === 'object') state.catalogCapacity = firstMeta.capacity;
+            if (!firstMeta.degraded) writeCatalogCache(state.catalogAll, state.catalogFullTotal);
+            applyCatalogLocalView();
+            state.catalogLoaded = true;
           } else {
             state.catalogError = 'Catalog sync returned no products — keeping the current catalog.';
             state.catalogOffline = false;
           }
-          /* If a delete emptied the last page, step back to the new last page. */
-          if (nextList.length === 0 && total > 0 && state.catalogPage > 1 && state.catalogPage > pages) {
-            state.catalogPage = pages;
-            if (state.view === 'catalog') queueCatalogFetch(0);
-          }
         }
         renderNavCounts();
-        return res;
+        return firstRes;
       } catch (error) {
         if (isAbortError(error) || controller.signal.aborted) return null;
         if (error && (error.status === 401 || error.status === 403)) {
@@ -4014,6 +4211,51 @@
       is_active: isActive,
       created_at: row.created_at || null,
       updated_at: row.updated_at || null,
+    };
+  }
+
+  function buildOptimisticCatalogProduct(payload, previous = null, tempId = '') {
+    const base = previous && typeof previous === 'object' ? previous : {};
+    const source = payload && typeof payload === 'object' ? payload : {};
+    const pick = (key, fallback) => (source[key] !== undefined ? source[key] : fallback);
+    const categoryRaw = pick('category', base.category || 'accessories');
+    const category = CATALOG_CATEGORIES.some((c) => c.key === categoryRaw) ? categoryRaw : 'accessories';
+    const priceRaw = Number(pick('price', base.price));
+    const price = Number.isFinite(priceRaw) && priceRaw >= 0 ? round2(priceRaw) : 0;
+    const compareRaw = pick('compare_at_price', base.compare_at_price);
+    const compareNum = compareRaw === null || compareRaw === undefined || compareRaw === '' ? NaN : Number(compareRaw);
+    const compareAtPrice = Number.isFinite(compareNum) && compareNum >= 0 ? round2(compareNum) : null;
+    const stockRaw = Number(pick('stock', base.stock));
+    const stock = Number.isFinite(stockRaw) && stockRaw >= 0 ? Math.floor(stockRaw) : 0;
+    const rawSizes = pick('sizes', base.sizes);
+    const sizes = Array.isArray(rawSizes)
+      ? rawSizes.map((s) => String(s == null ? '' : s).trim()).filter(Boolean)
+      : (rawSizes ? String(rawSizes).split(',').map((s) => s.trim()).filter(Boolean) : []);
+    const rawImages = pick('images', base.images);
+    const images = (Array.isArray(rawImages) ? rawImages : []).map((url) => safeImage(url)).filter(Boolean);
+    const imageUrl = safeImage(pick('image_url', base.image_url)) || images[0] || null;
+    if (imageUrl && !images.includes(imageUrl)) images.unshift(imageUrl);
+    const nowIso = new Date().toISOString();
+    return {
+      id: previous && previous.id ? previous.id : (source.id ? String(source.id) : tempId),
+      sku: pick('sku', base.sku || '') != null ? String(pick('sku', base.sku || '')) : '',
+      name: String(pick('name', base.name || '')).trim() || 'Untitled piece',
+      description: pick('description', base.description || '') != null ? String(pick('description', base.description || '')) : '',
+      category,
+      category_label: catalogCategoryLabel(category),
+      subcategory: pick('subcategory', base.subcategory || '') != null ? String(pick('subcategory', base.subcategory || '')) : '',
+      price,
+      compare_at_price: compareAtPrice,
+      currency: base.currency ? String(base.currency) : 'AED',
+      stock,
+      sizes,
+      image_url: imageUrl,
+      images,
+      season: pick('season', base.season || 'All-Season') ? String(pick('season', base.season || 'All-Season')) : 'All-Season',
+      new_in: Boolean(pick('new_in', base.new_in)),
+      is_active: pick('is_active', base.is_active !== false) !== false,
+      created_at: previous && previous.created_at ? previous.created_at : nowIso,
+      updated_at: nowIso,
     };
   }
 
@@ -4209,85 +4451,126 @@
     if (!session) return false;
     const isNew = !payload.id;
     const hasImageUpload = Boolean(pendingImage && pendingImage.uploadFile);
-    state.catalogBusy = isNew
-      ? { creating: true, uploading: hasImageUpload }
-      : { updating: true, id: payload.id, uploading: hasImageUpload };
     clearCatalogFormError();
-    renderCatalog();
-    try {
-      let res;
-      if (hasImageUpload) {
-        const formData = buildCatalogProductFormData(payload, pendingImage);
-        const requestOptions = {
-          method: isNew ? 'POST' : 'PUT',
-          body: formData,
-          timeout: CATALOG_UPLOAD_TIMEOUT_MS,
-        };
-        res = isNew
-          ? await apiRequest('/api/admin/catalog', requestOptions)
-          : await apiRequest(`/api/admin/catalog/${encodeURIComponent(payload.id)}`, requestOptions);
-      } else {
-        const requestOptions = { method: isNew ? 'POST' : 'PUT', body: payload, timeout: CATALOG_TIMEOUT_MS };
-        res = isNew
-          ? await apiRequest('/api/admin/catalog', requestOptions)
-          : await apiRequest(`/api/admin/catalog/${encodeURIComponent(payload.id)}`, requestOptions);
-      }
 
-      if (res && res.data) {
-        const product = shapeCatalogProduct(res.data);
-        if (!product) throw new Error('The server returned an unexpected product response.');
-        if (res.capacity && typeof res.capacity === 'object') state.catalogCapacity = res.capacity;
-        if (isNew) {
-          state.catalogPage = 1;
-          state.catalog.unshift(product);
-          state.catalog = catalogSortByNewest(state.catalog);
-        } else {
-          state.catalog = state.catalog.map((p) => (p && p.id === product.id ? product : p));
-        }
-        state.catalogEditing = null;
-        const backupNote = res.backup && res.backup.stored === false ? ' Saved copy could not be confirmed.' : '';
-        const imageNote = hasImageUpload ? ' Image saved.' : '';
-        toast(isNew
-          ? `"${product.name}" added to the catalog.${imageNote}${backupNote}`
-          : `"${product.name}" updated.${imageNote}${backupNote}`, Boolean(backupNote));
-        writeCatalogCache(state.catalog, state.catalogTotal);
-        clearCatalogFormError();
-        renderCatalog();
-        await fetchCatalog({ force: true }); /* refresh to get consistent backup state + thumbnails */
-        if (state.view === 'catalog') {
-          hideError();
-          setSyncState('live');
-        }
-        refreshCatalogBackupInfo();
-        renderCatalog();
-        return true;
-      }
-      const emptyMsg = 'The product could not be saved. Please try again.';
-      showCatalogFormError(emptyMsg);
-      toast(emptyMsg, true);
-      return false;
-    } catch (error) {
-      if (isAbortError(error)) return false;
-      if (error && (error.status === 401 || error.status === 403)) {
-        state.catalogBusy = null;
-        const authMsg = 'Your admin session has expired — sign in again.';
-        showCatalogFormError(authMsg);
-        handleAuthLost(authMsg);
-        return false;
-      }
-      const message = (error && error.errors && error.errors.message) || (error && error.message) || 'The product could not be saved. Please try again.';
-      showCatalogFormError(message);
-      toast(message, true);
-      return false;
-    } finally {
-      state.catalogBusy = null;
-      renderCatalog();
+    const priorList = catalogSourceList();
+    const previousProduct = isNew ? null : findCatalogProduct(payload.id);
+    const tempId = isNew
+      ? `temp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+      : String(payload.id);
+    const optimistic = buildOptimisticCatalogProduct(payload, previousProduct, tempId);
+    const optimisticId = optimistic.id;
+
+    /* Optimistic UI: update the cached catalog and DOM before the request. */
+    if (isNew) {
+      state.catalogPage = 1;
+      state.catalogAll = catalogSortByNewest([optimistic, ...priorList]);
+      state.catalogFullTotal = Math.max((Number(state.catalogFullTotal) || 0) + 1, state.catalogAll.length);
+    } else {
+      state.catalogAll = priorList.map((p) => (p && p.id === optimisticId ? optimistic : p));
+      state.catalogFullTotal = Math.max(Number(state.catalogFullTotal) || 0, state.catalogAll.length);
     }
+    state.catalogEditing = null;
+    applyCatalogLocalView();
+    writeCatalogCache(state.catalogAll, state.catalogFullTotal);
+    renderCatalog();
+
+    const rollbackOptimistic = () => {
+      if (isNew) {
+        state.catalogAll = catalogSourceList().filter((p) => p && p.id !== tempId);
+        state.catalogFullTotal = Math.max(
+          state.catalogAll.length,
+          Math.max(0, (Number(state.catalogFullTotal) || 0) - 1),
+        );
+      } else {
+        const restoreProduct = previousProduct || optimistic;
+        state.catalogAll = catalogSourceList().map((p) => (p && p.id === optimisticId ? restoreProduct : p));
+      }
+      if (state.catalogEditing === optimisticId || state.catalogEditing === tempId) state.catalogEditing = null;
+      applyCatalogLocalView();
+      writeCatalogCache(state.catalogAll, state.catalogFullTotal);
+      renderCatalog();
+    };
+
+    /* Background sync — the UI stays interactive while this settles. */
+    void (async () => {
+      try {
+        let res;
+        if (hasImageUpload) {
+          const formData = buildCatalogProductFormData(payload, pendingImage);
+          const requestOptions = {
+            method: isNew ? 'POST' : 'PUT',
+            body: formData,
+            timeout: CATALOG_UPLOAD_TIMEOUT_MS,
+          };
+          res = isNew
+            ? await apiRequest('/api/admin/catalog', requestOptions)
+            : await apiRequest(`/api/admin/catalog/${encodeURIComponent(payload.id)}`, requestOptions);
+        } else {
+          const requestOptions = { method: isNew ? 'POST' : 'PUT', body: payload, timeout: CATALOG_TIMEOUT_MS };
+          res = isNew
+            ? await apiRequest('/api/admin/catalog', requestOptions)
+            : await apiRequest(`/api/admin/catalog/${encodeURIComponent(payload.id)}`, requestOptions);
+        }
+
+        if (res && res.data) {
+          const product = shapeCatalogProduct(res.data);
+          if (!product) throw new Error('The server returned an unexpected product response.');
+          if (res.capacity && typeof res.capacity === 'object') state.catalogCapacity = res.capacity;
+          if (isNew) {
+            const hasTemp = catalogSourceList().some((p) => p && p.id === tempId);
+            state.catalogAll = hasTemp
+              ? catalogSourceList().map((p) => (p && p.id === tempId ? product : p))
+              : catalogSortByNewest([product, ...catalogSourceList()]);
+            state.catalogAll = state.catalogAll.filter((p, index, arr) => p && arr.findIndex((q) => q && q.id === p.id) === index);
+            state.catalogFullTotal = Math.max(Number(state.catalogFullTotal) || 0, state.catalogAll.length);
+          } else {
+            state.catalogAll = catalogSourceList().map((p) => (p && p.id === product.id ? product : p));
+          }
+          state.catalogEditing = null;
+          const backupNote = res.backup && res.backup.stored === false ? ' Saved copy could not be confirmed.' : '';
+          const imageNote = hasImageUpload ? ' Image saved.' : '';
+          toast(isNew
+            ? `"${product.name}" added to the catalog.${imageNote}${backupNote}`
+            : `"${product.name}" updated.${imageNote}${backupNote}`, Boolean(backupNote));
+          writeCatalogCache(state.catalogAll, state.catalogFullTotal);
+          clearCatalogFormError();
+          applyCatalogLocalView();
+          renderCatalog();
+          if (state.view === 'catalog') {
+            hideError();
+            setSyncState('live');
+          }
+          refreshCatalogBackupInfo();
+          return;
+        }
+        const emptyMsg = 'The product could not be saved. Please try again.';
+        rollbackOptimistic();
+        showCatalogFormError(emptyMsg);
+        toast(emptyMsg, true);
+      } catch (error) {
+        if (isAbortError(error)) {
+          rollbackOptimistic();
+          return;
+        }
+        rollbackOptimistic();
+        if (error && (error.status === 401 || error.status === 403)) {
+          const authMsg = 'Your admin session has expired — sign in again.';
+          showCatalogFormError(authMsg);
+          handleAuthLost(authMsg);
+          return;
+        }
+        const message = (error && error.errors && error.errors.message) || (error && error.message) || 'The product could not be saved. Please try again.';
+        showCatalogFormError(message);
+        toast(message, true);
+      }
+    })();
+    return true;
   }
 
   async function deleteCatalogProduct(productId) {
     if (!session || state.catalogBusy) return;
-    const product = state.catalog.find((p) => p && p.id === productId);
+    const product = findCatalogProduct(productId);
     if (!product) return;
 
     let confirmed = false;
@@ -4296,34 +4579,41 @@
     } catch { confirmed = false; }
     if (!confirmed) return;
 
-    state.catalogBusy = { deleting: true, id: productId };
+    const previousList = catalogSourceList();
+    const previousIndex = previousList.findIndex((p) => p && p.id === productId);
+    /* Optimistic UI: remove the row immediately, sync in background. */
+    state.catalogAll = previousList.filter((p) => p && p.id !== productId);
+    state.catalogFullTotal = Math.max(
+      state.catalogAll.length,
+      Math.max(0, (Number(state.catalogFullTotal) || 0) - 1),
+    );
+    if (state.catalogEditing === productId) state.catalogEditing = null;
+    applyCatalogLocalView();
+    writeCatalogCache(state.catalogAll, state.catalogFullTotal);
     renderCatalog();
+
     try {
       const res = await apiRequest(`/api/admin/catalog/${encodeURIComponent(productId)}`, {
         method: 'DELETE',
         body: { confirm: true },
         timeout: CATALOG_TIMEOUT_MS,
       });
-      state.catalog = state.catalog.filter((p) => p && p.id !== productId);
-      state.catalogTotal = Math.max(0, (Number(state.catalogTotal) || state.catalog.length + 1) - 1);
-      state.catalogPages = Math.max(1, Math.ceil(state.catalogTotal / state.catalogPageSize));
-      if (state.catalogPage > state.catalogPages) state.catalogPage = state.catalogPages;
-      if (state.catalogEditing === productId) state.catalogEditing = null;
-      writeCatalogCache(state.catalog, state.catalogTotal);
       toast((res && res.message) || `"${product.name}" permanently deleted. A copy stays in Backup Storage.`);
       refreshCatalogBackupInfo();
-      await fetchCatalog({ force: true });
-      renderCatalog();
     } catch (error) {
+      const current = catalogSourceList().slice();
+      const insertAt = previousIndex >= 0 ? Math.min(previousIndex, current.length) : 0;
+      if (!current.some((p) => p && p.id === productId)) current.splice(insertAt, 0, product);
+      state.catalogAll = current;
+      state.catalogFullTotal = Math.max(current.length, (Number(state.catalogFullTotal) || 0) + 1);
+      applyCatalogLocalView();
+      writeCatalogCache(state.catalogAll, state.catalogFullTotal);
+      renderCatalog();
       if (error && (error.status === 401 || error.status === 403)) {
-        state.catalogBusy = null;
         handleAuthLost('Your admin session has expired — sign in again.');
         return;
       }
       toast((error && error.message) || 'The product could not be deleted. Please try again.', true);
-    } finally {
-      state.catalogBusy = null;
-      renderCatalog();
     }
   }
 
@@ -4472,7 +4762,7 @@
     let html;
     let empty = false;
     if (!visible.length) {
-      const offline = !state.catalogTotal && Boolean(state.catalogError);
+      const offline = !catalogSourceList().length && Boolean(state.catalogError);
       html = offline
         ? '<tr><td colspan="8" class="adm-cat-empty">Backend offline / unreachable — use Retry once the FAEE backend is running.</td></tr>'
         : '<tr><td colspan="8" class="adm-cat-empty">No products match this filter. Add a product or clear the filters.</td></tr>';
@@ -4483,7 +4773,7 @@
     if (dom.catalogProductsEmpty) dom.catalogProductsEmpty.hidden = !empty;
     if (html === catalogTableHtmlSig) return;
     catalogTableHtmlSig = html;
-    dom.catalogProductsTbody.innerHTML = html;
+    setTbodyRows(dom.catalogProductsTbody, html);
   }
 
   function renderCatalogCapacity() {
@@ -4753,6 +5043,7 @@
 
     /* Always start with a clean image picker (no stale file/preview/errors). */
     resetCatalogImagePicker();
+    clearCatalogFormError();
 
     if (dom.catalogDrawerTitle) dom.catalogDrawerTitle.textContent = isAdd ? 'Add New Product' : `Edit Product — ${p.name || ''}`;
     if (dom.catalogDrawerMode) dom.catalogDrawerMode.textContent = isAdd ? 'CREATE' : 'EDIT';
@@ -5831,13 +6122,16 @@
     const next = normalizeCatalogFilterCategory(value);
     state.catalogFilter.category = next;
     state.catalogPage = 1;
+    state.lastFilterAt = Date.now();
+    clearTimeout(state.catalogSearchTimer);
+    state.catalogSearchTimer = null;
     if (dom.catalogCategoryFilter) {
       const options = catalogFilterCategoryOptions(next);
       if (dom.catalogCategoryFilter.innerHTML !== options) dom.catalogCategoryFilter.innerHTML = options;
       dom.catalogCategoryFilter.value = next;
     }
-    renderCatalogChips();
-    queueCatalogFetch(0);
+    applyCatalogLocalView();
+    renderCatalog();
   }
 
   function setCatalogPage(page) {
@@ -5846,8 +6140,10 @@
     const next = Math.min(pages, Math.max(1, Number.parseInt(String(page), 10) || 1));
     if (next === state.catalogPage) return;
     state.catalogPage = next;
+    state.lastFilterAt = Date.now();
+    applyCatalogLocalView();
+    renderCatalogTable();
     renderCatalogPagination();
-    queueCatalogFetch(0);
   }
 
   function setCatalogPageSize(value) {
@@ -5856,8 +6152,10 @@
     if (next === state.catalogPageSize) return;
     state.catalogPageSize = next;
     state.catalogPage = 1;
+    state.lastFilterAt = Date.now();
+    applyCatalogLocalView();
+    renderCatalogTable();
     renderCatalogPagination();
-    queueCatalogFetch(0);
   }
 
   function bindCatalogFilterEvents() {
@@ -5872,8 +6170,11 @@
         state.catalogFilter.season = value === 'all' || CATALOG_FILTER_SEASONS.includes(value) ? value : 'all';
         dom.catalogSeasonFilter.value = state.catalogFilter.season;
         state.catalogPage = 1;
-        renderCatalogChips();
-        queueCatalogFetch(0);
+        state.lastFilterAt = Date.now();
+        clearTimeout(state.catalogSearchTimer);
+        state.catalogSearchTimer = null;
+        applyCatalogLocalView();
+        renderCatalog();
       });
     }
     if (dom.catalogCategoryChips) {
@@ -5888,7 +6189,16 @@
       dom.catalogSearch.addEventListener('input', (e) => {
         state.catalogFilter.search = String(e.target.value || '');
         state.catalogPage = 1;
-        queueCatalogFetch(CATALOG_SEARCH_DEBOUNCE_MS);
+        state.lastFilterAt = Date.now();
+        clearTimeout(state.catalogSearchTimer);
+        state.catalogSearchTimer = setTimeout(() => {
+          state.catalogSearchTimer = null;
+          state.lastFilterAt = Date.now();
+          applyCatalogLocalView();
+          renderCatalogTable();
+          renderCatalogPagination();
+          renderCatalogChips();
+        }, CATALOG_SEARCH_DEBOUNCE_MS);
       });
     }
     if (dom.catalogPrevPage) {
@@ -5909,7 +6219,7 @@
       if (editBtn) {
         event.stopPropagation();
         const id = editBtn.getAttribute('data-cat-edit');
-        const product = state.catalog.find((p) => p && p.id === id);
+        const product = findCatalogProduct(id);
         if (product) openCatalogProductDrawer('edit', product);
         return;
       }
@@ -5923,7 +6233,7 @@
       if (delBtn) {
         event.stopPropagation();
         const id = delBtn.getAttribute('data-cat-delete');
-        const product = state.catalog.find((p) => p && p.id === id);
+        const product = findCatalogProduct(id);
         if (product) deleteCatalogProduct(id);
         return;
       }
@@ -5932,7 +6242,7 @@
         event.preventDefault();
         event.stopPropagation();
         const id = form.getAttribute('id').replace(/^admCatEditForm-/, '');
-        const product = state.catalog.find((p) => p && p.id === id);
+        const product = findCatalogProduct(id);
         if (!product) return;
         const data = collectCatalogFormData(form);
         if (!data) return;
@@ -5944,7 +6254,7 @@
       const row = event.target.closest('tr[data-cat-row]');
       if (row && !row.classList.contains('adm-cat-editing')) {
         const id = row.getAttribute('data-cat-row');
-        const product = state.catalog.find((p) => p && p.id === id);
+        const product = findCatalogProduct(id);
         if (product) openCatalogProductDrawer('edit', product);
       }
     });
@@ -6027,7 +6337,7 @@
     state.catalogLoading = true;
     state.catalogSyncing = true;
     const seq = ++catalogSyncSeq;
-    const hasRenderedItems = state.catalog.length > 0;
+    const hasRenderedItems = catalogSourceList().length > 0;
     /* Never flash "Syncing live data…" over already-rendered rows. */
     if (!hasRenderedItems) {
       setSyncState('syncing');
@@ -6063,9 +6373,9 @@
         const offline = !error || !error.status || Number(error.status) >= 500;
         if (offline) {
           /* Last-known-good catalog cache: never wipe the table or show a fatal banner. */
-          if (!state.catalog.length) hydrateCatalogFromCache();
+          if (!catalogSourceList().length && hydrateCatalogFromCache()) state.catalogLoaded = true;
           state.catalogOffline = true;
-          state.catalogError = state.catalog.length
+          state.catalogError = catalogSourceList().length
             ? ''
             : `Backend offline / unreachable — ${detail}`;
           if (state.view === 'catalog') {
@@ -6074,14 +6384,14 @@
           }
           renderCatalog();
           renderNavCounts();
-          if (!state.catalog.length && state.catalogBackupOpen) renderCatalogBackupDrawer();
+          if (!catalogSourceList().length && state.catalogBackupOpen) renderCatalogBackupDrawer();
           return;
         }
         /* Non-network rejection (e.g. validation / not found): keep existing rows. */
         state.catalogError = detail;
         if (state.view === 'catalog') {
           setSyncState('error');
-          if (!state.catalog.length) showError(detail);
+          if (!catalogSourceList().length) showError(detail);
         }
         renderCatalog();
         renderNavCounts();
@@ -6288,7 +6598,10 @@
     const previousView = state.view;
     const result = origSetView.call(this, view, opts);
     if (view === 'catalog') {
-      if (previousView !== 'catalog') loadCatalogData({ manual: false });
+      if (previousView !== 'catalog') {
+        if (state.catalogLoaded) renderCatalog();
+        else loadCatalogData({ manual: false });
+      }
     } else {
       cancelCatalogSync();
     }
