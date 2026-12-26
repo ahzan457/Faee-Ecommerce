@@ -935,10 +935,15 @@
       bsTrack.addEventListener('transitionend', finish, { once: true });
     };
 
+    /* Mobile (<=767px) renders Best Sellers as a static 2-column grid,
+       so the transform rail, auto-loop and DOM rotation stay switched off. */
+    const bsMobileMQ = window.matchMedia ? window.matchMedia('(max-width: 767px)') : null;
+    const bsIsMobile = () => !!(bsMobileMQ && bsMobileMQ.matches);
+
     /* Zero pauses: interval fires regardless of hover/scroll/focus */
     let bsTimer = null;
     const bsStart = () => {
-      if (bsTimer) return;
+      if (bsTimer || bsIsMobile()) return;
       bsTimer = setInterval(bsGoNext, 3800);
     };
 
@@ -972,7 +977,7 @@
 
     /* AUTO — one full 4-card set per 3.8s tick, S1→S2→S3→S4→S1… */
     const bsGoNext = () => {
-      if (bsAnimating || !bsFirstVisible()) return;
+      if (bsIsMobile() || bsAnimating || !bsFirstVisible()) return;
       const step = bsStepPx();
       if (!step) return;
       bsAnimating = true;
@@ -988,7 +993,7 @@
        un-animated, then the row slides right into the previous slide
        (the exact reverse geometry of bsGoNext) */
     const bsGoPrev = () => {
-      if (bsAnimating || !bsFirstVisible()) return;
+      if (bsIsMobile() || bsAnimating || !bsFirstVisible()) return;
       const step = bsStepPx();
       if (!step) return;
       bsAnimating = true;
@@ -1007,6 +1012,7 @@
     /* MANUAL — dot jump: rotate forward (DOM-only, instant) to the
        target slide, never animating through intermediate sets */
     const bsJump = (target) => {
+      if (bsIsMobile()) return;
       target = ((Number(target) || 0) % 4 + 4) % 4;
       if (target === bsSlide || bsAnimating) return;
       bsTrack.style.transition = 'none';
@@ -1019,6 +1025,21 @@
     };
 
     bsStart();
+
+    /* Breakpoint handoff: entering mobile clears the timer/transform and
+       resets the rail; returning to desktop resumes the auto-loop. */
+    const bsSyncMobile = () => {
+      if (!bsIsMobile()) { bsStart(); return; }
+      bsSettleGen += 1;
+      bsAnimating = false;
+      if (bsTimer) { clearInterval(bsTimer); bsTimer = null; }
+      bsTrack.style.transition = 'none';
+      bsTrack.style.transform = 'translate3d(0, 0, 0)';
+    };
+    if (bsMobileMQ) {
+      if (bsMobileMQ.addEventListener) bsMobileMQ.addEventListener('change', bsSyncMobile);
+      else if (bsMobileMQ.addListener) bsMobileMQ.addListener(bsSyncMobile);
+    }
 
     /* Reset hook used after the rail is rebuilt from live catalog data */
     bsResetRail = () => {

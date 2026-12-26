@@ -6323,5 +6323,201 @@ body.ch-page { background: var(--ivory); }
   }
 }
 
+/* ============================================================
+   MOBILE-ONLY POLISH (max-width: 767px)
+   1 · Arch / category carousel — one full arch centered in view
+   2 · Best Sellers — static 2-column grid, no peeking rail
+   3 · Collections hero — right-biased mobile framing
+   Desktop, laptop and tablet layouts (>= 768px) are untouched.
+   ============================================================ */
+@media (max-width: 767px) {
+  /* ---- 1 · ARCH / CATEGORY CAROUSEL ---- */
+  .arch-carousel {
+    width: 100%;
+    max-width: 100%;
+    gap: 8px;
+    align-items: center;
+  }
+  .arch-viewport {
+    min-width: 0;
+    padding: 26px 6px 30px;
+  }
+  .arch-track {
+    gap: 12px;
+  }
+  .arch-slide {
+    flex: 0 0 100%;
+    min-width: 0;
+  }
+  .arch-card {
+    width: 100%;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    border-radius: 18px 18px 10px 10px;
+  }
+  .arch-card.is-active {
+    transform: scale(1.03) translateY(-4px) translateZ(0);
+  }
+  .arch-media {
+    inset: 8px;
+    border-radius: 112px 112px 6px 6px;
+  }
+  .arch-media img {
+    object-fit: cover;
+    object-position: center top;
+  }
+  .arch-name {
+    margin-top: 12px;
+    font-size: 0.86rem;
+    letter-spacing: 0.18em;
+    text-indent: 0.18em;
+    line-height: 1.25;
+  }
+  .arch-sub {
+    margin-top: 4px;
+    font-size: 0.58rem;
+    letter-spacing: 0.1em;
+  }
+  .arch-nav {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    align-self: center;
+  }
+
+  /* ---- 2 · BEST SELLERS — 2-COLUMN MOBILE GRID ---- */
+  .bs-section {
+    min-height: 0;
+    height: auto;
+    padding: 42px max(14px, env(safe-area-inset-right, 0px)) 46px max(14px, env(safe-area-inset-left, 0px));
+  }
+  .bs-head {
+    margin-bottom: 16px;
+    padding: 0 4px;
+  }
+  .bs-eyebrow {
+    font-size: 0.58rem;
+    letter-spacing: 0.34em;
+    margin-bottom: 8px;
+  }
+  .bs-heading {
+    font-size: clamp(1.45rem, 6.4vw, 1.95rem);
+    line-height: 1.18;
+    margin-bottom: 0;
+  }
+  .bs-viewport {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 6px 0 8px;
+    overflow: visible;
+    contain: none;
+    -webkit-mask-image: none;
+            mask-image: none;
+  }
+  .bs-track {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto;
+  }
+  .bs-card {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+    height: auto !important;
+    min-height: 0;
+    flex: initial !important;
+    border-radius: 14px 14px 10px 10px;
+    will-change: auto;
+  }
+  .bs-card:hover { transform: none; }
+  .bs-media {
+    width: 100%;
+    height: auto !important;
+    aspect-ratio: 4 / 5;
+    border-radius: 14px 14px 10px 10px;
+  }
+  .bs-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100% !important;
+    object-fit: cover;
+    object-position: center top;
+    will-change: auto;
+  }
+  .bs-flag {
+    top: 8px;
+    left: 8px;
+    padding: 4px 8px;
+    font-size: 0.48rem;
+    letter-spacing: 0.1em;
+  }
+  .bs-body {
+    position: relative;
+    z-index: 1;
+    padding: 9px 8px 8px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .bs-name {
+    font-size: clamp(0.76rem, 3.2vw, 0.9rem);
+    line-height: 1.25;
+    letter-spacing: 0.01em;
+    margin-bottom: 5px;
+    overflow-wrap: anywhere;
+  }
+  .bs-price {
+    font-size: clamp(0.72rem, 3vw, 0.84rem);
+    letter-spacing: 0.04em;
+  }
+  .bs-body .pl-actions {
+    width: 100%;
+    margin: 8px 0 0;
+    padding: 8px 5px;
+    gap: 4px;
+    border-radius: 0 0 9px 9px;
+  }
+  .bs-body .pl-cart,
+  .bs-body .pl-buy {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 7px 3px;
+    font-size: clamp(6.5px, 1.9vw, 8px);
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    line-height: 1.1;
+  }
+  .bs-nav { display: none; }
+
+  /* ---- 3 · COLLECTIONS PAGE HERO — MOBILE FRAMING ---- */
+  .ch-hero {
+    min-height: 0;
+    height: auto;
+  }
+  .ch-media {
+    aspect-ratio: 20 / 23;
+    min-height: clamp(240px, 46dvh, 420px);
+    max-height: 52dvh;
+    height: auto;
+  }
+  .ch-media img {
+    object-fit: cover;
+    object-position: 78% 18%;
+  }
+  .ch-inner {
+    padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+  }
+  .ch-arch {
+    height: clamp(24px, 8.33vw, 42px);
+  }
+}
+
 
 
