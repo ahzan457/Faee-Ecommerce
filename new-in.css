@@ -525,10 +525,10 @@
 
 .ni-footer-logo {
   margin: 0;
-  width: 48px;
-  height: 48px;
-  max-width: 48px;
-  max-height: 48px;
+  width: 56px;
+  height: 56px;
+  max-width: 56px;
+  max-height: 56px;
   object-fit: contain;
   object-position: center;
 }
@@ -669,6 +669,7 @@
   z-index: 1;
   width: min(520px, 100%);
   max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
   overflow: auto;
   padding: clamp(28px, 4vw, 42px);
   background: var(--ni-beige);
@@ -889,5 +890,129 @@
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.001ms !important;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE FOUNDATION — NEW IN (iOS safe areas + 2-col phones)
+   ============================================================ */
+.ni-size-panel {
+  max-height: calc(100vh - 40px);
+  max-height: calc(100dvh - 40px);
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .ni-showcase {
+    padding: 26px max(14px, env(safe-area-inset-right, 0px)) 40px max(14px, env(safe-area-inset-left, 0px));
+  }
+  .ni-page-head { gap: 10px; }
+  .ni-page-title { font-size: clamp(1.7rem, 7.6vw, 2.3rem); }
+  .ni-toolbar { gap: 10px; margin-top: 12px; }
+  .ni-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .ni-tabs::-webkit-scrollbar { display: none; }
+  .ni-tab { min-height: 40px; padding: 8px 12px; font-size: 8.5px; }
+  .ni-result-count { align-self: flex-end; }
+
+  .ni-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .ni-card-media { aspect-ratio: 3 / 4; }
+  .ni-card-body {
+    padding: 10px 8px 12px;
+    gap: 5px;
+  }
+  .ni-card-label {
+    gap: 4px;
+    font-size: 7px;
+    letter-spacing: 0.08em;
+  }
+  .ni-badge {
+    padding: 5px 6px;
+    font-size: 6.5px;
+    letter-spacing: 0.08em;
+  }
+  .ni-card-title {
+    min-height: 0;
+    font-size: 0.94rem;
+    line-height: 1.28;
+    overflow-wrap: anywhere;
+  }
+  .ni-card-pricing { gap: 2px 6px; }
+  .ni-price-now { font-size: 1.08rem; }
+  .ni-price-was { font-size: 0.7rem; }
+  .ni-save {
+    margin-left: 0;
+    font-size: 6.5px;
+    letter-spacing: 0.06em;
+  }
+  .ni-card-actions {
+    gap: 4px;
+    padding-top: 8px;
+  }
+  .ni-card-actions button {
+    min-height: 38px;
+    padding: 7px 2px;
+    font-size: 6.8px;
+    letter-spacing: 0.05em;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .ni-footer {
+    padding-left: max(18px, env(safe-area-inset-left, 0px));
+    padding-right: max(18px, env(safe-area-inset-right, 0px));
+  }
+  .ni-footer-grid { gap: 26px; padding-bottom: 32px; }
+  .ni-footer-bar { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+  .ni-size-modal {
+    padding:
+      calc(12px + env(safe-area-inset-top, 0px))
+      calc(12px + env(safe-area-inset-right, 0px))
+      calc(12px + env(safe-area-inset-bottom, 0px))
+      calc(12px + env(safe-area-inset-left, 0px));
+  }
+  .ni-size-panel {
+    width: 100%;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    padding: 26px 16px 22px;
+  }
+  .ni-size-close {
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    height: 44px;
+  }
+  .ni-size-title { padding-right: 42px; }
+  .ni-size-price { margin: 14px 0; padding: 12px 0; }
+  .ni-size-options { grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); }
+  .ni-size-option { min-height: 48px; }
+  .ni-size-confirm { min-height: 50px; }
+}
+
+/* --- Mobile tap target polish --- */
+@media (max-width: 767px) {
+  .ni-tab { min-height: 44px; }
+  .ni-card-actions button { min-height: 44px; }
+  .ni-footer-brand .ft-social a {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
   }
 }

@@ -98,6 +98,7 @@ svg text { font-family: var(--adm-sans); font-variant-numeric: tabular-nums; }
    ============================================================ */
 .adm-login {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
   background: var(--adm-ivory);
@@ -368,6 +369,7 @@ svg text { font-family: var(--adm-sans); font-variant-numeric: tabular-nums; }
   display: grid;
   grid-template-columns: 256px minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--adm-ivory);
 }
 
@@ -1981,7 +1983,7 @@ svg text { font-family: var(--adm-sans); font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) {
   .adm-login { grid-template-columns: minmax(0, 1fr); }
   .adm-login-art { display: none; }
-  .adm-login-panel { min-height: 100vh; padding: 24px 16px; }
+  .adm-login-panel { min-height: 100vh; min-height: 100dvh; padding: 24px 16px; }
 }
 @media (max-width: 760px) {
   .adm-span-6 { grid-column: span 12; }
@@ -2411,3 +2413,119 @@ svg text { font-family: var(--adm-sans); font-variant-numeric: tabular-nums; }
 /* ============================================================
    END CATALOG STYLES
    ============================================================ */
+
+/* ============================================================
+   RESPONSIVE FOUNDATION — iOS safe areas + touch polish
+   ============================================================ */
+html {
+  overflow-x: hidden;
+  max-width: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+body.adm-body {
+  max-width: 100%;
+  -webkit-text-size-adjust: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+.adm-login,
+.adm-app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.adm-login-panel {
+  padding-top: max(clamp(22px, 5vw, 64px), env(safe-area-inset-top, 0px));
+  padding-right: max(clamp(22px, 5vw, 64px), env(safe-area-inset-right, 0px));
+  padding-bottom: max(clamp(22px, 5vw, 64px), env(safe-area-inset-bottom, 0px));
+  padding-left: max(clamp(22px, 5vw, 64px), env(safe-area-inset-left, 0px));
+}
+.adm-sidebar {
+  padding-top: calc(22px + env(safe-area-inset-top, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  -webkit-overflow-scrolling: touch;
+}
+.adm-sidebar-backdrop {
+  -webkit-overflow-scrolling: touch;
+}
+.adm-topbar {
+  padding-top: calc(14px + env(safe-area-inset-top, 0px));
+  padding-left: max(clamp(16px, 2.4vw, 32px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 2.4vw, 32px), env(safe-area-inset-right, 0px));
+}
+.adm-content {
+  padding-left: max(clamp(16px, 2.4vw, 32px), env(safe-area-inset-left, 0px));
+  padding-right: max(clamp(16px, 2.4vw, 32px), env(safe-area-inset-right, 0px));
+}
+.adm-table-wrap {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.adm-drawer-panel {
+  height: 100vh;
+  height: 100dvh;
+}
+.adm-drawer-head {
+  padding-top: calc(20px + env(safe-area-inset-top, 0px));
+  padding-right: max(22px, env(safe-area-inset-right, 0px));
+  padding-left: max(22px, env(safe-area-inset-left, 0px));
+}
+.adm-drawer-body {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+}
+.adm-toast {
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 900px) {
+  .adm-login-panel {
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-top: calc(24px + env(safe-area-inset-top, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (max-width: 760px) {
+  .adm-topbar {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .adm-content {
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+  .adm-drawer-head {
+    padding-top: calc(16px + env(safe-area-inset-top, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+  }
+  .adm-drawer-body {
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .adm-menu-btn,
+  .adm-side-close,
+  .adm-drawer-close,
+  .adm-pw-toggle {
+    width: 44px;
+    height: 44px;
+  }
+}

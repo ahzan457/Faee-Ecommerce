@@ -136,14 +136,52 @@
   }
 
   /* ------------------------------------------------------------
-     Curtain entry reveal: brand holds 1.2s, then panels part and
-     the hero content fades in as the stage is revealed
+     Curtain entry reveal: brand holds 0.8s, then panels part over
+     1.7s (total 2.5s). Seen once per session; click, scroll, tap,
+     or Esc skips the sequence instantly.
   ------------------------------------------------------------ */
   const curtain = document.getElementById('curtainLoader');
   const body = document.body;
+  const CURTAIN_SEEN_KEY = 'faee.curtain.seen';
+  const CURTAIN_HOLD_MS = 800;
+  const CURTAIN_OPEN_MS = 1700;
+  const CURTAIN_TOTAL_MS = CURTAIN_HOLD_MS + CURTAIN_OPEN_MS;
 
   // Ensure body overflow is auto on load (prevents 'hidden' from bag drawer JS)
   if (body) body.style.overflow = 'auto';
+
+  let curtainHoldTimer = 0;
+  let curtainClearTimer = 0;
+  let curtainFallbackTimer = 0;
+
+  function clearCurtainTimers() {
+    if (curtainHoldTimer) clearTimeout(curtainHoldTimer);
+    if (curtainClearTimer) clearTimeout(curtainClearTimer);
+    if (curtainFallbackTimer) clearTimeout(curtainFallbackTimer);
+    curtainHoldTimer = curtainClearTimer = curtainFallbackTimer = 0;
+  }
+
+  function curtainAlreadySeen() {
+    try {
+      return sessionStorage.getItem(CURTAIN_SEEN_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function markCurtainSeen() {
+    try { sessionStorage.setItem(CURTAIN_SEEN_KEY, '1'); } catch (e) {}
+  }
+
+  function dismissCurtainInstant() {
+    clearCurtainTimers();
+    if (!curtain) return;
+    curtain.classList.add('is-cleared');
+    curtain.style.display = 'none';
+    curtain.style.opacity = '0';
+    curtain.style.pointerEvents = 'none';
+    document.documentElement.classList.add('curtain-seen');
+  }
 
   function openCurtain() {
     // Guard: if body or curtain is missing, just hide the loader immediately
@@ -152,50 +190,59 @@
       return;
     }
 
-    // Add the 'loaded' class to trigger the CSS transition
-    body.classList.add('loaded');
+    // Already seen this session: dismiss instantly with no intro replay
+    if (curtainAlreadySeen()) {
+      body.classList.add('loaded');
+      dismissCurtainInstant();
+      return;
+    }
+    markCurtainSeen();
 
-    // Primary: complete after the 1.4s panel transition
-    const primaryTimeout = setTimeout(() => {
+    // Hold briefly on the brand, then add .loaded to part the panels
+    curtainHoldTimer = setTimeout(() => {
+      curtainHoldTimer = 0;
+      body.classList.add('loaded');
+    }, CURTAIN_HOLD_MS);
+
+    // Primary: complete after the 1.7s panel transition (800 + 1700 = 2500ms)
+    curtainClearTimer = setTimeout(() => {
+      curtainClearTimer = 0;
       if (curtain) curtain.classList.add('is-cleared');
-    }, 1900);
+    }, CURTAIN_TOTAL_MS);
 
-    // Fallback: max 1500ms if the animation stalls / assets never load
-    const fallbackTimeout = setTimeout(() => {
-      if (curtain) {
-        curtain.classList.add('is-cleared');
-        curtain.style.display = 'none';
-        curtain.style.opacity = '0';
-        curtain.style.pointerEvents = 'none';
-      }
-    }, 1500);
+    // Fallback: clear just after the sequence if the animation stalls
+    curtainFallbackTimer = setTimeout(() => {
+      curtainFallbackTimer = 0;
+      dismissCurtainInstant();
+    }, CURTAIN_TOTAL_MS + 400);
   }
 
-  // Auto-dismiss curtain immediately on load — inline styles in index.html
-  // take effect right away; this just ensures the JS class logic also runs
+  const wasCurtainSeen = curtainAlreadySeen();
   if (body && curtain) {
-    // Skip the 1200ms delay; inline styles already hide the curtain instantly
     openCurtain();
   } else if (body) {
     // If no curtain, still ensure overflow is auto
     body.style.overflow = 'auto';
   }
 
-  // Immediate-dismiss: clicking or scrolling the page should clear the curtain right away
-  if (curtain) {
-    const dismissCurtain = () => {
-      if (curtain) {
-        curtain.classList.add('is-cleared');
-        curtain.style.display = 'none';
-        curtain.style.opacity = '0';
-        curtain.style.pointerEvents = 'none';
-        // Remove listeners after first dismiss to avoid double-firing
-        window.removeEventListener('click', dismissCurtain);
-        window.removeEventListener('scroll', dismissCurtain);
-      }
+  // Immediate-dismiss: clicking, tapping, scrolling or pressing Esc skips right away
+  if (curtain && !wasCurtainSeen) {
+    const skipCurtain = () => {
+      markCurtainSeen();
+      if (body) body.classList.add('loaded');
+      dismissCurtainInstant();
+      window.removeEventListener('click', skipCurtain);
+      window.removeEventListener('scroll', skipCurtain);
+      window.removeEventListener('touchstart', skipCurtain);
+      window.removeEventListener('keydown', onCurtainKey);
     };
-    window.addEventListener('click', dismissCurtain);
-    window.addEventListener('scroll', dismissCurtain, { passive: true });
+    const onCurtainKey = (ev) => {
+      if (ev.key === 'Escape' || ev.key === ' ' || ev.key === 'Enter') skipCurtain();
+    };
+    window.addEventListener('click', skipCurtain);
+    window.addEventListener('scroll', skipCurtain, { passive: true });
+    window.addEventListener('touchstart', skipCurtain, { passive: true });
+    window.addEventListener('keydown', onCurtainKey);
   }
 
   /* ------------------------------------------------------------
@@ -995,83 +1042,197 @@
   }
 
   /* ------------------------------------------------------------
-     LUXURY VIDEO CAMPAIGN — native sequential 20s master loop.
-     Reel I (10.000s) and Reel II (9.958s) are real H.264 files
-     decoded straight on the compositor — no JS frame parsing.
-     Playlist logic: Reel I plays; on its 'ended' event Reel II
-     (already buffered at its first frame) starts playing before
-     the crossfade begins; Reel II 'ended' hands back to Reel I…
-     back-to-back, forever. The outgoing reel freezes on its last
-     decoded frame, so handover is a pure compositor fade with
-     zero black flash and zero stutter — and it auto-resumes
-     every time the user scrolls the stage back into view.
+     HOME & MATERNITY EDIT — 60fps canvas sequence player.
+     240 original 1280×720 frames (0001.jpg … 0240.jpg) are
+     preloaded and painted at 24fps against the display refresh
+     clock, looping seamlessly. The canvas backing store is sized
+     to the physical pixels of the on-screen cover box at
+     min(devicePixelRatio, 2) so frames stay pin-sharp on HiDPI
+     displays. Decoding only runs while the showcase is on screen
+     and the tab is visible.
   ------------------------------------------------------------ */
   const campaignFrame = document.querySelector('.campaign-frame');
-  if (campaignFrame) {
+  const campaignCanvas = document.getElementById('campaignCanvas');
+  if (campaignFrame && campaignCanvas && campaignCanvas.getContext) {
     try {
-    const reels = Array.from(campaignFrame.querySelectorAll('.campaign-video'));
-    let live = 0;           // index of the reel currently playing
-    let inView = false;
+      const campaignMedia = campaignFrame.querySelector('.campaign-media');
+      const ctx = campaignCanvas.getContext('2d', { alpha: false });
+      const nativeW = campaignCanvas.width || 1280;
+      const nativeH = campaignCanvas.height || 720;
+      const frameBase = campaignCanvas.dataset.frameBase || './assets/frames/Herovideo/';
+      const frameCount = Math.max(1, parseInt(campaignCanvas.dataset.frameCount, 10) || 240);
+      const frameRate = Math.max(1, parseFloat(campaignCanvas.dataset.frameRate) || 24);
+      const framePath = (i) => frameBase + String(i + 1).padStart(4, '0') + '.jpg';
+      const frames = new Array(frameCount);
+      const loopMs = (frameCount / frameRate) * 1000;
 
-    /* --- compositor helpers (opacity only — no relayout work) --- */
-    const showOnly = (i) => {
-      reels.forEach((v, k) => v.classList.toggle('is-active', k === i));
-    };
-    const play = (v) => { const p = v.play(); if (p && p.catch) p.catch(() => {}); };
-    const pause = (v) => { if (!v.paused) v.pause(); };
+      let settled = 0;
+      let loaded = 0;
+      let ready = false;
+      let elapsed = 0;
+      let lastTs = 0;
+      let rafId = 0;
+      let resizeRaf = 0;
+      let running = false;
+      let inView = false;
+      let lastDrawn = -1;
+      let currentTarget = 0;
 
-    /* --- sequential playlist: 10s + 10s = one seamless 20s loop --- */
-    reels.forEach((reel, i) => {
-      reel.addEventListener('ended', () => {
-        if (live !== i) return;                 /* ignore stale handoffs */
-        const next = (i + 1) % reels.length;
-        const nv = reels[next];
-        try { nv.currentTime = 0; } catch (e) { /* just-decoded twin */ }
-        /* start the incoming reel first, then fade the layers —
-           it is already drawing frame 0 before the old one hides */
-        const swap = () => {
-          showOnly(next);
-          live = next;
-          pause(reel);                          /* hold on its last frame */
-          if (inView) play(nv);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      const nearestFrame = (target) => {
+        for (let step = 0; step < frameCount; step++) {
+          const idx = (target - step + frameCount) % frameCount;
+          if (frames[idx]) return idx;
+        }
+        return -1;
+      };
+
+      const paint = (target) => {
+        currentTarget = target;
+        const idx = nearestFrame(target);
+        if (idx < 0 || idx === lastDrawn) return;
+        try {
+          ctx.drawImage(frames[idx], 0, 0, campaignCanvas.width, campaignCanvas.height);
+          lastDrawn = idx;
+          campaignCanvas.classList.add('is-playing');
+          /* Warm the decoder for the next couple of frames */
+          for (let k = 1; k <= 2; k++) {
+            const ahead = frames[(idx + k) % frameCount];
+            if (ahead && typeof ahead.decode === 'function') ahead.decode().catch(() => {});
+          }
+        } catch (err) {
+          console.warn('FAEE: showcase frame draw skipped', err);
+        }
+      };
+
+      /* Match the bitmap to the physical pixels the cover box actually
+         occupies while keeping the frames' 16:9 ratio (so CSS
+         object-fit: cover crops instead of stretching). */
+      const syncCanvasResolution = () => {
+        const box = (campaignMedia || campaignCanvas).getBoundingClientRect();
+        const cssW = box.width || nativeW;
+        const cssH = box.height || nativeH;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const coverScale = Math.max(cssW / nativeW, cssH / nativeH);
+        const targetW = Math.max(1, Math.ceil(nativeW * coverScale * dpr));
+        const targetH = Math.max(1, Math.ceil(nativeH * coverScale * dpr));
+        if (campaignCanvas.width === targetW && campaignCanvas.height === targetH) {
+          return;
+        }
+        campaignCanvas.width = targetW;
+        campaignCanvas.height = targetH;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        lastDrawn = -1;
+        if (ready) paint(currentTarget);
+      };
+
+      const scheduleResize = () => {
+        if (resizeRaf) return;
+        resizeRaf = requestAnimationFrame(() => {
+          resizeRaf = 0;
+          syncCanvasResolution();
+        });
+      };
+
+      const tick = (ts) => {
+        if (!running) return;
+        if (!lastTs) lastTs = ts;
+        const delta = Math.min(ts - lastTs, 120); /* clamp tab-switch jumps */
+        lastTs = ts;
+        elapsed = (elapsed + delta) % loopMs;
+        const target = Math.floor((elapsed / 1000) * frameRate) % frameCount;
+        paint(target);
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const startPlayback = () => {
+        if (!ready || running || !inView || document.hidden) return;
+        running = true;
+        lastTs = 0;
+        paint(Math.floor((elapsed / 1000) * frameRate) % frameCount);
+        rafId = requestAnimationFrame(tick);
+      };
+
+      const stopPlayback = () => {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+      };
+
+      const setInView = (visible) => {
+        inView = visible;
+        if (inView) startPlayback();
+        else stopPlayback();
+      };
+
+      /* Size the backing store before the first frame is decoded, then
+         keep it in sync with layout, orientation and DPR changes. */
+      syncCanvasResolution();
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(scheduleResize).observe(campaignMedia || campaignCanvas);
+      }
+      window.addEventListener('resize', scheduleResize, { passive: true });
+      window.addEventListener('orientationchange', scheduleResize, { passive: true });
+      const watchDpr = () => {
+        if (!window.matchMedia) return;
+        const mq = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`);
+        const onChange = () => {
+          scheduleResize();
+          watchDpr();
         };
-        const p = nv.play();
-        if (p && p.then) p.then(swap, swap);
-        else swap();
+        if (typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', onChange, { once: true });
+        } else if (typeof mq.addListener === 'function') {
+          mq.addListener(onChange);
+        }
+      };
+      watchDpr();
+
+      /* --- preload the sequence (8 requests at a time) before rolling --- */
+      let cursor = 0;
+      const CONCURRENCY = 8;
+      const pump = () => {
+        while (cursor < frameCount && cursor - settled < CONCURRENCY) {
+          const index = cursor++;
+          const img = new Image();
+          img.decoding = 'async';
+          const finish = () => {
+            settled++;
+            if (frames[index]) loaded++;
+            if (settled === frameCount) {
+              ready = loaded > 0;
+              if (!ready) return;
+              paint(0);
+              startPlayback();
+            } else {
+              pump();
+            }
+          };
+          img.onload = () => { frames[index] = img; finish(); };
+          img.onerror = finish;
+          img.src = framePath(index);
+        }
+      };
+      pump();
+
+      if ('IntersectionObserver' in window) {
+        const campaignIO = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => setInView(entry.isIntersecting));
+        }, { threshold: 0.15 });
+        campaignIO.observe(campaignFrame);
+      } else {
+        setInView(true);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && inView) startPlayback();
+        else stopPlayback();
       });
-    });
-
-    /* --- decode discipline: only the visible stage is decoded --- */
-    const syncToView = (visible) => {
-      inView = visible;
-      if (inView) { showOnly(live); play(reels[live]); }
-      else pause(reels[live]);
-    };
-
-    if ('IntersectionObserver' in window) {
-      const campaignIO = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => syncToView(entry.isIntersecting));
-      }, { threshold: 0.15 });
-      campaignIO.observe(campaignFrame);
-    } else {
-      syncToView(true);
-    }
-
-    /* Returning from a background tab: browsers freeze muted reels,
-       so nudge the live reel the moment the page is seen again. */
-    document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && inView) play(reels[live]);
-    });
-
-    /* Power-saver modes can silently stall a muted autoplay clip.
-       A gentle watchdog re-kicks only the on-screen live reel. */
-    setInterval(() => {
-      if (!inView || document.hidden) return;
-      const reel = reels[live];
-      if (reel.paused && reel.readyState >= 3 && !reel.ended) play(reel);
-    }, 3000);
     } catch (err) {
-      console.error('FAEE: campaign video loop failed to initialise', err);
+      console.error('FAEE: home & maternity showcase sequence failed to initialise', err);
     }
   }
 
@@ -1166,7 +1327,7 @@
       subtitle: 'Graceful devotion.',
       desc: 'Serene and comfortable attire designed for your sacred moments.',
       cta: 'EXPLORE PRAYER WEAR', alt: 'Serene prayer abaya in soft drapes',
-      imgs: ['./Collections/prayerwearhero.jpg', './Categories/prayerwear.jpg'],
+      imgs: ['./Collections/prayerdresshero.jpg', './Categories/prayerwear.jpg'],
       subs: [
         { name: "Women's Prayer Dresses", imgs: ['./Products/Prayer Wear/prayerwear (1).jpeg', './Categories/prayerwear.jpg'] },
         { name: 'Kids Prayer Wear', imgs: ['./Products/Prayer Wear/Kids Prayer wear/kids9to14/kidsprayerwear9to14 (1).jpeg', './Categories/prayerwear.jpg'] }

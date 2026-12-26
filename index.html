@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="description" content="FAEE — Luxury women's fashion. Timeless pieces, made for you." />
   <link rel="icon" type="image/png" href="./Logo/favicon-128.png" />
   <link rel="apple-touch-icon" href="./Logo/favicon-128.png" />
@@ -16,7 +16,14 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="style.css?v=14" />
+  <link rel="stylesheet" href="style.css?v=18" />
+  <script>
+    try {
+      if (sessionStorage.getItem('faee.curtain.seen') === '1') {
+        document.documentElement.classList.add('curtain-seen');
+      }
+    } catch (e) {}
+  </script>
 </head>
 <body>
   <style>
@@ -29,7 +36,7 @@
     /* Safety net: if the JS reveal never runs (slow network, script error),
        fade the curtain away on its own so the page is never hidden. */
     #curtainLoader {
-      animation: faeeCurtainSafetyClear 0.7s ease 2.6s forwards;
+      animation: faeeCurtainSafetyClear 0.7s ease 2.7s forwards;
     }
     @keyframes faeeCurtainSafetyClear {
       to { opacity: 0; visibility: hidden; }
@@ -51,7 +58,7 @@
   <div class="curtain-loader" id="curtainLoader">
     <div class="curtain-panel left-curtain"></div>
     <div class="curtain-panel right-curtain"></div>
-    <img class="curtain-brand site-logo" src="./Logo/logo-circle-256.png" srcset="./Logo/logo-circle-256.png 1x, ./Logo/logo-circle-512.png 2x" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./Logo/Logo1.jpg'" alt="FAEE" />
+    <img class="curtain-brand site-logo" src="./Logo/logo-circle-512.png" width="512" height="512" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='./Logo/Logo1.jpg'" alt="FAEE" />
   </div>
 
   <!-- ============ STICKY NAVBAR ============ -->
@@ -503,13 +510,13 @@
   </section>
 
 
-  <!-- ============ LUXURY VIDEO CAMPAIGN — native 20s sequential loop ============ -->
-  <section class="campaign" id="campaign">
+  <!-- ============ HOME & MATERNITY EDIT — FAEE film sequence ============ -->
+  <section class="campaign" id="campaign" aria-labelledby="campaignHeading">
 
-    <!-- Editorial section header — cinematic overture -->
+    <!-- Editorial section header — luxury serif masthead -->
     <header class="campaign-head" data-reveal>
       <p class="campaign-kicker">THE CURATED EDIT</p>
-      <h2 class="campaign-heading">The Royal <span>Showcase</span></h2>
+      <h2 class="campaign-heading" id="campaignHeading">The Home &amp; Maternity <span>Edit</span></h2>
       <div class="campaign-divider" role="presentation">
         <span class="divider-line"></span>
         <span class="divider-gem">◆</span>
@@ -520,30 +527,34 @@
     <div class="campaign-frame" data-reveal>
 
       <div class="campaign-media">
-        <!-- Reel I — ~10s · starts the loop the moment the stage scrolls in -->
-        <video class="campaign-video is-active" src="./assets/luxury_campaign_1.mp4"
-               muted playsinline preload="auto" poster="./assets/frames/campaign_1/0001.jpg"></video>
+        <!-- Poster frame paints instantly; the 240-frame sequence then
+             plays at 24fps on a 60fps canvas — muted, autoplaying,
+             looped and inline. -->
+        <img class="campaign-poster" src="./assets/frames/Herovideo/0001.jpg"
+             alt="" width="1280" height="720" decoding="async" fetchpriority="high" />
 
-        <!-- Reel II — ~10s · hidden twin stays preloaded; handover on 'ended'
-             is instant, so the written playlist feels like one 20s master reel -->
-        <video class="campaign-video" src="./assets/luxury_campaign_2.mp4"
-               muted playsinline preload="auto" poster="./assets/frames/campaign_2/0001.jpg"></video>
+        <canvas class="campaign-canvas" id="campaignCanvas" width="1280" height="720"
+                role="img"
+                aria-label="FAEE Home and Maternity Edit film: a mother in a deep maroon dress by sunlit curtains, a woman in a flowing terracotta gown walking through cream arches, and a woman in a modest black set, closing on the FAEE emblem."
+                data-frame-base="./assets/frames/Herovideo/"
+                data-frame-count="240"
+                data-frame-rate="24"
+                muted autoplay loop playsinline></canvas>
 
-        <!-- Editorial legibility veil -->
+        <!-- Soft maroon scrim — left + bottom, keeps copy crisp without boxes -->
         <div class="campaign-veil" role="presentation"></div>
 
-        <!-- Whole-stage shortcut to the looping collections section -->
+        <!-- Whole-stage shortcut to the collections section -->
         <a class="campaign-hotspot" href="collections.html#our-collections"
            aria-label="Explore our collections" tabindex="-1"></a>
       </div>
 
       <div class="campaign-overlay">
-        <p class="campaign-eyebrow">THE ROYAL ATTIRE EDIT</p>
-        <h2 class="campaign-quote">Elegance Beyond Time.<br />Wear The Grace of Royalty.</h2>
-        <p class="campaign-sub">Discover hand-crafted couture designed for your most cherished moments.</p>
+        <p class="campaign-eyebrow">THE HOME &amp; MATERNITY EDIT</p>
+        <h2 class="campaign-quote">Feel at Home in<br />What You Wear.</h2>
+        <p class="campaign-sub">From slow mornings to life with your little one, find pieces you’ll reach for again and again.</p>
         <div class="campaign-actions">
-          <a href="collections.html#our-collections" class="campaign-btn is-primary">SHOP NOW</a>
-          <a href="collections.html#our-collections" class="campaign-btn is-ghost">EXPLORE COLLECTION</a>
+          <a href="collections.html#our-collections" class="campaign-btn is-primary">Shop the comfort edition</a>
         </div>
       </div>
 
@@ -602,15 +613,15 @@
       <div class="prop">
         <span class="prop-icon"></span>
         <div class="prop-text">
-          <strong>EASY RETURNS</strong>
-          <span>30-day promise</span>
+          <strong>RETURNS AVAILABLE</strong>
+          <span>Terms &amp; conditions&nbsp;apply</span>
         </div>
       </div>
       <div class="prop">
         <span class="prop-icon"></span>
         <div class="prop-text">
-          <strong>FREE SHIPPING</strong>
-          <span>On orders over $150</span>
+          <strong>UAE-WIDE SHIPPING</strong>
+          <span>Across all Emirates</span>
         </div>
       </div>
       <div class="prop">
@@ -953,7 +964,7 @@
   <!-- Pay Online / Card / Apple Pay / Google Pay -->
   <script src="store/phone.js?v=1"></script>
   <script src="store/social.js?v=1"></script>
-  <script src="script.js?v=7"></script>
+  <script src="script.js?v=10"></script>
   <!-- storefront core + boutique ⇄ API link layer (live checkout) -->
   <script src="store/api.js?v=27"></script>
   <script src="store/link.js"></script>
