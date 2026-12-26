@@ -280,6 +280,7 @@
     catalogImageSelectionSeq: 0,
     catalogCategories: [],
     catalogCategoryBusy: false,
+    catalogCategoryRemoving: '',
     catalogCategoryPendingImage: null,
     catalogCategoryImageOptimizing: false,
     catalogCategoryImageTask: null,
@@ -336,6 +337,9 @@
     'catalogImageInput', 'catalogImageUrl', 'catalogImageUrlField', 'catalogImagePreview', 'catalogImagePreviewWrap',
     'catalogImageUploadZone', 'catalogImageStatus', 'catalogImageError', 'catalogImagePreviewMeta', 'catalogImageClearBtn',
     'catalogFormError', 'catalogFormSubmitBtn', 'catalogFormSubmitLabel',
+    'catalogAddCategoryBtn', 'catalogCategoryDrawer', 'catalogCategoryDrawerBackdrop',
+    'catalogCategoryDrawerPanel', 'catalogCategoryDrawerClose', 'catalogCategoryDrawerCancel',
+    'catalogAddedCategoriesStrip', 'catalogAddedCategoriesList',
     'catalogCategoryAddBlock', 'catalogCategoryForm', 'catalogCategoryName', 'catalogCategoryHeadline',
     'catalogCategoryDescription', 'catalogCategorySubcategories', 'catalogCategoryImageInput',
     'catalogCategoryImageUploadZone', 'catalogCategoryImageStatus', 'catalogCategoryImageError',
@@ -4532,11 +4536,33 @@
     }
   }
 
+  function customCatalogCategories() {
+    return (state.catalogCategories || []).filter((cat) => cat && cat.key && cat.title);
+  }
+
+  function renderCatalogAddedCategories() {
+    if (!dom.catalogAddedCategoriesStrip || !dom.catalogAddedCategoriesList) return;
+    const cats = customCatalogCategories();
+    dom.catalogAddedCategoriesStrip.hidden = cats.length === 0;
+    if (!cats.length) {
+      dom.catalogAddedCategoriesList.innerHTML = '';
+      return;
+    }
+    dom.catalogAddedCategoriesList.innerHTML = cats.map((cat) => {
+      const removing = state.catalogCategoryRemoving === cat.key;
+      return `<span class="adm-cat-added-item" role="listitem" data-category-key="${esc(cat.key)}">
+        <span class="adm-cat-added-name">${esc(cat.title || cat.key)}</span>
+        <button class="adm-cat-added-remove" type="button" data-category-remove="${esc(cat.key)}" aria-label="Remove ${esc(cat.title || cat.key)} category"${removing ? ' disabled' : ''}>${removing ? 'Removing…' : 'Remove'}</button>
+      </span>`;
+    }).join('');
+  }
+
   function renderCatalogProductsPanel() {
     if (!dom.catalogProductsPanel) return;
     dom.catalogProductsPanel.hidden = false;
     renderCatalogFilters();
     renderCatalogCapacity();
+    renderCatalogAddedCategories();
     renderCatalogTable();
     renderCatalogPagination();
     if (dom.catalogAddBtn) dom.catalogAddBtn.disabled = false;
@@ -4779,6 +4805,26 @@
     dom.catalogProductDrawer.setAttribute('aria-hidden', 'true');
     setTimeout(() => {
       if (!state.catalogEditing) dom.catalogProductDrawer.hidden = true;
+    }, 280);
+    syncBodyScroll();
+  }
+
+  function openCatalogCategoryDrawer() {
+    if (!dom.catalogCategoryDrawer) return;
+    dom.catalogCategoryDrawer.hidden = false;
+    void dom.catalogCategoryDrawer.offsetWidth;
+    dom.catalogCategoryDrawer.classList.add('is-open');
+    dom.catalogCategoryDrawer.setAttribute('aria-hidden', 'false');
+    syncBodyScroll();
+    try { if (dom.catalogCategoryName) dom.catalogCategoryName.focus({ preventScroll: true }); } catch { /* ignore */ }
+  }
+
+  function closeCatalogCategoryDrawer() {
+    if (!dom.catalogCategoryDrawer) return;
+    dom.catalogCategoryDrawer.classList.remove('is-open');
+    dom.catalogCategoryDrawer.setAttribute('aria-hidden', 'true');
+    setTimeout(() => {
+      if (!dom.catalogCategoryDrawer.classList.contains('is-open')) dom.catalogCategoryDrawer.hidden = true;
     }, 280);
     syncBodyScroll();
   }
@@ -5186,6 +5232,7 @@
         } else if (res.data.key) {
           state.catalogCategories = [...(state.catalogCategories || []).filter((c) => c && c.key !== res.data.key), res.data];
         }
+        renderCatalogAddedCategories();
         toast((res && res.message) || `"${res.data.title || payload.name}" category saved.`);
         return true;
       }
@@ -5209,6 +5256,46 @@
       state.catalogCategoryBusy = false;
       if (dom.catalogCategorySaveBtn) dom.catalogCategorySaveBtn.disabled = false;
       if (dom.catalogCategorySaveLabel) dom.catalogCategorySaveLabel.textContent = 'Save Category';
+    }
+  }
+
+  async function removeCatalogCategory(key) {
+    const cleanKey = String(key || '').trim();
+    if (!session || !cleanKey || state.catalogCategoryRemoving) return;
+    const target = customCatalogCategories().find((cat) => cat.key === cleanKey);
+    const label = target ? (target.title || target.key) : cleanKey;
+    let confirmed = false;
+    try {
+      confirmed = window.confirm(
+        `Remove "${label}" category?\n\n`
+        + 'This deletes it from the category store and removes it from storefront collections and category filters. Products are not deleted.'
+      );
+    } catch { confirmed = false; }
+    if (!confirmed) return;
+
+    state.catalogCategoryRemoving = cleanKey;
+    renderCatalogAddedCategories();
+    try {
+      const res = await apiRequest(`/api/admin/catalog/categories/${encodeURIComponent(cleanKey)}`, {
+        method: 'DELETE',
+        timeout: CATALOG_TIMEOUT_MS,
+      });
+      if (Array.isArray(res && res.categories)) {
+        state.catalogCategories = res.categories;
+      } else {
+        state.catalogCategories = customCatalogCategories().filter((cat) => cat.key !== cleanKey);
+      }
+      toast((res && res.message) || `"${label}" category removed.`);
+    } catch (error) {
+      if (isAbortError(error)) return;
+      if (error && (error.status === 401 || error.status === 403)) {
+        handleAuthLost('Your admin session has expired — sign in again.');
+        return;
+      }
+      toast((error && error.message) || 'The category could not be removed. Please try again.', true);
+    } finally {
+      state.catalogCategoryRemoving = '';
+      renderCatalogAddedCategories();
     }
   }
 
@@ -5249,6 +5336,7 @@
       if (dom.catalogCategoryForm) dom.catalogCategoryForm.reset();
       resetCatalogCategoryImagePicker();
       clearCatalogCategoryFormError();
+      closeCatalogCategoryDrawer();
     } else if (pending && pending.uploadFile) {
       showCatalogCategoryImageStatus(
         `Selected ${pending.uploadName || 'image'} is still ready — fix the error above and save again.`,
@@ -6019,6 +6107,26 @@
     if (dom.catalogAddBtn) {
       dom.catalogAddBtn.addEventListener('click', () => openCatalogProductDrawer('add'));
     }
+    if (dom.catalogAddCategoryBtn) {
+      dom.catalogAddCategoryBtn.addEventListener('click', openCatalogCategoryDrawer);
+    }
+    if (dom.catalogCategoryDrawerClose) {
+      dom.catalogCategoryDrawerClose.addEventListener('click', closeCatalogCategoryDrawer);
+    }
+    if (dom.catalogCategoryDrawerCancel) {
+      dom.catalogCategoryDrawerCancel.addEventListener('click', closeCatalogCategoryDrawer);
+    }
+    if (dom.catalogCategoryDrawerBackdrop) {
+      dom.catalogCategoryDrawerBackdrop.addEventListener('click', closeCatalogCategoryDrawer);
+    }
+    if (dom.catalogAddedCategoriesList) {
+      dom.catalogAddedCategoriesList.addEventListener('click', (event) => {
+        const btn = event.target && event.target.closest ? event.target.closest('[data-category-remove]') : null;
+        if (!btn) return;
+        event.preventDefault();
+        removeCatalogCategory(btn.getAttribute('data-category-remove'));
+      });
+    }
     if (dom.catalogBackupBtn) {
       dom.catalogBackupBtn.addEventListener('click', openCatalogBackupDrawer);
     }
@@ -6036,6 +6144,11 @@
       if (state.catalogBackupOpen) {
         event.preventDefault();
         closeCatalogBackupDrawer();
+        return;
+      }
+      if (dom.catalogCategoryDrawer && dom.catalogCategoryDrawer.classList.contains('is-open')) {
+        event.preventDefault();
+        closeCatalogCategoryDrawer();
         return;
       }
       if (state.catalogEditing && dom.catalogProductDrawer && dom.catalogProductDrawer.classList.contains('is-open')) {

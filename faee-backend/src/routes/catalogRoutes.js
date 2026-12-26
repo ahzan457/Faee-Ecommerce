@@ -15,6 +15,7 @@ const {
   getCatalog,
   listCategories,
   createCategory,
+  deleteCategory,
   createProduct,
   updateProduct,
   deleteProduct,
@@ -107,6 +108,7 @@ router.get('/meta', catalogReadLimiter, (req, res) => {
 /* ---- Custom categories (Catalog / Storefront Manager) ---- */
 router.get('/categories', catalogReadLimiter, asyncWrap(listCategories));
 router.post('/categories', catalogWriteLimiter, uploadSingle, asyncWrap(createCategory));
+router.delete('/categories/:key', catalogWriteLimiter, asyncWrap(deleteCategory));
 
 /* ---- Image upload (standalone, multipart) ---- */
 router.post(

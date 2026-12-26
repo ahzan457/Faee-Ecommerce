@@ -765,6 +765,38 @@ const createCategory = async (req, res) => {
   }
 };
 
+/* ---- DELETE /api/admin/catalog/categories/:key — remove a custom category - */
+const deleteCategory = async (req, res) => {
+  try {
+    const rawValue = (req.params && req.params.key)
+      || (req.body && (req.body.key || req.body.slug || req.body.name || req.body.title))
+      || (req.query && (req.query.key || req.query.slug))
+      || '';
+    const key = slugifyCategoryName(rawValue);
+    if (!key) {
+      throw new ApiError(422, 'Category key is required.', 'validation_failed');
+    }
+    const existing = getCategoryDefinitions();
+    const target = existing.find((cat) => cat && cat.key === key);
+    if (!target) {
+      throw new ApiError(404, 'Category not found.', 'category_not_found');
+    }
+    const nextList = existing.filter((cat) => cat && cat.key !== target.key);
+    writeCustomCategories(nextList);
+    return res.status(200).json({
+      status: 'success',
+      data: { key: target.key, title: target.title },
+      categories: nextList,
+      message: `"${target.title}" category removed.`,
+    });
+  } catch (err) {
+    if (err instanceof ApiError) {
+      return res.status(err.statusCode).json({ status: 'error', code: err.code, message: err.message });
+    }
+    throw err;
+  }
+};
+
 /* ---- POST /api/admin/catalog — create product ----------------------------- */
 const createProduct = async (req, res) => {
   try {
@@ -1917,6 +1949,7 @@ module.exports = {
   getCatalog,
   listCategories,
   createCategory,
+  deleteCategory,
   createProduct,
   updateProduct,
   deleteProduct,
