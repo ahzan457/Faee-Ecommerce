@@ -1335,12 +1335,14 @@
       imgs: ['./Collections/hijabshero.jpg', './Categories/hijabs.jpg'],
       subs: [
         { name: 'Jersey Hijabs',   imgs: ['./Products/Hijabs/Jersey Hijabs/hijab (1).jpeg', './Categories/hijabs.jpg'] },
-        { name: 'Chiffon Hijabs',  imgs: ['./Products/Hijabs/Chiffon Hijabs/chiffonhijabs (1).jpeg', './Categories/hijabs.jpg'] }
-        /* 'Shimmer Hijabs' retired — its only piece (Moonlight Shimmer
-           Hijab) was a mock listing; the sub had nothing real to stock.
-           'Printed Hijabs' retired with it — its single entry used a
-           collection hero image as a product photo at an anomalous
-           price point; no real stocked piece remains. */
+        { name: 'Chiffon Hijabs',  imgs: ['./Products/Hijabs/Chiffon Hijabs/chiffonhijabs (1).jpeg', './Categories/hijabs.jpg'] },
+        /* Shimmer / Printed Hijab are active sub-categories ready for their
+           first stocked pieces. Arch-card imagery resolves from the dedicated
+           override slots ./assets/hero/shimmerhijabhero.jpg and
+           ./assets/hero/printedhijabhero.jpg (currently seeded from safe
+           existing hijab photos — overwrite either file to swap the card). */
+        { name: 'Shimmer Hijab',   imgs: ['./assets/hero/shimmerhijabhero.jpg', './Products/Hijabs/Jersey Hijabs/hijab (1).jpeg', './Categories/hijabs.jpg'] },
+        { name: 'Printed Hijab',   imgs: ['./assets/hero/printedhijabhero.jpg', './Products/Hijabs/Chiffon Hijabs/chiffonhijabs (1).jpeg', './Categories/hijabs.jpg'] }
       ]
     },
     {
@@ -1530,6 +1532,8 @@
     'Ribbed Nightwear Sets': ['Ribbed Nightwear Set', 'Ribbed Nightwear'],
     'Jersey Hijabs': ['Jersey Hijab'],
     'Chiffon Hijabs': ['Chiffon Hijab'],
+    'Shimmer Hijab': ['Shimmer Hijabs'],
+    'Printed Hijab': ['Printed Hijabs'],
     'Adult Prayer Dress': ["Women's Prayer Dresses", "Women's Prayer Dress", 'Womens Prayer Dress', 'Womens Prayer Dresses', 'Women Prayer Dress', 'Women Prayer Dresses', 'Adult Prayer Dresses'],
     'Kids Prayer Wear': ['Kids Prayer Dress', 'Kids Prayer Dresses', 'Kid Prayer Wear'],
     'Sleeve Covers': ['Sleeve Cover'],
@@ -1721,6 +1725,10 @@
     HIJABS: {
       jerseyhijabs: 'Jersey Hijabs',
       chiffonhijabs: 'Chiffon Hijabs',
+      shimmerhijab: 'Shimmer Hijab',
+      shimmerhijabs: 'Shimmer Hijab',
+      printedhijab: 'Printed Hijab',
+      printedhijabs: 'Printed Hijab',
     },
     'PRAYER WEAR': {
       kidsprayerwear: 'Kids Prayer Wear',
@@ -2708,12 +2716,10 @@
     { name: 'MOJA Baby Pink Shawl', price: 15, sub: 'Chiffon Hijabs', flag: '', sizeLabel: 'One Size', fabric: 'Chiffon', fabricLabel: 'Fabric', imgs: ['./Products/Hijabs/Chiffon Hijabs/chiffonhijabs (8).jpeg', './Categories/hijabs.jpg'], desc: 'Crafted from soft-pleated airy chiffon with a gentle sheen and fluid drape — light, elegant and effortless to style all day.' },
     { name: 'MOJA Caramel Shawl', price: 15, sub: 'Chiffon Hijabs', flag: '', sizeLabel: 'One Size', fabric: 'Chiffon', fabricLabel: 'Fabric', imgs: ['./Products/Hijabs/Chiffon Hijabs/chiffonhijabs (9).jpeg', './Categories/hijabs.jpg'], desc: 'Crafted from soft-pleated airy chiffon with a gentle sheen and fluid drape — light, elegant and effortless to style all day.' },
     { name: 'MOJA Blush Pink Shawl', price: 15, sub: 'Chiffon Hijabs', flag: '', sizeLabel: 'One Size', fabric: 'Chiffon', fabricLabel: 'Fabric', imgs: ['./Products/Hijabs/Chiffon Hijabs/chiffonhijabs (10).jpeg', './Categories/hijabs.jpg'], desc: 'Crafted from soft-pleated airy chiffon with a gentle sheen and fluid drape — light, elegant and effortless to style all day.' },
-    /* Moonlight Shimmer Hijab (AED 1350 unsplash mock) retired — the
-       'Shimmer Hijabs' sub had no other real pieces and is retired
-       with it. 'Printed Hijabs' retired with it — its single entry
-       (Meadow Printed Hijab, AED 900) used a collection hero image
-       as a product photo at an anomalous price point; no real
-       stocked piece remains. */
+    /* Moonlight Shimmer Hijab (AED 1350 unsplash mock) and Meadow Printed
+       Hijab (AED 900) remain retired mock listings. The Shimmer Hijab and
+       Printed Hijab sub-categories are active placeholders with no stocked
+       pieces until real products are added in Admin. */
     /* --- WOMEN'S PRAYER DRESSES · lace-cuff edit, 7 colourways ---
        Supplier-locked SKUs, EXACT sequence (never re-order). Image
        files are NOT stored in SKU order — visually audited and
@@ -3176,6 +3182,7 @@
     'Aura Cross Cut Cordset': 'FA-AU', 'Premium Short Cordset': 'FA-PC', 'Premium Long Cordset': 'FA-SL',
     'Ribbed Nightwear Sets': 'NW',
     'Jersey Hijabs': 'FA-JH', 'Chiffon Hijabs': 'FA-CH',
+    'Shimmer Hijab': 'FA-SM', 'Printed Hijab': 'FA-PR',
     'Adult Prayer Dress': 'FA-PD', 'Kids Prayer Wear': 'FA-KW',
     'Other Accessories': 'FA-OA', 'Pattupaavada': 'FA-PP',
     'Sleeve Covers': 'SS',

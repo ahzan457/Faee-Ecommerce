@@ -109,7 +109,7 @@
   const CATALOG_SEASONS = ['All-Season', 'Winter', 'Ramadan/Eid', 'Summer', 'Autumn', 'Spring'];
   const CATALOG_SUBCATEGORIES = {
     kaftan: ['Kaftan Tops', 'Kaftan Cordset', 'Kaftan Nighties', 'Kaftan Shirt'],
-    hijabs: ['Jersey Hijabs', 'Chiffon Hijabs'],
+    hijabs: ['Jersey Hijabs', 'Chiffon Hijabs', 'Shimmer Hijab', 'Printed Hijab'],
     cordset: ['Premium Cordset', 'Long Sleeve Cordset'],
     prayerwear: ["Women's Prayer Dresses", 'Kids Prayer Wear'],
     nightwear: ['Ribbed Nightwear Sets'],
@@ -5151,6 +5151,19 @@
     if (!catKeys.includes(data.category)) {
       toast('Please select a valid category.', true);
       return null;
+    }
+    if (data.subcategory) {
+      const allowedSubs = (CATALOG_SUBCATEGORIES[data.category] || []).slice();
+      catalogSourceList().forEach((p) => {
+        if (p && p.category === data.category && p.subcategory && !allowedSubs.includes(p.subcategory)) {
+          allowedSubs.push(p.subcategory);
+        }
+      });
+      if (!allowedSubs.includes(data.subcategory)) {
+        toast('Please select a valid sub-category.', true);
+        if (dom.catalogProductSubcategory) dom.catalogProductSubcategory.focus();
+        return null;
+      }
     }
     const priceN = Number(data.price);
     if (!Number.isFinite(priceN) || priceN < 0) {

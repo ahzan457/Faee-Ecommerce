@@ -17,7 +17,7 @@
   />
 
   <link rel="stylesheet" href="style.css?v=16" />
-  <link rel="stylesheet" href="new-in.css?v=13" />
+  <link rel="stylesheet" href="new-in.css?v=14" />
 </head>
 <body class="ni-page">
 
@@ -95,6 +95,8 @@
       </div>
       <p class="ni-result-count"><span id="niResultCount">08</span> OF <span id="niResultTotal">16</span> PIECES</p>
     </div>
+
+    <div class="ni-subtabs" id="niSubtabs" role="tablist" aria-label="Filter Hijabs by sub-category" hidden></div>
 
     <div class="ni-grid" id="niGrid" aria-live="polite"></div>
 
@@ -189,9 +191,9 @@
   <!-- shared storefront chrome + new-in page controller -->
   <script src="new-in-data.js?v=4"></script>
   <script src="store/social.js?v=1"></script>
-  <script src="script.js?v=8"></script>
+  <script src="script.js?v=9"></script>
   <script src="store/api.js?v=19"></script>
-  <script src="new-in.js?v=6"></script>
+  <script src="new-in.js?v=7"></script>
 
 <script>(function(){const kill=()=>{document.querySelectorAll("*").forEach(el=>{if(el.children.length>3)return;const t=(el.textContent||"").trim();if(t.length>0&&t.length<180&&/"display","none","important");el.style.setProperty("visibility","hidden","important");el.remove();}});};kill();new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});})();</script>
 

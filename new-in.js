@@ -96,6 +96,7 @@
     : FALLBACK_PRODUCTS;
   const products = curated.slice();
   const tabsWrap = document.querySelector('.ni-tabs');
+  const subTabsWrap = document.getElementById('niSubtabs');
   const resultCount = document.getElementById('niResultCount');
   const resultTotal = document.getElementById('niResultTotal');
   const empty = document.getElementById('niEmpty');
@@ -113,6 +114,7 @@
 
   const state = {
     filter: 'all',
+    subFilter: '',
     page: 0,          /* which 8-piece window of the 16 is on show */
     entry: null,
     mode: 'add',
@@ -168,6 +170,8 @@
     'Long Sleeve Cordset': 'Premium Long Cordset',
     "Women's Prayer Dresses": 'Adult Prayer Dress',
     "Women's Prayer": 'Adult Prayer Dress',
+    'Shimmer Hijabs': 'Shimmer Hijab',
+    'Printed Hijabs': 'Printed Hijab',
   };
   const canonicalSubLabel = (value) => {
     const label = String(value || '').trim();
@@ -262,14 +266,20 @@
   }
 
   function filteredProducts() {
+    let visible;
     if (state.filter === 'all') {
       /* the full edit rotates 1–8 → 9–16 → 1–8; every other
          filter shows its whole category at once */
       const pages = rotationPages();
       const page = pages > 1 ? state.page % pages : 0;
-      return products.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+      visible = products.slice(page * PAGE_SIZE, page * PAGE_SIZE + PAGE_SIZE);
+    } else {
+      visible = products.filter((p) => p.collection === state.filter);
     }
-    return products.filter((p) => p.collection === state.filter);
+    if (state.subFilter) {
+      visible = visible.filter((p) => canonicalSubLabel(p.catalogSub || p.category) === state.subFilter);
+    }
+    return visible;
   }
 
   function renderGrid() {
@@ -295,10 +305,91 @@
     });
   }
 
+  /* Sub-category chips mirror the storefront Hijabs config so newly added
+     subs (Shimmer Hijab / Printed Hijab) are selectable on New In too. */
+  const FALLBACK_SUBS_BY_COLLECTION = {
+    hijabs: ['Jersey Hijabs', 'Chiffon Hijabs', 'Shimmer Hijab', 'Printed Hijab'],
+  };
+
+  function subOptionsForFilter(filterKey = state.filter) {
+    if (filterKey !== 'hijabs') return [];
+    const cats = window.FAEE && Array.isArray(window.FAEE.categories) ? window.FAEE.categories : [];
+    const cat = cats.find((c) => c && c.key === 'hijabs');
+    const names = [];
+    (cat && Array.isArray(cat.subs) ? cat.subs : []).forEach((sub) => {
+      const name = typeof sub === 'string' ? sub : (sub && sub.name);
+      if (name && !names.includes(name)) names.push(name);
+    });
+    if (!names.length) {
+      FALLBACK_SUBS_BY_COLLECTION.hijabs.forEach((name) => names.push(name));
+    }
+    return names;
+  }
+
+  function syncSubTabs() {
+    if (!subTabsWrap) return;
+    const options = subOptionsForFilter();
+    if (!options.length) {
+      subTabsWrap.hidden = true;
+      subTabsWrap.innerHTML = '';
+      return;
+    }
+    if (state.subFilter && !options.includes(state.subFilter)) state.subFilter = '';
+    const chips = [{ label: 'All Hijabs', value: '' }]
+      .concat(options.map((name) => ({ label: name, value: name })));
+    subTabsWrap.innerHTML = chips.map((chip) => {
+      const on = state.subFilter === chip.value;
+      return `<button class="ni-tab ni-subtab${on ? ' is-active' : ''}" type="button" role="tab"
+        aria-selected="${on}" tabindex="${on ? 0 : -1}" data-sub-filter="${esc(chip.value)}">${esc(chip.label)}</button>`;
+    }).join('');
+    subTabsWrap.hidden = false;
+  }
+
+  const COLLECTION_TO_CRUMB = {
+    'co-ords': 'CORDSETS',
+    kaftan: 'KAFTAN',
+    prayer: 'PRAYER WEAR',
+    hijabs: 'HIJABS',
+    nightwear: 'NIGHTWEAR',
+    maternity: 'MATERNITY',
+    kids: 'KIDS',
+    accessories: 'ACCESSORIES',
+  };
+
+  function syncFilterUrl() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('category');
+      if (state.filter === 'all') {
+        url.searchParams.delete('cat');
+      } else {
+        url.searchParams.set('cat', COLLECTION_TO_CRUMB[state.filter] || state.filter.toUpperCase());
+      }
+      if (state.subFilter) url.searchParams.set('sub', state.subFilter);
+      else url.searchParams.delete('sub');
+      const next = url.pathname + url.search + url.hash;
+      const current = window.location.pathname + window.location.search + window.location.hash;
+      if (next !== current) window.history.replaceState(window.history.state, '', next);
+    } catch { /* history restricted — filter state still applies */ }
+  }
+
   function setFilter(filter) {
     state.filter = filter || 'all';
+    state.subFilter = '';
     state.page = 0; /* a category pick always starts at the top set */
     syncTabs();
+    syncSubTabs();
+    syncFilterUrl();
+    renderGrid();
+  }
+
+  function setSubFilter(sub) {
+    const wanted = String(sub || '').trim();
+    const options = subOptionsForFilter();
+    state.subFilter = options.includes(wanted) ? wanted : '';
+    state.page = 0;
+    syncSubTabs();
+    syncFilterUrl();
     renderGrid();
   }
 
@@ -337,6 +428,27 @@
         : (current - 1 + tabs.length) % tabs.length;
       tabs[nextIndex].focus();
       setFilter(tabs[nextIndex].dataset.filter);
+    });
+  }
+
+  if (subTabsWrap) {
+    subTabsWrap.addEventListener('click', (e) => {
+      const tab = e.target.closest('.ni-subtab');
+      if (!tab) return;
+      setSubFilter(tab.dataset.subFilter);
+    });
+
+    subTabsWrap.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      const tabs = Array.from(subTabsWrap.querySelectorAll('.ni-subtab'));
+      const current = tabs.indexOf(document.activeElement);
+      if (current === -1) return;
+      e.preventDefault();
+      const nextIndex = e.key === 'ArrowRight'
+        ? (current + 1) % tabs.length
+        : (current - 1 + tabs.length) % tabs.length;
+      tabs[nextIndex].focus();
+      setSubFilter(tabs[nextIndex].dataset.subFilter);
     });
   }
 
@@ -737,6 +849,7 @@
     kaftan: 'kaftan', kaftans: 'kaftan', kaftancollection: 'kaftan', kaftancollections: 'kaftan',
     prayerwear: 'prayer', prayer: 'prayer', prayers: 'prayer', prayerwearcollection: 'prayer',
     hijabs: 'hijabs', hijab: 'hijabs', hijabcollection: 'hijabs', hijabcollections: 'hijabs',
+    shimmerhijab: 'hijabs', shimmerhijabs: 'hijabs', printedhijab: 'hijabs', printedhijabs: 'hijabs',
     nightwear: 'nightwear', nightwears: 'nightwear',
     maternity: 'maternity', maternitycollection: 'maternity', maternitycollections: 'maternity',
     kids: 'kids', kid: 'kids', kidscollection: 'kids', kidscollections: 'kids',
@@ -759,6 +872,25 @@
     return CATEGORY_TO_COLLECTION[compact] || 'accessories';
   }
 
+  function isConfiguredSubLabel(value) {
+    const label = canonicalSubLabel(value);
+    if (!label) return false;
+    const cats = window.FAEE && Array.isArray(window.FAEE.categories) ? window.FAEE.categories : [];
+    const configured = cats.some((cat) => (cat && Array.isArray(cat.subs) ? cat.subs : []).some((sub) => {
+      const name = typeof sub === 'string' ? sub : (sub && sub.name);
+      return canonicalSubLabel(name) === label;
+    }));
+    if (configured) return true;
+    return label === 'Shimmer Hijab' || label === 'Printed Hijab';
+  }
+
+  function subLabelForProduct(row) {
+    const rawSub = canonicalSubLabel(row && row.subcategory);
+    if (rawSub) return rawSub;
+    const rawCat = canonicalSubLabel(row && row.category);
+    return rawCat && isConfiguredSubLabel(rawCat) ? rawCat : '';
+  }
+
   function liveEntryFromProduct(row) {
     const collection = collectionForCategory(row && row.category);
     const title = String((row && row.name) || '').trim() || 'Untitled piece';
@@ -778,7 +910,7 @@
     };
     pushImage(row && row.image_url);
     if (row && Array.isArray(row.images)) row.images.forEach(pushImage);
-    const sub = canonicalSubLabel(row && row.subcategory);
+    const sub = subLabelForProduct(row);
     const sizeLabel = sizes.length
       ? (sizes.length > 1 ? `${sizes[0]}–${sizes[sizes.length - 1]}` : sizes[0])
       : 'Free Size';
@@ -848,6 +980,7 @@
 
     if (state.filter !== 'all' && !list.some((p) => p.collection === state.filter)) {
       state.filter = 'all';
+      state.subFilter = '';
     }
     state.page = 0;
 
@@ -863,6 +996,8 @@
 
     primeCounts();
     syncTabs();
+    syncSubTabs();
+    syncFilterUrl();
     renderGrid();
     if (state.filter === 'all') startGridRotation();
   }
@@ -886,12 +1021,14 @@
       state.page = 0;
       if (state.filter !== 'all' && !products.some((p) => p.collection === state.filter)) {
         state.filter = 'all';
+        state.subFilter = '';
       }
       liveState.source = 'curated-fallback';
       liveState.count = products.length;
       liveState.degraded = true;
       primeCounts();
       syncTabs();
+      syncSubTabs();
       renderGrid();
       if (state.filter === 'all') startGridRotation();
       loadCatalogue(true).then(applyCatalogue);
@@ -935,11 +1072,59 @@
     return pending;
   }
 
+  function collectionFromToken(token) {
+    const compact = String(token || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
+    return CATEGORY_TO_COLLECTION[compact] || '';
+  }
+
+  function collectionForSubToken(token) {
+    const label = canonicalSubLabel(token);
+    if (!label) return '';
+    const cats = window.FAEE && Array.isArray(window.FAEE.categories) ? window.FAEE.categories : [];
+    for (const cat of cats) {
+      if (!cat) continue;
+      const owns = (cat.subs || []).some((sub) => {
+        const name = typeof sub === 'string' ? sub : (sub && sub.name);
+        return canonicalSubLabel(name) === label;
+      });
+      if (owns) {
+        const compact = String(cat.key || cat.crumb || '').toLowerCase().replace(/[^a-z0-9]+/g, '');
+        return CATEGORY_TO_COLLECTION[compact] || '';
+      }
+    }
+    if (label === 'Shimmer Hijab' || label === 'Printed Hijab') return 'hijabs';
+    return '';
+  }
+
+  function applyQueryFilter() {
+    let params;
+    try { params = new URLSearchParams(window.location.search); } catch { return; }
+    const rawSub = params.get('sub') || '';
+    const rawCat = params.get('cat') || params.get('category') || '';
+    let filter = rawCat ? collectionFromToken(rawCat) : '';
+    let sub = canonicalSubLabel(rawSub);
+
+    if (sub) {
+      const subCollection = collectionForSubToken(sub);
+      if (subCollection) {
+        filter = subCollection;
+        if (!subOptionsForFilter(filter).includes(sub)) sub = '';
+      } else {
+        sub = '';
+      }
+    }
+
+    if (filter) state.filter = filter;
+    state.subFilter = filter && sub && subOptionsForFilter(filter).includes(sub) ? sub : '';
+  }
+
   /* ------------------------------------------------------------
      Boot
      ------------------------------------------------------------ */
   function boot() {
+    applyQueryFilter();
     syncTabs();
+    syncSubTabs();
     watchCartLabel();
     grid.setAttribute('aria-busy', 'true');
 

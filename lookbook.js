@@ -236,7 +236,9 @@
         thumbFallback: "./Categories/hijabs.jpg",
         subs: [
           "Jersey Hijabs",
-          "Chiffon Hijabs"
+          "Chiffon Hijabs",
+          "Shimmer Hijab",
+          "Printed Hijab"
         ],
         looks: [
           {
@@ -2151,11 +2153,22 @@
     'Premium Cordset': 'Premium Short Cordset',
     'Long Sleeve Cordset': 'Premium Long Cordset',
     "Women's Prayer Dresses": 'Adult Prayer Dress',
+    'Shimmer Hijabs': 'Shimmer Hijab',
+    'Printed Hijabs': 'Printed Hijab',
   };
   const canonicalSubLabel = (value) => {
     const label = String(value || '').trim();
     return LEGACY_SUB_LABELS[label] || label;
   };
+  /* Map every configured sub (even ones without a curated look yet)
+     to its owning wardrobe collection so live catalog stock under
+     Shimmer / Printed Hijab slots into the Hijabs edit. */
+  COLLECTIONS.forEach((collection) => {
+    (collection.subs || []).forEach((sub) => {
+      const label = canonicalSubLabel(sub);
+      if (label && !SUB_TO_COLLECTION.has(label)) SUB_TO_COLLECTION.set(label, collection.key);
+    });
+  });
 
   /* Resolved wardrobe: starts as the curated edit, extended with
      live catalogue stock when the FAEE API answers. */

@@ -109,6 +109,8 @@
     'Long Sleeve Cordset': 'Premium Long Cordset',
     "Women's Prayer Dresses": 'Adult Prayer Dress',
     "Women's Prayer": 'Adult Prayer Dress',
+    'Shimmer Hijabs': 'Shimmer Hijab',
+    'Printed Hijabs': 'Printed Hijab',
   };
   const canonicalSubLabel = (value) => {
     const label = String(value || '').trim();

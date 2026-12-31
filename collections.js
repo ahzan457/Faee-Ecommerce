@@ -146,19 +146,20 @@
      movement. script.js (the engine) dispatches the 'fa-filter'
      contract with the resolved filter state on EVERY selection:
        * the bar re-renders itself from the ACTIVE CATEGORY's own
-         config — "All <Category>" + every sub tab that sub owns
-         stocked pieces for (a chip that would filter to zero pieces
-         is never generated);
+         config — "All <Category>" + every configured sub tab, so
+         newly added sub-categories stay selectable before their
+         first product lands, plus any extra stocked subs;
        * a sub tab click narrows the grid to exactly that sub, across
          whichever parent collection is active — Kaftan, Hijabs,
          Prayer Wear, Nightwear, Accessories, Kids, Maternity,
          Cordsets — all driven by data, nothing hard-coded;
        * the bar hides when the whole boutique is un-filtered.
      ================================================================ */
-  /* Derive the active category's sub list from the live product
-     dataset (grouped by owning crumb), keeping the configured order
-     first and appending any extra stocked subs. A sub with zero
-     matching pieces is never rendered as a dead chip. */
+  /* Derive the active category's sub list from its configured order
+     (kept selectable even before a sub has stocked pieces), then
+     append any extra stocked subs found in the live product dataset.
+     Config order stays authoritative so Shimmer / Printed Hijab chips
+     render alongside the existing hijab edits. */
   function subsForCategory(cat) {
     const owned = new Set();
     (FA.products || []).forEach((p) => {
@@ -168,7 +169,7 @@
     const ordered = [];
     (cat.subs || []).forEach((sub) => {
       if (!sub || !sub.name) return;
-      if ((cat.custom || owned.has(sub.name)) && !ordered.includes(sub.name)) ordered.push(sub.name);
+      if (!ordered.includes(sub.name)) ordered.push(sub.name);
     });
     (FA.products || []).forEach((p) => {
       if (p && p.sub && owned.has(p.sub) && !ordered.includes(p.sub)) ordered.push(p.sub);

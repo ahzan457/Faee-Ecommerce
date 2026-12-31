@@ -227,6 +227,22 @@
 
 .ni-tab.is-active span { color: var(--ni-gold); }
 
+/* Hijab sub-category chips — appear under the main tabs when HIJABS is active */
+.ni-subtabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.ni-subtabs[hidden] { display: none; }
+.ni-subtab {
+  min-height: 30px;
+  padding: 6px 11px;
+  border-color: rgba(43, 7, 11, 0.12);
+  font-size: 8px;
+  letter-spacing: 0.14em;
+}
+
 .ni-result-count {
   margin: 0 0 2px;
   font-size: 8.5px;
@@ -865,6 +881,13 @@
     scrollbar-width: none;
   }
   .ni-tabs::-webkit-scrollbar { display: none; }
+  .ni-subtabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+  .ni-subtabs::-webkit-scrollbar { display: none; }
   .ni-result-count { align-self: flex-end; }
   .ni-footer-grid { grid-template-columns: 1fr 1fr; }
   .ni-footer-brand { grid-column: 1 / -1; }
