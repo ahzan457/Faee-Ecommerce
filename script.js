@@ -1334,13 +1334,10 @@
       cta: 'EXPLORE HIJABS', alt: 'Silk hijabs styled with refined warmth',
       imgs: ['./Collections/hijabshero.jpg', './Categories/hijabs.jpg'],
       subs: [
-        { name: 'Jersey Hijabs',   imgs: ['./Products/Hijabs/Jersey Hijabs/hijab (1).jpeg', './Categories/hijabs.jpg'] },
-        { name: 'Chiffon Hijabs',  imgs: ['./Products/Hijabs/Chiffon Hijabs/chiffonhijabs (1).jpeg', './Categories/hijabs.jpg'] },
-        /* Shimmer / Printed Hijab are active sub-categories ready for their
-           first stocked pieces. Arch-card imagery resolves from the dedicated
-           override slots ./assets/hero/shimmerhijabhero.jpg and
-           ./assets/hero/printedhijabhero.jpg (currently seeded from safe
-           existing hijab photos — overwrite either file to swap the card). */
+        { name: 'Jersey Hijabs',   imgs: ['./assets/hero/jerseyhijabhero.jpg', './Categories/hijabs.jpg'] },
+        { name: 'Chiffon Hijabs',  imgs: ['./assets/hero/chiffonhijabhero.jpg', './Categories/hijabs.jpg'] },
+        /* All four Hijab arch-card images resolve from dedicated slots in
+           ./assets/hero/ · overwrite a file to swap its card. */
         { name: 'Shimmer Hijab',   imgs: ['./assets/hero/shimmerhijabhero.jpg', './Products/Hijabs/Jersey Hijabs/hijab (1).jpeg', './Categories/hijabs.jpg'] },
         { name: 'Printed Hijab',   imgs: ['./assets/hero/printedhijabhero.jpg', './Products/Hijabs/Chiffon Hijabs/chiffonhijabs (1).jpeg', './Categories/hijabs.jpg'] }
       ]
