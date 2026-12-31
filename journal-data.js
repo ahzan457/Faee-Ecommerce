@@ -53,7 +53,7 @@ window.FAEE_JOURNAL = {
     {
       name: 'Maternity',
       href: 'collections.html?cat=MATERNITY',
-      image: './Collections/Name/maternitycollection.jpg',
+      image: './assets/hero/maternityhero1.jpg',
       alt: 'Edit from the FAEE Maternity collection'
     }
   ],
@@ -671,9 +671,9 @@ window.FAEE_JOURNAL = {
       readTime: '7 min read',
       author: 'The FAEE Editorial Desk',
       cover: {
-        src: './Collections/maternityhero.jpg',
-        alt: 'Expectant mother in a flowing burgundy maternity gown holding roses',
-        position: 'center 24%'
+        src: './assets/hero/maternityhero1.jpg',
+        alt: 'Expectant mother in a flowing maternity gown',
+        position: 'center top'
       },
       body: [
         {

@@ -180,7 +180,7 @@
     if (key === 'prayer') return './Categories/prayerwear.jpg';
     if (key === 'hijabs') return './Categories/hijabs.jpg';
     if (key === 'nightwear') return './Categories/nightwear.jpg';
-    if (key === 'maternity') return './Categories/maternity.jpg';
+    if (key === 'maternity') return './assets/hero/maternityhero1.jpg';
     if (key === 'kids') return './Categories/kids.jpg.jpeg';
     if (key === 'accessories') return './Categories/accessories.jpg.jpeg';
     return './Categories/cordset.jpg.jpeg';

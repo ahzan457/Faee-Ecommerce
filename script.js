@@ -1287,7 +1287,7 @@
       subs: [
         { name: 'Kaftan Tops',    imgs: ['./assets/hero/kaftantopshero.jpg.jpeg'] },
         { name: 'Kaftan Cordset', imgs: ['./assets/hero/kaftancordsethero.jpg.jpeg'] },
-        { name: 'Maternity Kaftan', imgs: ['./assets/hero/maternitykaftanhero.jpg.jpeg'] },
+        { name: 'Maternity Kaftan', imgs: ['./assets/hero/maternityhero1.jpg'] },
         { name: 'Kaftan Shirt',   imgs: ['./assets/hero/kaftanshirthero.jpg.jpeg'] }
       ]
     },
@@ -1296,9 +1296,9 @@
       subtitle: 'Comfort meets elegance.',
       desc: 'Thoughtfully designed for grace during motherhood.',
       cta: 'EXPLORE MATERNITY', alt: 'Expecting mother in an elegant flowing gown',
-      imgs: ['./Collections/maternityhero.jpg', './Categories/maternity.jpg'],
+      imgs: ['./assets/hero/maternityhero1.jpg'],
       subs: [
-        { name: 'Maternity Anarkali',    imgs: ['./assets/hero/maternityanarkalihero.jpg.jpeg'] },
+        { name: 'Maternity Anarkali',    imgs: ['./assets/hero/maternityhero1.jpg'] },
         { name: 'Maxi Dress',           imgs: ['./assets/hero/maxidresshero.jpg.jpeg'] },
         { name: 'Aura Cross Cut Cordset', imgs: ['./assets/hero/auracordsethero.jpg.jpeg'] },
         { name: 'Zipless Feeding Gown', imgs: ['./assets/hero/ziplessfeedinggownhero.jpg.jpeg'] }
@@ -2336,7 +2336,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (1).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (1).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Pistachio Daisy Aura Co-ord Set', price: 35, sub: 'Aura Cross Cut Cordset', flag: '',
@@ -2346,7 +2346,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (2).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (2).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Pink Blossom Aura Co-ord Set', price: 35, sub: 'Aura Cross Cut Cordset', flag: '',
@@ -2356,7 +2356,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (3).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (3).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Pink Diamond Aura Co-ord Set', price: 35, sub: 'Aura Cross Cut Cordset', flag: '',
@@ -2366,7 +2366,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (4).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (4).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Autumn Leaf Aura Co-ord Set', price: 35, sub: 'Aura Cross Cut Cordset', flag: '',
@@ -2376,7 +2376,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (5).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (5).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Leopard Print Aura Co-ord Set', price: 35, sub: 'Aura Cross Cut Cordset', flag: '',
@@ -2386,7 +2386,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (6).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (6).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Vibrant Geometric Aura Co-ord Set', price: 35, sub: 'Aura Cross Cut Cordset', flag: '',
@@ -2396,7 +2396,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (7).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (7).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Navy Blue Diamond Aura Co-ord Set', price: 35, sub: 'Aura Cross Cut Cordset', flag: '',
@@ -2406,7 +2406,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (8).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (8).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Lilac Blossom Aura Co-ord Set', price: 35, sub: 'Aura Cross Cut Cordset', flag: '',
@@ -2416,7 +2416,7 @@
       sizeLabel: 'Free Size',
       features: 'Feeding Friendly with Invisible Zipper, 3/4th Sleeves, Elastic Waist',
       dimensions: '32 Inches Top Length, 38-39 Inches Bottom Length',
-      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (9).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (9).jpeg', './assets/hero/maternityhero1.jpg']
     },
     /* --- ZIPLESS FEEDING GOWN · 10-piece edit, sizes M-XXL ---
        Supplier-locked SKUs FA-MW-001 to FA-MW-010, EXACT sequence
@@ -2435,7 +2435,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (1).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (1).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Blue Bloom Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2445,7 +2445,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (2).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (2).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Slate Ribbon Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2455,7 +2455,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (3).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (3).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Grey Bow Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2465,7 +2465,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (4).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (4).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Pink Floral Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2475,7 +2475,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (5).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (5).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Charcoal Daisy Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2485,7 +2485,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (6).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (6).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Rose Tie-Dye Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2495,7 +2495,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (7).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (7).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Black Starburst Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2505,7 +2505,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (8).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (8).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Plum Star Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2515,7 +2515,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (9).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (9).jpeg', './assets/hero/maternityhero1.jpg']
     },
     {
       name: 'Teal Daisy Maternity Nighty', price: 35, sub: 'Zipless Feeding Gown', flag: '',
@@ -2525,7 +2525,7 @@
       fabricLabel: 'Material',
       lengthLabel: 'Length', length: 'Approximately 52-53 inches',
       features: 'Layered front, puff sleeves, relaxed fit',
-      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (10).jpeg', './Categories/maternity.jpg']
+      imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (10).jpeg', './assets/hero/maternityhero1.jpg']
     },
     /* --- PREMIUM CORDSET · sole "Cordsets" sub-category, 4 luxury shades ---
        Price AED 55, soft & flowy poly linen,

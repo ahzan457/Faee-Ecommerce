@@ -1635,8 +1635,8 @@
         subtitle: "Comfort meets elegance.",
         eyebrow: "MATERNITY COLLECTIONS",
         viewAll: "collections.html?cat=MATERNITY",
-        thumb: "./Collections/Name/maternitycollection.jpg",
-        thumbFallback: "./Categories/maternity.jpg",
+        thumb: "./assets/hero/maternityhero1.jpg",
+        thumbFallback: "./assets/hero/maternityhero1.jpg",
         subs: [
           "Maternity Anarkali",
           "Maxi Dress",
@@ -1655,7 +1655,7 @@
             sizes: ["Free Size"],
             copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (3).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Golden Rose Anarkali Nighty — Maternity Anarkali"
           },
           {
@@ -1669,7 +1669,7 @@
             sizes: ["Free Size"],
             copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (8).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Lime Green Floral Anarkali Nighty — Maternity Anarkali"
           },
           {
@@ -1683,7 +1683,7 @@
             sizes: ["Free Size"],
             copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (1).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Orange Blossom Anarkali Nighty — Maternity Anarkali"
           },
           {
@@ -1697,7 +1697,7 @@
             sizes: ["Free Size"],
             copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (5).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Mocha Floral Anarkali Nighty — Maternity Anarkali"
           },
           {
@@ -1711,7 +1711,7 @@
             sizes: ["Free Size"],
             copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (4).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Monochrome Bloom Anarkali Nighty — Maternity Anarkali"
           },
           {
@@ -1725,7 +1725,7 @@
             sizes: ["Free Size"],
             copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (6).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Blue Ikat Anarkali Nighty — Maternity Anarkali"
           },
           {
@@ -1739,7 +1739,7 @@
             sizes: ["Free Size"],
             copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (7).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Crimson Bloom Anarkali Nighty — Maternity Anarkali"
           },
           {
@@ -1753,7 +1753,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Yellow and blue geometric mosaic print on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (1).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Golden Mosaic Maxi Dress — Maxi Dress"
           },
           {
@@ -1767,7 +1767,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Teal and blue aqua leaf pattern on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (2).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Aqua Leaf Maxi Dress — Maxi Dress"
           },
           {
@@ -1781,7 +1781,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Green and white vintage medallion pattern on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (3).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Olive Bloom Maxi Dress — Maxi Dress"
           },
           {
@@ -1795,7 +1795,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Ruby berry-pink palm-frond print with patterned collar panel on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (4).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Ruby Palm Maxi Dress — Maxi Dress"
           },
           {
@@ -1809,7 +1809,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Red fern-leaf print on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (9).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Red Fern Maxi Dress — Maxi Dress"
           },
           {
@@ -1823,7 +1823,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Magenta and maroon floral mosaic pattern on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (8).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Lavender Mosaic Maxi Dress — Maxi Dress"
           },
           {
@@ -1837,7 +1837,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Pastel abstract face and wave pattern on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (7).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Pink wave Maxi Dress — Maxi Dress"
           },
           {
@@ -1851,7 +1851,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Light blue and beige abstract pattern on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (6).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Olive damasak Maxi Dress — Maxi Dress"
           },
           {
@@ -1865,7 +1865,7 @@
             sizes: ["Free Size"],
             copy: "Maxi Dress – Soft lavender and purple swirl pattern on soft rayon cotton.",
             image: "./Products/Maternity/Maxi Dress/maxidress (5).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Pastel Swirl Maxi Dress — Maxi Dress"
           },
           {
@@ -1879,7 +1879,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (1).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Teal Floral Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -1893,7 +1893,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (2).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Pistachio Daisy Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -1907,7 +1907,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (3).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Pink Blossom Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -1921,7 +1921,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (4).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Pink Diamond Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -1935,7 +1935,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (5).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Autumn Leaf Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -1949,7 +1949,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (6).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Leopard Print Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -1963,7 +1963,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (7).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Vibrant Geometric Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -1977,7 +1977,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (8).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Navy Blue Diamond Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -1991,7 +1991,7 @@
             sizes: ["Free Size"],
             copy: "Aura Cross Cut Cord Sets – Elegant and comfortable two-piece sets.",
             image: "./Products/Maternity/Aura Cut Cordset/auracutcordset (9).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Lilac Blossom Aura Co-ord Set — Aura Cross Cut Cordset"
           },
           {
@@ -2005,7 +2005,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (1).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Beige Bow Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2019,7 +2019,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (2).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Blue Bloom Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2033,7 +2033,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (3).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Slate Ribbon Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2047,7 +2047,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (4).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Grey Bow Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2061,7 +2061,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (5).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Pink Floral Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2075,7 +2075,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (6).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Charcoal Daisy Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2089,7 +2089,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (7).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Rose Tie-Dye Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2103,7 +2103,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (8).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Black Starburst Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2117,7 +2117,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (9).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Plum Star Maternity Nighty — Zipless Feeding Gown"
           },
           {
@@ -2131,7 +2131,7 @@
             sizes: ["M","L","XL","XXL"],
             copy: "Stay comfortable in this maternity nighty, made from soft, stretchable fabric with a cotton-like feel. Features a layered front, puff sleeves and a relaxed fit.",
             image: "./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (10).jpeg",
-            fallback: "./Categories/maternity.jpg",
+            fallback: "./assets/hero/maternityhero1.jpg",
             alt: "Teal Daisy Maternity Nighty — Zipless Feeding Gown"
           }
         ]
