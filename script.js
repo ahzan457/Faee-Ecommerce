@@ -1283,7 +1283,7 @@
       subtitle: 'Grace in every drape.',
       desc: 'Experience the beauty of flowy elegance with our exquisite Kaftan collection.',
       cta: 'EXPLORE KAFTAN', alt: 'Luxury kaftan model in flowing drapes',
-      imgs: ['./Collections/kaftanhero.jpg', './Categories/kaftan.jpg.jpeg'],
+      imgs: ['./assets/hero/kaftanhero.jpg', './Categories/kaftan.jpg.jpeg'],
       subs: [
         { name: 'Kaftan Tops',    imgs: ['./assets/hero/kaftantopshero.jpg.jpeg'] },
         { name: 'Kaftan Cordset', imgs: ['./assets/hero/kaftancordsethero.jpg.jpeg'] },
