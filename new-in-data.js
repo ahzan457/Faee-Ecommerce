@@ -24,7 +24,7 @@
       {
         id: 'lilac-velvet-cordset',
         title: 'Lilac Velvet Cordset',
-        category: 'Premium Cordset',
+        category: 'Premium Short Cordset',
         collection: 'co-ords',
         collectionLabel: 'Co-Ords',
         sizeLabel: 'M–XXL',
@@ -36,12 +36,12 @@
         isOffer: true,
         sizes: ['M', 'L', 'XL', 'XXL'],
         catalogName: 'Lilac Velvet Cordset',
-        catalogSub: 'Premium Cordset'
+        catalogSub: 'Premium Short Cordset'
       },
       {
         id: 'mauve-muse-cordset',
         title: 'Mauve Muse Cordset',
-        category: 'Premium Cordset',
+        category: 'Premium Short Cordset',
         collection: 'co-ords',
         collectionLabel: 'Co-Ords',
         sizeLabel: 'M–XXL',
@@ -53,12 +53,12 @@
         isOffer: true,
         sizes: ['M', 'L', 'XL', 'XXL'],
         catalogName: 'Mauve Muse Cordset',
-        catalogSub: 'Premium Cordset'
+        catalogSub: 'Premium Short Cordset'
       },
       {
         id: 'ruby-regale-cordset',
         title: 'Ruby Regale Cordset',
-        category: 'Premium Cordset',
+        category: 'Premium Short Cordset',
         collection: 'co-ords',
         collectionLabel: 'Co-Ords',
         sizeLabel: 'M–XXL',
@@ -70,7 +70,7 @@
         isOffer: true,
         sizes: ['M', 'L', 'XL', 'XXL'],
         catalogName: 'Ruby Regale Cordset',
-        catalogSub: 'Premium Cordset'
+        catalogSub: 'Premium Short Cordset'
       },
       {
         id: 'lagoon-palm-kaftan-cordset',
@@ -92,7 +92,7 @@
       {
         id: 'rose-petal-prayer-dress',
         title: 'Rose Petal Prayer Dress',
-        category: "Women's Prayer",
+        category: "Adult Prayer Dress",
         collection: 'prayer',
         collectionLabel: 'Prayer',
         sizeLabel: 'Free Size',
@@ -104,12 +104,12 @@
         isOffer: false,
         sizes: [],
         catalogName: "Women's Lace Cuff Prayer Dress – Rose Petal",
-        catalogSub: "Women's Prayer Dresses"
+        catalogSub: "Adult Prayer Dress"
       },
       {
         id: 'dusty-lavender-prayer-dress',
         title: 'Lace Cuff Prayer Dress — Dusty Lavender',
-        category: "Women's Prayer",
+        category: "Adult Prayer Dress",
         collection: 'prayer',
         collectionLabel: 'Prayer',
         sizeLabel: 'Free Size',
@@ -121,7 +121,7 @@
         isOffer: false,
         sizes: [],
         catalogName: "Women's Lace Cuff Prayer Dress – Dusty Lavender",
-        catalogSub: "Women's Prayer Dresses"
+        catalogSub: "Adult Prayer Dress"
       },
       {
         id: 'moja-deep-plum-shawl',
@@ -160,7 +160,7 @@
       {
         id: 'rose-poeme-cordset',
         title: 'Rose Poème Cordset',
-        category: 'Premium Cordset',
+        category: 'Premium Short Cordset',
         collection: 'co-ords',
         collectionLabel: 'Co-Ords',
         sizeLabel: 'M–XXL',
@@ -172,7 +172,7 @@
         isOffer: true,
         sizes: ['M', 'L', 'XL', 'XXL'],
         catalogName: 'Rose Poème Cordset',
-        catalogSub: 'Premium Cordset'
+        catalogSub: 'Premium Short Cordset'
       },
       {
         id: 'azure-diamond-kaftan-cordset',
@@ -228,7 +228,7 @@
       {
         id: 'ivory-dawn-prayer-dress',
         title: "Women's Lace Cuff Prayer Dress – Ivory Dawn",
-        category: "Women's Prayer",
+        category: "Adult Prayer Dress",
         collection: 'prayer',
         collectionLabel: 'Prayer',
         sizeLabel: 'Free Size',
@@ -240,7 +240,7 @@
         isOffer: false,
         sizes: [],
         catalogName: "Women's Lace Cuff Prayer Dress – Ivory Dawn",
-        catalogSub: "Women's Prayer Dresses"
+        catalogSub: "Adult Prayer Dress"
       },
       {
         id: 'moja-dusty-mauve-shawl',

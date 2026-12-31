@@ -21,7 +21,7 @@
     {
       id: 'rn-lilac-velvet-cordset',
       title: 'Lilac Velvet Cordset',
-      category: 'Premium Cordset',
+      category: 'Premium Short Cordset',
       collection: 'co-ords',
       collectionLabel: 'Co-Ords',
       image: './Products/Cordset/cordset (3).jpg',
@@ -31,12 +31,12 @@
       isOffer: true,
       sizes: ['M', 'L', 'XL', 'XXL'],
       catalogName: 'Lilac Velvet Cordset',
-      catalogSub: 'Premium Cordset',
+      catalogSub: 'Premium Short Cordset',
     },
     {
       id: 'rn-mauve-muse-cordset',
       title: 'Mauve Muse Cordset',
-      category: 'Premium Cordset',
+      category: 'Premium Short Cordset',
       collection: 'co-ords',
       collectionLabel: 'Co-Ords',
       image: './Products/Cordset/cordset (1).jpg',
@@ -46,12 +46,12 @@
       isOffer: true,
       sizes: ['M', 'L', 'XL', 'XXL'],
       catalogName: 'Mauve Muse Cordset',
-      catalogSub: 'Premium Cordset',
+      catalogSub: 'Premium Short Cordset',
     },
     {
       id: 'rn-ruby-regale-cordset',
       title: 'Ruby Regale Cordset',
-      category: 'Premium Cordset',
+      category: 'Premium Short Cordset',
       collection: 'co-ords',
       collectionLabel: 'Co-Ords',
       image: './Products/Cordset/cordset (2).jpg',
@@ -61,7 +61,7 @@
       isOffer: true,
       sizes: ['M', 'L', 'XL', 'XXL'],
       catalogName: 'Ruby Regale Cordset',
-      catalogSub: 'Premium Cordset',
+      catalogSub: 'Premium Short Cordset',
     },
     {
       id: 'rn-lagoon-palm-kaftan',
@@ -101,6 +101,19 @@
     .replace(/[\u2013\u2014]/g, '-')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+
+  const SUB_LABEL_ALIASES = {
+    'Kaftan Nighties': 'Maternity Kaftan',
+    'Anarkali Nighties': 'Maternity Anarkali',
+    'Premium Cordset': 'Premium Short Cordset',
+    'Long Sleeve Cordset': 'Premium Long Cordset',
+    "Women's Prayer Dresses": 'Adult Prayer Dress',
+    "Women's Prayer": 'Adult Prayer Dress',
+  };
+  const canonicalSubLabel = (value) => {
+    const label = String(value || '').trim();
+    return SUB_LABEL_ALIASES[label] || label;
+  };
 
   const sizesOf = (entry) => {
     if (Array.isArray(entry.sizes)) return entry.sizes.filter(Boolean);
@@ -145,7 +158,7 @@
       if (!p || !p.id) continue;
       const name = normalize(p.name);
       if (!name) continue;
-      const sub = normalize(p.subcategory);
+      const sub = normalize(canonicalSubLabel(p.subcategory));
       if (!byName.has(name)) byName.set(name, []);
       byName.get(name).push(p);
       const key = `${sub}|${name}`;
@@ -156,7 +169,7 @@
     resolved.clear();
     for (const entry of products) {
       const name = normalize(entry.catalogName || entry.title);
-      const sub = normalize(entry.catalogSub || entry.category);
+      const sub = normalize(canonicalSubLabel(entry.catalogSub || entry.category));
       let hit = null;
       const exact = bySubName.get(`${sub}|${name}`);
       if (exact && exact.length === 1) hit = exact[0];
@@ -171,10 +184,11 @@
   function mapLive(p) {
     const price = Number(p.price) || 0;
     const compare = Number(p.compare_at || p.compareAt) || price;
+    const sub = canonicalSubLabel(p.subcategory);
     return {
       id: p.id || p.slug || p.name,
       title: p.name || 'FAEE Piece',
-      category: p.subcategory || p.category || 'FAEE',
+      category: sub || p.category || 'FAEE',
       collection: p.category || 'new',
       collectionLabel: p.category || 'New In',
       image: p.image_url || p.image || './Categories/cordset.jpg.jpeg',
@@ -184,7 +198,7 @@
       isOffer: compare > price,
       sizes: sizesOf(p),
       catalogName: p.name || '',
-      catalogSub: p.subcategory || '',
+      catalogSub: sub || '',
     };
   }
 

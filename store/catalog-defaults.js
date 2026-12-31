@@ -254,7 +254,7 @@
   {
     "name": "Violet Bloom",
     "category": "kaftan",
-    "subcategory": "Kaftan Nighties",
+    "subcategory": "Maternity Kaftan",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -263,13 +263,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Kaftan Nighties – Comfortable and elegant loungewear.",
+    "description": "Maternity Kaftan – Comfortable and elegant loungewear.",
     "image_url": "./Products/Kaftan/Kaftan Nighties/kaftannighties (1).jpeg"
   },
   {
     "name": "Lavender Mist",
     "category": "kaftan",
-    "subcategory": "Kaftan Nighties",
+    "subcategory": "Maternity Kaftan",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -278,13 +278,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Kaftan Nighties – Comfortable and elegant loungewear.",
+    "description": "Maternity Kaftan – Comfortable and elegant loungewear.",
     "image_url": "./Products/Kaftan/Kaftan Nighties/kaftannighties (2).jpeg"
   },
   {
     "name": "Marigold Garden",
     "category": "kaftan",
-    "subcategory": "Kaftan Nighties",
+    "subcategory": "Maternity Kaftan",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -293,13 +293,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Kaftan Nighties – Comfortable and elegant loungewear.",
+    "description": "Maternity Kaftan – Comfortable and elegant loungewear.",
     "image_url": "./Products/Kaftan/Kaftan Nighties/kaftannighties (3).jpeg"
   },
   {
     "name": "Sage Meadow",
     "category": "kaftan",
-    "subcategory": "Kaftan Nighties",
+    "subcategory": "Maternity Kaftan",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -308,13 +308,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Kaftan Nighties – Comfortable and elegant loungewear.",
+    "description": "Maternity Kaftan – Comfortable and elegant loungewear.",
     "image_url": "./Products/Kaftan/Kaftan Nighties/kaftannighties (4).jpeg"
   },
   {
     "name": "Peach Petal",
     "category": "kaftan",
-    "subcategory": "Kaftan Nighties",
+    "subcategory": "Maternity Kaftan",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -323,13 +323,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Kaftan Nighties – Comfortable and elegant loungewear.",
+    "description": "Maternity Kaftan – Comfortable and elegant loungewear.",
     "image_url": "./Products/Kaftan/Kaftan Nighties/kaftannighties (5).jpeg"
   },
   {
     "name": "Periwinkle Bloom",
     "category": "kaftan",
-    "subcategory": "Kaftan Nighties",
+    "subcategory": "Maternity Kaftan",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -338,13 +338,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Kaftan Nighties – Comfortable and elegant loungewear.",
+    "description": "Maternity Kaftan – Comfortable and elegant loungewear.",
     "image_url": "./Products/Kaftan/Kaftan Nighties/kaftannighties (6).jpeg"
   },
   {
     "name": "Midnight Coral",
     "category": "kaftan",
-    "subcategory": "Kaftan Nighties",
+    "subcategory": "Maternity Kaftan",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -353,13 +353,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Kaftan Nighties – Comfortable and elegant loungewear.",
+    "description": "Maternity Kaftan – Comfortable and elegant loungewear.",
     "image_url": "./Products/Kaftan/Kaftan Nighties/kaftannighties (7).jpeg"
   },
   {
     "name": "Blush Blossom",
     "category": "kaftan",
-    "subcategory": "Kaftan Nighties",
+    "subcategory": "Maternity Kaftan",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -368,7 +368,7 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Kaftan Nighties – Comfortable and elegant loungewear.",
+    "description": "Maternity Kaftan – Comfortable and elegant loungewear.",
     "image_url": "./Products/Kaftan/Kaftan Nighties/kaftannighties (8).jpeg"
   },
   {
@@ -434,7 +434,7 @@
   {
     "name": "Golden Rose Anarkali Nighty",
     "category": "maternity",
-    "subcategory": "Anarkali Nighties",
+    "subcategory": "Maternity Anarkali",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -443,13 +443,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Anarkali Nighties – Elegant maternity and comfort wear.",
+    "description": "Maternity Anarkali – Elegant maternity and comfort wear.",
     "image_url": "./Products/Maternity/Anarkali Nighties/anarkalinighties (3).jpeg"
   },
   {
     "name": "Lime Green Floral Anarkali Nighty",
     "category": "maternity",
-    "subcategory": "Anarkali Nighties",
+    "subcategory": "Maternity Anarkali",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -458,13 +458,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Anarkali Nighties – Elegant maternity and comfort wear.",
+    "description": "Maternity Anarkali – Elegant maternity and comfort wear.",
     "image_url": "./Products/Maternity/Anarkali Nighties/anarkalinighties (8).jpeg"
   },
   {
     "name": "Orange Blossom Anarkali Nighty",
     "category": "maternity",
-    "subcategory": "Anarkali Nighties",
+    "subcategory": "Maternity Anarkali",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -473,13 +473,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Anarkali Nighties – Elegant maternity and comfort wear.",
+    "description": "Maternity Anarkali – Elegant maternity and comfort wear.",
     "image_url": "./Products/Maternity/Anarkali Nighties/anarkalinighties (1).jpeg"
   },
   {
     "name": "Mocha Floral Anarkali Nighty",
     "category": "maternity",
-    "subcategory": "Anarkali Nighties",
+    "subcategory": "Maternity Anarkali",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -488,13 +488,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Anarkali Nighties – Elegant maternity and comfort wear.",
+    "description": "Maternity Anarkali – Elegant maternity and comfort wear.",
     "image_url": "./Products/Maternity/Anarkali Nighties/anarkalinighties (5).jpeg"
   },
   {
     "name": "Monochrome Bloom Anarkali Nighty",
     "category": "maternity",
-    "subcategory": "Anarkali Nighties",
+    "subcategory": "Maternity Anarkali",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -503,13 +503,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Anarkali Nighties – Elegant maternity and comfort wear.",
+    "description": "Maternity Anarkali – Elegant maternity and comfort wear.",
     "image_url": "./Products/Maternity/Anarkali Nighties/anarkalinighties (4).jpeg"
   },
   {
     "name": "Blue Ikat Anarkali Nighty",
     "category": "maternity",
-    "subcategory": "Anarkali Nighties",
+    "subcategory": "Maternity Anarkali",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -518,13 +518,13 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Anarkali Nighties – Elegant maternity and comfort wear.",
+    "description": "Maternity Anarkali – Elegant maternity and comfort wear.",
     "image_url": "./Products/Maternity/Anarkali Nighties/anarkalinighties (6).jpeg"
   },
   {
     "name": "Crimson Bloom Anarkali Nighty",
     "category": "maternity",
-    "subcategory": "Anarkali Nighties",
+    "subcategory": "Maternity Anarkali",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -533,7 +533,7 @@
     "season": "All-Season",
     "new_in": false,
     "is_active": true,
-    "description": "Anarkali Nighties – Elegant maternity and comfort wear.",
+    "description": "Maternity Anarkali – Elegant maternity and comfort wear.",
     "image_url": "./Products/Maternity/Anarkali Nighties/anarkalinighties (7).jpeg"
   },
   {
@@ -989,7 +989,7 @@
   {
     "name": "Mauve Muse Cordset",
     "category": "cordset",
-    "subcategory": "Premium Cordset",
+    "subcategory": "Premium Short Cordset",
     "price": 55,
     "stock": 10,
     "sizes": [
@@ -1007,7 +1007,7 @@
   {
     "name": "Ruby Regale Cordset",
     "category": "cordset",
-    "subcategory": "Premium Cordset",
+    "subcategory": "Premium Short Cordset",
     "price": 55,
     "stock": 10,
     "sizes": [
@@ -1025,7 +1025,7 @@
   {
     "name": "Lilac Velvet Cordset",
     "category": "cordset",
-    "subcategory": "Premium Cordset",
+    "subcategory": "Premium Short Cordset",
     "price": 55,
     "stock": 10,
     "sizes": [
@@ -1043,7 +1043,7 @@
   {
     "name": "Rose Poème Cordset",
     "category": "cordset",
-    "subcategory": "Premium Cordset",
+    "subcategory": "Premium Short Cordset",
     "price": 55,
     "stock": 10,
     "sizes": [
@@ -1061,7 +1061,7 @@
   {
     "name": "Black Cuff Sleeve Long Co-ord Set",
     "category": "cordset",
-    "subcategory": "Long Sleeve Cordset",
+    "subcategory": "Premium Long Cordset",
     "price": 59,
     "stock": 10,
     "sizes": [
@@ -1079,7 +1079,7 @@
   {
     "name": "Olive Cuff Sleeve Long Co-ord Set",
     "category": "cordset",
-    "subcategory": "Long Sleeve Cordset",
+    "subcategory": "Premium Long Cordset",
     "price": 59,
     "stock": 10,
     "sizes": [
@@ -1097,7 +1097,7 @@
   {
     "name": "Brown Cuff Sleeve Long Co-ord Set",
     "category": "cordset",
-    "subcategory": "Long Sleeve Cordset",
+    "subcategory": "Premium Long Cordset",
     "price": 59,
     "stock": 10,
     "sizes": [
@@ -1115,7 +1115,7 @@
   {
     "name": "Blue Cuff Sleeve Long Co-ord Set",
     "category": "cordset",
-    "subcategory": "Long Sleeve Cordset",
+    "subcategory": "Premium Long Cordset",
     "price": 59,
     "stock": 10,
     "sizes": [
@@ -1133,7 +1133,7 @@
   {
     "name": "Pink Cuff Sleeve Long Co-ord Set",
     "category": "cordset",
-    "subcategory": "Long Sleeve Cordset",
+    "subcategory": "Premium Long Cordset",
     "price": 55,
     "stock": 10,
     "sizes": [
@@ -1526,7 +1526,7 @@
   {
     "name": "Women's Lace Cuff Prayer Dress – Navy Blue",
     "category": "prayerwear",
-    "subcategory": "Women's Prayer Dresses",
+    "subcategory": "Adult Prayer Dress",
     "price": 45,
     "stock": 10,
     "sizes": [
@@ -1541,7 +1541,7 @@
   {
     "name": "Women's Lace Cuff Prayer Dress – Dusty Lavender",
     "category": "prayerwear",
-    "subcategory": "Women's Prayer Dresses",
+    "subcategory": "Adult Prayer Dress",
     "price": 45,
     "stock": 10,
     "sizes": [
@@ -1556,7 +1556,7 @@
   {
     "name": "Women's Lace Cuff Prayer Dress – Light Khaki",
     "category": "prayerwear",
-    "subcategory": "Women's Prayer Dresses",
+    "subcategory": "Adult Prayer Dress",
     "price": 45,
     "stock": 10,
     "sizes": [
@@ -1571,7 +1571,7 @@
   {
     "name": "Women's Lace Cuff Prayer Dress – Pure White",
     "category": "prayerwear",
-    "subcategory": "Women's Prayer Dresses",
+    "subcategory": "Adult Prayer Dress",
     "price": 45,
     "stock": 10,
     "sizes": [
@@ -1586,7 +1586,7 @@
   {
     "name": "Women's Lace Cuff Prayer Dress – Ivory Dawn",
     "category": "prayerwear",
-    "subcategory": "Women's Prayer Dresses",
+    "subcategory": "Adult Prayer Dress",
     "price": 45,
     "stock": 10,
     "sizes": [
@@ -1601,7 +1601,7 @@
   {
     "name": "Women's Lace Cuff Prayer Dress – Rose Petal",
     "category": "prayerwear",
-    "subcategory": "Women's Prayer Dresses",
+    "subcategory": "Adult Prayer Dress",
     "price": 45,
     "stock": 10,
     "sizes": [
@@ -1616,7 +1616,7 @@
   {
     "name": "Women's Lace Cuff Prayer Dress – Aqua Tranquil",
     "category": "prayerwear",
-    "subcategory": "Women's Prayer Dresses",
+    "subcategory": "Adult Prayer Dress",
     "price": 45,
     "stock": 10,
     "sizes": [

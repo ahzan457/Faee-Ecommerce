@@ -34,15 +34,15 @@
         thumb: "./Categories/cordset.jpg.jpeg",
         thumbFallback: "./Categories/cordset.jpg.jpeg",
         subs: [
-          "Premium Cordset",
-          "Long Sleeve Cordset"
+          "Premium Short Cordset",
+          "Premium Long Cordset"
         ],
         looks: [
           {
             id: "mauve-muse-cordset",
             title: "Mauve Muse Cordset",
             name: "Mauve Muse Cordset",
-            sub: "Premium Cordset",
+            sub: "Premium Short Cordset",
             price: 55,
             fabric: "Poly Linen",
             fit: "M – XXL",
@@ -50,13 +50,13 @@
             copy: "Soft and flowy poly linen for effortless everyday elegance.",
             image: "./Products/Cordset/cordset (1).jpg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Mauve Muse Cordset — Premium Cordset"
+            alt: "Mauve Muse Cordset — Premium Short Cordset"
           },
           {
             id: "ruby-regale-cordset",
             title: "Ruby Regale Cordset",
             name: "Ruby Regale Cordset",
-            sub: "Premium Cordset",
+            sub: "Premium Short Cordset",
             price: 55,
             fabric: "Poly Linen",
             fit: "M – XXL",
@@ -64,13 +64,13 @@
             copy: "Soft and flowy poly linen for effortless everyday elegance.",
             image: "./Products/Cordset/cordset (2).jpg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Ruby Regale Cordset — Premium Cordset"
+            alt: "Ruby Regale Cordset — Premium Short Cordset"
           },
           {
             id: "lilac-velvet-cordset",
             title: "Lilac Velvet Cordset",
             name: "Lilac Velvet Cordset",
-            sub: "Premium Cordset",
+            sub: "Premium Short Cordset",
             price: 55,
             fabric: "Poly Linen",
             fit: "M – XXL",
@@ -78,13 +78,13 @@
             copy: "Soft and flowy poly linen for effortless everyday elegance.",
             image: "./Products/Cordset/cordset (3).jpg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Lilac Velvet Cordset — Premium Cordset"
+            alt: "Lilac Velvet Cordset — Premium Short Cordset"
           },
           {
             id: "rose-po-me-cordset",
             title: "Rose Poème Cordset",
             name: "Rose Poème Cordset",
-            sub: "Premium Cordset",
+            sub: "Premium Short Cordset",
             price: 55,
             fabric: "Poly Linen",
             fit: "M – XXL",
@@ -92,13 +92,13 @@
             copy: "Soft and flowy poly linen for effortless everyday elegance.",
             image: "./Products/Cordset/cordset (4).jpg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Rose Poème Cordset — Premium Cordset"
+            alt: "Rose Poème Cordset — Premium Short Cordset"
           },
           {
             id: "black-cuff-sleeve-long-co-ord-set",
             title: "Black Cuff Sleeve Long Co-ord Set",
             name: "Black Cuff Sleeve Long Co-ord Set",
-            sub: "Long Sleeve Cordset",
+            sub: "Premium Long Cordset",
             price: 59,
             fabric: "",
             fit: "M – XXL",
@@ -106,13 +106,13 @@
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (1).jpeg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Black Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
+            alt: "Black Cuff Sleeve Long Co-ord Set — Premium Long Cordset"
           },
           {
             id: "olive-cuff-sleeve-long-co-ord-set",
             title: "Olive Cuff Sleeve Long Co-ord Set",
             name: "Olive Cuff Sleeve Long Co-ord Set",
-            sub: "Long Sleeve Cordset",
+            sub: "Premium Long Cordset",
             price: 59,
             fabric: "",
             fit: "M – XXL",
@@ -120,13 +120,13 @@
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (2).jpeg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Olive Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
+            alt: "Olive Cuff Sleeve Long Co-ord Set — Premium Long Cordset"
           },
           {
             id: "brown-cuff-sleeve-long-co-ord-set",
             title: "Brown Cuff Sleeve Long Co-ord Set",
             name: "Brown Cuff Sleeve Long Co-ord Set",
-            sub: "Long Sleeve Cordset",
+            sub: "Premium Long Cordset",
             price: 59,
             fabric: "",
             fit: "M – XXL",
@@ -134,13 +134,13 @@
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (3).jpeg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Brown Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
+            alt: "Brown Cuff Sleeve Long Co-ord Set — Premium Long Cordset"
           },
           {
             id: "blue-cuff-sleeve-long-co-ord-set",
             title: "Blue Cuff Sleeve Long Co-ord Set",
             name: "Blue Cuff Sleeve Long Co-ord Set",
-            sub: "Long Sleeve Cordset",
+            sub: "Premium Long Cordset",
             price: 59,
             fabric: "",
             fit: "M – XXL",
@@ -148,13 +148,13 @@
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (5).jpeg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Blue Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
+            alt: "Blue Cuff Sleeve Long Co-ord Set — Premium Long Cordset"
           },
           {
             id: "pink-cuff-sleeve-long-co-ord-set",
             title: "Pink Cuff Sleeve Long Co-ord Set",
             name: "Pink Cuff Sleeve Long Co-ord Set",
-            sub: "Long Sleeve Cordset",
+            sub: "Premium Long Cordset",
             price: 55,
             fabric: "",
             fit: "M – XXL",
@@ -162,7 +162,7 @@
             copy: "Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.",
             image: "./Products/Cordset/Long Sleeve Cordset/sleevecordset (4).jpeg",
             fallback: "./Categories/cordset.jpg.jpeg",
-            alt: "Pink Cuff Sleeve Long Co-ord Set — Long Sleeve Cordset"
+            alt: "Pink Cuff Sleeve Long Co-ord Set — Premium Long Cordset"
           }
         ]
       },
@@ -560,7 +560,7 @@
         thumb: "./Collections/Name/prayerwearcollection.jpg",
         thumbFallback: "./Categories/prayerwear.jpg",
         subs: [
-          "Women's Prayer Dresses",
+          "Adult Prayer Dress",
           "Kids Prayer Wear"
         ],
         looks: [
@@ -568,7 +568,7 @@
             id: "women-s-lace-cuff-prayer-dress-navy-blue",
             title: "Women's Lace Cuff Prayer Dress – Navy Blue",
             name: "Women's Lace Cuff Prayer Dress – Navy Blue",
-            sub: "Women's Prayer Dresses",
+            sub: "Adult Prayer Dress",
             price: 45,
             fabric: "Premium Soft Fabric",
             fit: "Free Size",
@@ -576,13 +576,13 @@
             copy: "Flowy and soft premium material designed for comfortable prayer wear.",
             image: "./Products/Prayer Wear/prayerwear (6).jpeg",
             fallback: "./Categories/prayerwear.jpg",
-            alt: "Women's Lace Cuff Prayer Dress – Navy Blue — Women's Prayer Dresses"
+            alt: "Women's Lace Cuff Prayer Dress – Navy Blue — Adult Prayer Dress"
           },
           {
             id: "women-s-lace-cuff-prayer-dress-dusty-lavender",
             title: "Women's Lace Cuff Prayer Dress – Dusty Lavender",
             name: "Women's Lace Cuff Prayer Dress – Dusty Lavender",
-            sub: "Women's Prayer Dresses",
+            sub: "Adult Prayer Dress",
             price: 45,
             fabric: "Premium Soft Fabric",
             fit: "Free Size",
@@ -590,13 +590,13 @@
             copy: "Flowy and soft premium material designed for comfortable prayer wear.",
             image: "./Products/Prayer Wear/prayerwear (5).jpeg",
             fallback: "./Categories/prayerwear.jpg",
-            alt: "Women's Lace Cuff Prayer Dress – Dusty Lavender — Women's Prayer Dresses"
+            alt: "Women's Lace Cuff Prayer Dress – Dusty Lavender — Adult Prayer Dress"
           },
           {
             id: "women-s-lace-cuff-prayer-dress-light-khaki",
             title: "Women's Lace Cuff Prayer Dress – Light Khaki",
             name: "Women's Lace Cuff Prayer Dress – Light Khaki",
-            sub: "Women's Prayer Dresses",
+            sub: "Adult Prayer Dress",
             price: 45,
             fabric: "Premium Soft Fabric",
             fit: "Free Size",
@@ -604,13 +604,13 @@
             copy: "Flowy and soft premium material designed for comfortable prayer wear.",
             image: "./Products/Prayer Wear/prayerwear (7).jpeg",
             fallback: "./Categories/prayerwear.jpg",
-            alt: "Women's Lace Cuff Prayer Dress – Light Khaki — Women's Prayer Dresses"
+            alt: "Women's Lace Cuff Prayer Dress – Light Khaki — Adult Prayer Dress"
           },
           {
             id: "women-s-lace-cuff-prayer-dress-pure-white",
             title: "Women's Lace Cuff Prayer Dress – Pure White",
             name: "Women's Lace Cuff Prayer Dress – Pure White",
-            sub: "Women's Prayer Dresses",
+            sub: "Adult Prayer Dress",
             price: 45,
             fabric: "Premium Soft Fabric",
             fit: "Free Size",
@@ -618,13 +618,13 @@
             copy: "Flowy and soft premium material designed for comfortable prayer wear.",
             image: "./Products/Prayer Wear/prayerwear (1).jpeg",
             fallback: "./Categories/prayerwear.jpg",
-            alt: "Women's Lace Cuff Prayer Dress – Pure White — Women's Prayer Dresses"
+            alt: "Women's Lace Cuff Prayer Dress – Pure White — Adult Prayer Dress"
           },
           {
             id: "women-s-lace-cuff-prayer-dress-ivory-dawn",
             title: "Women's Lace Cuff Prayer Dress – Ivory Dawn",
             name: "Women's Lace Cuff Prayer Dress – Ivory Dawn",
-            sub: "Women's Prayer Dresses",
+            sub: "Adult Prayer Dress",
             price: 45,
             fabric: "Premium Soft Fabric",
             fit: "Free Size",
@@ -632,13 +632,13 @@
             copy: "Flowy and soft premium material designed for comfortable prayer wear.",
             image: "./Products/Prayer Wear/prayerwear (2).jpeg",
             fallback: "./Categories/prayerwear.jpg",
-            alt: "Women's Lace Cuff Prayer Dress – Ivory Dawn — Women's Prayer Dresses"
+            alt: "Women's Lace Cuff Prayer Dress – Ivory Dawn — Adult Prayer Dress"
           },
           {
             id: "women-s-lace-cuff-prayer-dress-rose-petal",
             title: "Women's Lace Cuff Prayer Dress – Rose Petal",
             name: "Women's Lace Cuff Prayer Dress – Rose Petal",
-            sub: "Women's Prayer Dresses",
+            sub: "Adult Prayer Dress",
             price: 45,
             fabric: "Premium Soft Fabric",
             fit: "Free Size",
@@ -646,13 +646,13 @@
             copy: "Flowy and soft premium material designed for comfortable prayer wear.",
             image: "./Products/Prayer Wear/prayerwear (3).jpeg",
             fallback: "./Categories/prayerwear.jpg",
-            alt: "Women's Lace Cuff Prayer Dress – Rose Petal — Women's Prayer Dresses"
+            alt: "Women's Lace Cuff Prayer Dress – Rose Petal — Adult Prayer Dress"
           },
           {
             id: "women-s-lace-cuff-prayer-dress-aqua-tranquil",
             title: "Women's Lace Cuff Prayer Dress – Aqua Tranquil",
             name: "Women's Lace Cuff Prayer Dress – Aqua Tranquil",
-            sub: "Women's Prayer Dresses",
+            sub: "Adult Prayer Dress",
             price: 45,
             fabric: "Premium Soft Fabric",
             fit: "Free Size",
@@ -660,7 +660,7 @@
             copy: "Flowy and soft premium material designed for comfortable prayer wear.",
             image: "./Products/Prayer Wear/prayerwear (4).jpeg",
             fallback: "./Categories/prayerwear.jpg",
-            alt: "Women's Lace Cuff Prayer Dress – Aqua Tranquil — Women's Prayer Dresses"
+            alt: "Women's Lace Cuff Prayer Dress – Aqua Tranquil — Adult Prayer Dress"
           },
           {
             id: "girls-lace-cuff-prayer-dress-navy-blue",
@@ -1229,7 +1229,7 @@
         subs: [
           "Kaftan Tops",
           "Kaftan Cordset",
-          "Kaftan Nighties",
+          "Maternity Kaftan",
           "Kaftan Shirt"
         ],
         looks: [
@@ -1461,113 +1461,113 @@
             id: "violet-bloom",
             title: "Violet Bloom",
             name: "Violet Bloom",
-            sub: "Kaftan Nighties",
+            sub: "Maternity Kaftan",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
+            copy: "Maternity Kaftan – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (1).jpeg",
             fallback: "./Categories/kaftan.jpg.jpeg",
-            alt: "Violet Bloom — Kaftan Nighties"
+            alt: "Violet Bloom — Maternity Kaftan"
           },
           {
             id: "lavender-mist",
             title: "Lavender Mist",
             name: "Lavender Mist",
-            sub: "Kaftan Nighties",
+            sub: "Maternity Kaftan",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
+            copy: "Maternity Kaftan – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (2).jpeg",
             fallback: "./Categories/kaftan.jpg.jpeg",
-            alt: "Lavender Mist — Kaftan Nighties"
+            alt: "Lavender Mist — Maternity Kaftan"
           },
           {
             id: "marigold-garden",
             title: "Marigold Garden",
             name: "Marigold Garden",
-            sub: "Kaftan Nighties",
+            sub: "Maternity Kaftan",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
+            copy: "Maternity Kaftan – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (3).jpeg",
             fallback: "./Categories/kaftan.jpg.jpeg",
-            alt: "Marigold Garden — Kaftan Nighties"
+            alt: "Marigold Garden — Maternity Kaftan"
           },
           {
             id: "sage-meadow",
             title: "Sage Meadow",
             name: "Sage Meadow",
-            sub: "Kaftan Nighties",
+            sub: "Maternity Kaftan",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
+            copy: "Maternity Kaftan – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (4).jpeg",
             fallback: "./Categories/kaftan.jpg.jpeg",
-            alt: "Sage Meadow — Kaftan Nighties"
+            alt: "Sage Meadow — Maternity Kaftan"
           },
           {
             id: "peach-petal",
             title: "Peach Petal",
             name: "Peach Petal",
-            sub: "Kaftan Nighties",
+            sub: "Maternity Kaftan",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
+            copy: "Maternity Kaftan – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (5).jpeg",
             fallback: "./Categories/kaftan.jpg.jpeg",
-            alt: "Peach Petal — Kaftan Nighties"
+            alt: "Peach Petal — Maternity Kaftan"
           },
           {
             id: "periwinkle-bloom",
             title: "Periwinkle Bloom",
             name: "Periwinkle Bloom",
-            sub: "Kaftan Nighties",
+            sub: "Maternity Kaftan",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
+            copy: "Maternity Kaftan – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (6).jpeg",
             fallback: "./Categories/kaftan.jpg.jpeg",
-            alt: "Periwinkle Bloom — Kaftan Nighties"
+            alt: "Periwinkle Bloom — Maternity Kaftan"
           },
           {
             id: "midnight-coral",
             title: "Midnight Coral",
             name: "Midnight Coral",
-            sub: "Kaftan Nighties",
+            sub: "Maternity Kaftan",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
+            copy: "Maternity Kaftan – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (7).jpeg",
             fallback: "./Categories/kaftan.jpg.jpeg",
-            alt: "Midnight Coral — Kaftan Nighties"
+            alt: "Midnight Coral — Maternity Kaftan"
           },
           {
             id: "blush-blossom",
             title: "Blush Blossom",
             name: "Blush Blossom",
-            sub: "Kaftan Nighties",
+            sub: "Maternity Kaftan",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Kaftan Nighties – Comfortable and elegant loungewear.",
+            copy: "Maternity Kaftan – Comfortable and elegant loungewear.",
             image: "./Products/Kaftan/Kaftan Nighties/kaftannighties (8).jpeg",
             fallback: "./Categories/kaftan.jpg.jpeg",
-            alt: "Blush Blossom — Kaftan Nighties"
+            alt: "Blush Blossom — Maternity Kaftan"
           },
           {
             id: "violet-tulip-check",
@@ -1638,7 +1638,7 @@
         thumb: "./Collections/Name/maternitycollection.jpg",
         thumbFallback: "./Categories/maternity.jpg",
         subs: [
-          "Anarkali Nighties",
+          "Maternity Anarkali",
           "Maxi Dress",
           "Aura Cross Cut Cordset",
           "Zipless Feeding Gown"
@@ -1648,99 +1648,99 @@
             id: "golden-rose-anarkali-nighty",
             title: "Golden Rose Anarkali Nighty",
             name: "Golden Rose Anarkali Nighty",
-            sub: "Anarkali Nighties",
+            sub: "Maternity Anarkali",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Anarkali Nighties – Elegant maternity and comfort wear.",
+            copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (3).jpeg",
             fallback: "./Categories/maternity.jpg",
-            alt: "Golden Rose Anarkali Nighty — Anarkali Nighties"
+            alt: "Golden Rose Anarkali Nighty — Maternity Anarkali"
           },
           {
             id: "lime-green-floral-anarkali-nighty",
             title: "Lime Green Floral Anarkali Nighty",
             name: "Lime Green Floral Anarkali Nighty",
-            sub: "Anarkali Nighties",
+            sub: "Maternity Anarkali",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Anarkali Nighties – Elegant maternity and comfort wear.",
+            copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (8).jpeg",
             fallback: "./Categories/maternity.jpg",
-            alt: "Lime Green Floral Anarkali Nighty — Anarkali Nighties"
+            alt: "Lime Green Floral Anarkali Nighty — Maternity Anarkali"
           },
           {
             id: "orange-blossom-anarkali-nighty",
             title: "Orange Blossom Anarkali Nighty",
             name: "Orange Blossom Anarkali Nighty",
-            sub: "Anarkali Nighties",
+            sub: "Maternity Anarkali",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Anarkali Nighties – Elegant maternity and comfort wear.",
+            copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (1).jpeg",
             fallback: "./Categories/maternity.jpg",
-            alt: "Orange Blossom Anarkali Nighty — Anarkali Nighties"
+            alt: "Orange Blossom Anarkali Nighty — Maternity Anarkali"
           },
           {
             id: "mocha-floral-anarkali-nighty",
             title: "Mocha Floral Anarkali Nighty",
             name: "Mocha Floral Anarkali Nighty",
-            sub: "Anarkali Nighties",
+            sub: "Maternity Anarkali",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Anarkali Nighties – Elegant maternity and comfort wear.",
+            copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (5).jpeg",
             fallback: "./Categories/maternity.jpg",
-            alt: "Mocha Floral Anarkali Nighty — Anarkali Nighties"
+            alt: "Mocha Floral Anarkali Nighty — Maternity Anarkali"
           },
           {
             id: "monochrome-bloom-anarkali-nighty",
             title: "Monochrome Bloom Anarkali Nighty",
             name: "Monochrome Bloom Anarkali Nighty",
-            sub: "Anarkali Nighties",
+            sub: "Maternity Anarkali",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Anarkali Nighties – Elegant maternity and comfort wear.",
+            copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (4).jpeg",
             fallback: "./Categories/maternity.jpg",
-            alt: "Monochrome Bloom Anarkali Nighty — Anarkali Nighties"
+            alt: "Monochrome Bloom Anarkali Nighty — Maternity Anarkali"
           },
           {
             id: "blue-ikat-anarkali-nighty",
             title: "Blue Ikat Anarkali Nighty",
             name: "Blue Ikat Anarkali Nighty",
-            sub: "Anarkali Nighties",
+            sub: "Maternity Anarkali",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Anarkali Nighties – Elegant maternity and comfort wear.",
+            copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (6).jpeg",
             fallback: "./Categories/maternity.jpg",
-            alt: "Blue Ikat Anarkali Nighty — Anarkali Nighties"
+            alt: "Blue Ikat Anarkali Nighty — Maternity Anarkali"
           },
           {
             id: "crimson-bloom-anarkali-nighty",
             title: "Crimson Bloom Anarkali Nighty",
             name: "Crimson Bloom Anarkali Nighty",
-            sub: "Anarkali Nighties",
+            sub: "Maternity Anarkali",
             price: 25,
             fabric: "Rayon Cotton",
             fit: "Free Size",
             sizes: ["Free Size"],
-            copy: "Anarkali Nighties – Elegant maternity and comfort wear.",
+            copy: "Maternity Anarkali – Elegant maternity and comfort wear.",
             image: "./Products/Maternity/Anarkali Nighties/anarkalinighties (7).jpeg",
             fallback: "./Categories/maternity.jpg",
-            alt: "Crimson Bloom Anarkali Nighty — Anarkali Nighties"
+            alt: "Crimson Bloom Anarkali Nighty — Maternity Anarkali"
           },
           {
             id: "golden-mosaic-maxi-dress",
@@ -2145,6 +2145,17 @@
   COLLECTIONS.forEach((c) => c.looks.forEach((l) => {
     if (!SUB_TO_COLLECTION.has(l.sub)) SUB_TO_COLLECTION.set(l.sub, c.key);
   }));
+  const LEGACY_SUB_LABELS = {
+    'Kaftan Nighties': 'Maternity Kaftan',
+    'Anarkali Nighties': 'Maternity Anarkali',
+    'Premium Cordset': 'Premium Short Cordset',
+    'Long Sleeve Cordset': 'Premium Long Cordset',
+    "Women's Prayer Dresses": 'Adult Prayer Dress',
+  };
+  const canonicalSubLabel = (value) => {
+    const label = String(value || '').trim();
+    return LEGACY_SUB_LABELS[label] || label;
+  };
 
   /* Resolved wardrobe: starts as the curated edit, extended with
      live catalogue stock when the FAEE API answers. */
@@ -2221,7 +2232,7 @@
     wardrobe.forEach((c) => c.looks.forEach((l) => seen.add(c.key + '|' + String(l.name).trim().toLowerCase())));
 
     (live || []).forEach((p) => {
-      const sub = String(p.subcategory || '').trim();
+      const sub = canonicalSubLabel(p.subcategory);
       if (!sub || !SUB_TO_COLLECTION.has(sub)) return;
       const key = SUB_TO_COLLECTION.get(sub);
       const nameKey = key + '|' + String(p.name).trim().toLowerCase();
@@ -2920,14 +2931,14 @@
      ============================================================ */
   function resolveProductId(look) {
     const name = String(look.name || '').trim().toLowerCase();
-    const sub = String(look.sub || '').trim().toLowerCase();
+    const sub = canonicalSubLabel(look.sub).toLowerCase();
 
     try {
       const catalogue = window.FAEE_LINK && window.FAEE_LINK.catalogue;
       if (Array.isArray(catalogue) && catalogue.length) {
         const bySubName = catalogue.filter((p) =>
           String(p.name || '').trim().toLowerCase() === name &&
-          String(p.subcategory || '').trim().toLowerCase() === sub
+          canonicalSubLabel(p.subcategory).toLowerCase() === sub
         );
         if (bySubName.length === 1) return bySubName[0].id;
 

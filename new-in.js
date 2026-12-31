@@ -24,7 +24,7 @@
     {
       id: 'fallback-lilac-velvet-cordset',
       title: 'Lilac Velvet Cordset',
-      category: 'Premium Cordset',
+      category: 'Premium Short Cordset',
       collection: 'co-ords',
       collectionLabel: 'Co-Ords',
       sizeLabel: 'M–XXL',
@@ -36,12 +36,12 @@
       isOffer: true,
       sizes: ['M', 'L', 'XL', 'XXL'],
       catalogName: 'Lilac Velvet Cordset',
-      catalogSub: 'Premium Cordset'
+      catalogSub: 'Premium Short Cordset'
     },
     {
       id: 'fallback-mauve-muse-cordset',
       title: 'Mauve Muse Cordset',
-      category: 'Premium Cordset',
+      category: 'Premium Short Cordset',
       collection: 'co-ords',
       collectionLabel: 'Co-Ords',
       sizeLabel: 'M–XXL',
@@ -53,12 +53,12 @@
       isOffer: true,
       sizes: ['M', 'L', 'XL', 'XXL'],
       catalogName: 'Mauve Muse Cordset',
-      catalogSub: 'Premium Cordset'
+      catalogSub: 'Premium Short Cordset'
     },
     {
       id: 'fallback-ruby-regale-cordset',
       title: 'Ruby Regale Cordset',
-      category: 'Premium Cordset',
+      category: 'Premium Short Cordset',
       collection: 'co-ords',
       collectionLabel: 'Co-Ords',
       sizeLabel: 'M–XXL',
@@ -70,7 +70,7 @@
       isOffer: true,
       sizes: ['M', 'L', 'XL', 'XXL'],
       catalogName: 'Ruby Regale Cordset',
-      catalogSub: 'Premium Cordset'
+      catalogSub: 'Premium Short Cordset'
     },
     {
       id: 'fallback-lagoon-palm-kaftan',
@@ -160,6 +160,19 @@
     .replace(/[\u2013\u2014]/g, '-')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+
+  const SUB_LABEL_ALIASES = {
+    'Kaftan Nighties': 'Maternity Kaftan',
+    'Anarkali Nighties': 'Maternity Anarkali',
+    'Premium Cordset': 'Premium Short Cordset',
+    'Long Sleeve Cordset': 'Premium Long Cordset',
+    "Women's Prayer Dresses": 'Adult Prayer Dress',
+    "Women's Prayer": 'Adult Prayer Dress',
+  };
+  const canonicalSubLabel = (value) => {
+    const label = String(value || '').trim();
+    return SUB_LABEL_ALIASES[label] || label;
+  };
 
   const fallbackFor = (entry) => {
     const key = entry && entry.collection;
@@ -379,7 +392,7 @@
       byId.set(String(p.id), p);
       const name = normalize(p.name);
       if (!name) continue;
-      const sub = normalize(p.subcategory);
+      const sub = normalize(canonicalSubLabel(p.subcategory));
 
       if (!byName.has(name)) byName.set(name, []);
       byName.get(name).push(p);
@@ -398,7 +411,7 @@
         continue;
       }
       const name = normalize(entry.catalogName || entry.title);
-      const sub = normalize(entry.catalogSub || entry.category);
+      const sub = normalize(canonicalSubLabel(entry.catalogSub || entry.category));
       let hit = null;
 
       const exact = bySubName.get(`${sub}|${name}`);
@@ -765,7 +778,7 @@
     };
     pushImage(row && row.image_url);
     if (row && Array.isArray(row.images)) row.images.forEach(pushImage);
-    const sub = String((row && row.subcategory) || '').trim();
+    const sub = canonicalSubLabel(row && row.subcategory);
     const sizeLabel = sizes.length
       ? (sizes.length > 1 ? `${sizes[0]}–${sizes[sizes.length - 1]}` : sizes[0])
       : 'Free Size';

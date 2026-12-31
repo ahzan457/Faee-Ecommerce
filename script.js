@@ -1285,10 +1285,10 @@
       cta: 'EXPLORE KAFTAN', alt: 'Luxury kaftan model in flowing drapes',
       imgs: ['./Collections/kaftanhero.jpg', './Categories/kaftan.jpg.jpeg'],
       subs: [
-        { name: 'Kaftan Tops',    imgs: ['./Products/Kaftan/Kaftan Tops/kaftantops (1).jpeg', './Categories/kaftan.jpg.jpeg'] },
-        { name: 'Kaftan Cordset', imgs: ['./Products/Kaftan/Kaftan Cordset/kaftancordset (1).jpg', './Categories/kaftan.jpg.jpeg'] },
-        { name: 'Kaftan Nighties', imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (1).jpeg', './Categories/kaftan.jpg.jpeg'] },
-        { name: 'Kaftan Shirt',   imgs: ['./Products/Kaftan/Kaftan Shirts/kaftanshirts (1).jpeg', './Categories/kaftan.jpg.jpeg'] }
+        { name: 'Kaftan Tops',    imgs: ['./assets/hero/kaftantopshero.jpg.jpeg'] },
+        { name: 'Kaftan Cordset', imgs: ['./assets/hero/kaftancordsethero.jpg.jpeg'] },
+        { name: 'Maternity Kaftan', imgs: ['./assets/hero/maternitykaftanhero.jpg.jpeg'] },
+        { name: 'Kaftan Shirt',   imgs: ['./assets/hero/kaftanshirthero.jpg.jpeg'] }
       ]
     },
     {
@@ -1298,10 +1298,10 @@
       cta: 'EXPLORE MATERNITY', alt: 'Expecting mother in an elegant flowing gown',
       imgs: ['./Collections/maternityhero.jpg', './Categories/maternity.jpg'],
       subs: [
-        { name: 'Anarkali Nighties',    imgs: ['./Categories/maternity.jpg'] },
-        { name: 'Maxi Dress',           imgs: ['./Products/Maternity/Maxi Dress/maxidress (1).jpeg', './Collections/Name/maternitycollection.jpg'] },
-        { name: 'Aura Cross Cut Cordset', imgs: ['./Products/Maternity/Aura Cut Cordset/auracutcordset (1).jpeg', './Categories/maternity.jpg'] },
-        { name: 'Zipless Feeding Gown', imgs: ['./Products/Maternity/Zipless Maternity Gown/ziplessmaternity (1).jpeg', './Categories/maternity.jpg'] }
+        { name: 'Maternity Anarkali',    imgs: ['./assets/hero/maternityanarkalihero.jpg.jpeg'] },
+        { name: 'Maxi Dress',           imgs: ['./assets/hero/maxidresshero.jpg.jpeg'] },
+        { name: 'Aura Cross Cut Cordset', imgs: ['./assets/hero/auracordsethero.jpg.jpeg'] },
+        { name: 'Zipless Feeding Gown', imgs: ['./assets/hero/ziplessfeedinggownhero.jpg.jpeg'] }
       ]
     },
     {
@@ -1311,8 +1311,8 @@
       cta: 'EXPLORE CORDSETS', alt: 'Luxury cordset model in tailored two-piece styling',
       imgs: ['./Collections/cordsethero.jpg', './Categories/cordset.jpg.jpeg'],
       subs: [
-        { name: 'Premium Cordset', imgs: ['./Products/Cordset/cordset (1).jpg', './Products/Cordset/cordset (2).jpg', './Products/Cordset/cordset (3).jpg', './Products/Cordset/cordset (4).jpg'] },
-        { name: 'Long Sleeve Cordset', imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (1).jpeg', './Products/Cordset/Long Sleeve Cordset/sleevecordset (2).jpeg', './Categories/cordset.jpg.jpeg'] }
+        { name: 'Premium Short Cordset', imgs: ['./assets/hero/premiumshortcordsethero.jpg.jpeg'] },
+        { name: 'Premium Long Cordset', imgs: ['./assets/hero/premiumlongcordsethero.jpg.jpeg'] }
       ]
     },
     {
@@ -1350,8 +1350,8 @@
       cta: 'EXPLORE PRAYER WEAR', alt: 'Serene prayer abaya in soft drapes',
       imgs: ['./Collections/prayerdresshero.jpg', './Categories/prayerwear.jpg'],
       subs: [
-        { name: "Women's Prayer Dresses", imgs: ['./Products/Prayer Wear/prayerwear (1).jpeg', './Categories/prayerwear.jpg'] },
-        { name: 'Kids Prayer Wear', imgs: ['./Products/Prayer Wear/Kids Prayer wear/kids9to14/kidsprayerwear9to14 (1).jpeg', './Categories/prayerwear.jpg'] }
+        { name: 'Adult Prayer Dress', imgs: ['./assets/hero/adultprayerdresshero.jpg.jpeg'] },
+        { name: 'Kids Prayer Wear', imgs: ['./assets/hero/kidsprayerdresshero.jpg.jpeg'] }
       ]
     },
     {
@@ -1361,8 +1361,8 @@
       cta: 'EXPLORE ACCESSORIES', alt: 'Curated luxury accessories flat lay',
       imgs: ['./Categories/accessories.jpg.jpeg', './Categories/accessories.jpg.jpeg'],
       subs: [
-        { name: 'Sleeve Covers',      imgs: ['./Products/Accessories/Sleeve Covers/sleevecovers (1).jpeg', './Categories/accessories.jpg.jpeg'] },
-        { name: 'Other Accessories',  imgs: ['./Products/Accessories/Other Accessories/otheraccessories (1).jpeg', './Categories/accessories.jpg.jpeg'] }
+        { name: 'Sleeve Covers',      imgs: ['./assets/hero/sleevecovershero.jpg.jpeg'] },
+        { name: 'Other Accessories',  imgs: ['./assets/hero/otheraccessorieshero.jpg.jpeg'] }
       ]
     },
     {
@@ -1372,8 +1372,8 @@
       cta: 'EXPLORE KIDS', alt: 'Children in elegant traditional and modern wear',
       imgs: ['./Collections/kidshero.jpg', './Categories/kids.jpg.jpeg'],
       subs: [
-        { name: 'Pattupaavada', imgs: ['./Products/Kids/Pattupavada/pattupavada2to3/pattupavada2to3 (1).jpeg', './Categories/kids.jpg.jpeg'] },
-        { name: 'Frocks',       imgs: ['./Products/Kids/Frocks/kidsfrocks (1).jpeg', './Categories/kids.jpg.jpeg'] }
+        { name: 'Pattupaavada', imgs: ['./assets/hero/pattupavaadahero.jpg.jpeg'] },
+        { name: 'Frocks',       imgs: ['./assets/hero/frockhero.jpg.jpeg'] }
         /* 'Kids Sets' retired — its only piece (Petit Prince Set) was
            a mock listing; the sub had nothing real to stock. */
       ]
@@ -1522,15 +1522,15 @@
     'Zipless Feeding Gown': ['Zipless Maternity Gown', 'Zipless Gown', 'Zipless Maternity Nighty'],
     'Kaftan Shirt': ['Kaftan Shirts'],
     'Kaftan Tops': ['Kaftan Top'],
-    'Kaftan Nighties': ['Kaftan Nighty', 'Kaftan Nightie'],
-    'Anarkali Nighties': ['Anarkali Nighty', 'Anarkali Nightie'],
-    'Premium Cordset': ['Premium Cordsets', 'Premium Cord Set', 'Premium Cord Sets'],
-    'Long Sleeve Cordset': ['Long Sleeve Cordsets', 'Long Sleeve Cord Set', 'Long Sleeve Cord Sets'],
+    'Maternity Kaftan': ['Kaftan Nighties', 'Kaftan Nighty', 'Kaftan Nightie'],
+    'Maternity Anarkali': ['Anarkali Nighties', 'Anarkali Nighty', 'Anarkali Nightie'],
+    'Premium Short Cordset': ['Premium Cordset', 'Premium Cordsets', 'Premium Cord Set', 'Premium Cord Sets', 'Short Cordset'],
+    'Premium Long Cordset': ['Long Sleeve Cordset', 'Long Sleeve Cordsets', 'Long Sleeve Cord Set', 'Long Sleeve Cord Sets'],
     'Maxi Dress': ['Maxi Dresses'],
     'Ribbed Nightwear Sets': ['Ribbed Nightwear Set', 'Ribbed Nightwear'],
     'Jersey Hijabs': ['Jersey Hijab'],
     'Chiffon Hijabs': ['Chiffon Hijab'],
-    "Women's Prayer Dresses": ["Women's Prayer Dress", 'Womens Prayer Dress', 'Womens Prayer Dresses', 'Women Prayer Dress', 'Women Prayer Dresses'],
+    'Adult Prayer Dress': ["Women's Prayer Dresses", "Women's Prayer Dress", 'Womens Prayer Dress', 'Womens Prayer Dresses', 'Women Prayer Dress', 'Women Prayer Dresses', 'Adult Prayer Dresses'],
     'Kids Prayer Wear': ['Kids Prayer Dress', 'Kids Prayer Dresses', 'Kid Prayer Wear'],
     'Sleeve Covers': ['Sleeve Cover'],
     'Other Accessories': ['Other Accessory'],
@@ -1548,6 +1548,19 @@
       });
     } catch { /* no folder aliases */ }
     return aliases.filter(Boolean);
+  }
+
+  function dynCanonicalSubLabel(value) {
+    const raw = String(value == null ? '' : value).trim();
+    if (!raw) return '';
+    const lower = raw.toLowerCase();
+    const keys = Object.keys(SUBCATEGORY_TEXT_ALIASES);
+    for (const canonical of keys) {
+      if (canonical.toLowerCase() === lower) return canonical;
+      const aliases = SUBCATEGORY_TEXT_ALIASES[canonical] || [];
+      if (aliases.some((alias) => String(alias).toLowerCase() === lower)) return canonical;
+    }
+    return raw;
   }
 
   function dynSubAliases(crumb, subName) {
@@ -1686,12 +1699,12 @@
     KAFTAN: {
       kaftantops: 'Kaftan Tops',
       kaftancordset: 'Kaftan Cordset',
-      kaftannighties: 'Kaftan Nighties',
+      kaftannighties: 'Maternity Kaftan',
       kaftanshirts: 'Kaftan Shirt',
       kaftanshirt: 'Kaftan Shirt',
     },
     MATERNITY: {
-      anarkalinighties: 'Anarkali Nighties',
+      anarkalinighties: 'Maternity Anarkali',
       maxidress: 'Maxi Dress',
       auracutcordset: 'Aura Cross Cut Cordset',
       auracrosscutcordset: 'Aura Cross Cut Cordset',
@@ -1699,8 +1712,8 @@
       ziplessfeedinggown: 'Zipless Feeding Gown',
     },
     CORDSETS: {
-      premiumcordset: 'Premium Cordset',
-      longsleevecordset: 'Long Sleeve Cordset',
+      premiumcordset: 'Premium Short Cordset',
+      longsleevecordset: 'Premium Long Cordset',
     },
     NIGHTWEAR: {
       ribbednightwearsets: 'Ribbed Nightwear Sets',
@@ -1711,7 +1724,7 @@
     },
     'PRAYER WEAR': {
       kidsprayerwear: 'Kids Prayer Wear',
-      wsprayerdresses: "Women's Prayer Dresses",
+      wsprayerdresses: 'Adult Prayer Dress',
     },
     ACCESSORIES: {
       sleevecovers: 'Sleeve Covers',
@@ -1724,9 +1737,9 @@
     },
   };
   const ROOT_FOLDER_SUBCATEGORY = {
-    CORDSETS: 'Premium Cordset',
+    CORDSETS: 'Premium Short Cordset',
     NIGHTWEAR: 'Ribbed Nightwear Sets',
-    'PRAYER WEAR': "Women's Prayer Dresses",
+    'PRAYER WEAR': 'Adult Prayer Dress',
   };
 
   function assetPathSlug(value) {
@@ -1979,8 +1992,8 @@
        AED 25 each · feeding-friendly invisible zipper, half sleeves.
        Variant names are print-mapped to kaftannighties (1)-(8).jpeg. */
     {
-      name: 'Violet Bloom', price: 25, sub: 'Kaftan Nighties', flag: '',
-      desc: 'Kaftan Nighties – Comfortable and elegant loungewear.',
+      name: 'Violet Bloom', price: 25, sub: 'Maternity Kaftan', flag: '',
+      desc: 'Maternity Kaftan – Comfortable and elegant loungewear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size (Length 54-56)',
@@ -1988,8 +2001,8 @@
       imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (1).jpeg']
     },
     {
-      name: 'Lavender Mist', price: 25, sub: 'Kaftan Nighties', flag: '',
-      desc: 'Kaftan Nighties – Comfortable and elegant loungewear.',
+      name: 'Lavender Mist', price: 25, sub: 'Maternity Kaftan', flag: '',
+      desc: 'Maternity Kaftan – Comfortable and elegant loungewear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size (Length 54-56)',
@@ -1997,8 +2010,8 @@
       imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (2).jpeg']
     },
     {
-      name: 'Marigold Garden', price: 25, sub: 'Kaftan Nighties', flag: '',
-      desc: 'Kaftan Nighties – Comfortable and elegant loungewear.',
+      name: 'Marigold Garden', price: 25, sub: 'Maternity Kaftan', flag: '',
+      desc: 'Maternity Kaftan – Comfortable and elegant loungewear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size (Length 54-56)',
@@ -2006,8 +2019,8 @@
       imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (3).jpeg']
     },
     {
-      name: 'Sage Meadow', price: 25, sub: 'Kaftan Nighties', flag: '',
-      desc: 'Kaftan Nighties – Comfortable and elegant loungewear.',
+      name: 'Sage Meadow', price: 25, sub: 'Maternity Kaftan', flag: '',
+      desc: 'Maternity Kaftan – Comfortable and elegant loungewear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size (Length 54-56)',
@@ -2015,8 +2028,8 @@
       imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (4).jpeg']
     },
     {
-      name: 'Peach Petal', price: 25, sub: 'Kaftan Nighties', flag: '',
-      desc: 'Kaftan Nighties – Comfortable and elegant loungewear.',
+      name: 'Peach Petal', price: 25, sub: 'Maternity Kaftan', flag: '',
+      desc: 'Maternity Kaftan – Comfortable and elegant loungewear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size (Length 54-56)',
@@ -2024,8 +2037,8 @@
       imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (5).jpeg']
     },
     {
-      name: 'Periwinkle Bloom', price: 25, sub: 'Kaftan Nighties', flag: '',
-      desc: 'Kaftan Nighties – Comfortable and elegant loungewear.',
+      name: 'Periwinkle Bloom', price: 25, sub: 'Maternity Kaftan', flag: '',
+      desc: 'Maternity Kaftan – Comfortable and elegant loungewear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size (Length 54-56)',
@@ -2033,8 +2046,8 @@
       imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (6).jpeg']
     },
     {
-      name: 'Midnight Coral', price: 25, sub: 'Kaftan Nighties', flag: '',
-      desc: 'Kaftan Nighties – Comfortable and elegant loungewear.',
+      name: 'Midnight Coral', price: 25, sub: 'Maternity Kaftan', flag: '',
+      desc: 'Maternity Kaftan – Comfortable and elegant loungewear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size (Length 54-56)',
@@ -2042,8 +2055,8 @@
       imgs: ['./Products/Kaftan/Kaftan Nighties/kaftannighties (7).jpeg']
     },
     {
-      name: 'Blush Blossom', price: 25, sub: 'Kaftan Nighties', flag: '',
-      desc: 'Kaftan Nighties – Comfortable and elegant loungewear.',
+      name: 'Blush Blossom', price: 25, sub: 'Maternity Kaftan', flag: '',
+      desc: 'Maternity Kaftan – Comfortable and elegant loungewear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size (Length 54-56)',
@@ -2110,8 +2123,8 @@
        All AED 25 · free size · length 54-56 · 3/4th sleeves ·
        feeding-friendly invisible zipper · rayon cotton. */
     {
-      name: 'Golden Rose Anarkali Nighty', price: 25, sub: 'Anarkali Nighties', flag: '',
-      desc: 'Anarkali Nighties – Elegant maternity and comfort wear.',
+      name: 'Golden Rose Anarkali Nighty', price: 25, sub: 'Maternity Anarkali', flag: '',
+      desc: 'Maternity Anarkali – Elegant maternity and comfort wear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size',
@@ -2121,8 +2134,8 @@
       imgs: ['./Products/Maternity/Anarkali Nighties/anarkalinighties (3).jpeg']
     },
     {
-      name: 'Lime Green Floral Anarkali Nighty', price: 25, sub: 'Anarkali Nighties', flag: '',
-      desc: 'Anarkali Nighties – Elegant maternity and comfort wear.',
+      name: 'Lime Green Floral Anarkali Nighty', price: 25, sub: 'Maternity Anarkali', flag: '',
+      desc: 'Maternity Anarkali – Elegant maternity and comfort wear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size',
@@ -2132,8 +2145,8 @@
       imgs: ['./Products/Maternity/Anarkali Nighties/anarkalinighties (8).jpeg']
     },
     {
-      name: 'Orange Blossom Anarkali Nighty', price: 25, sub: 'Anarkali Nighties', flag: '',
-      desc: 'Anarkali Nighties – Elegant maternity and comfort wear.',
+      name: 'Orange Blossom Anarkali Nighty', price: 25, sub: 'Maternity Anarkali', flag: '',
+      desc: 'Maternity Anarkali – Elegant maternity and comfort wear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size',
@@ -2143,8 +2156,8 @@
       imgs: ['./Products/Maternity/Anarkali Nighties/anarkalinighties (1).jpeg']
     },
     {
-      name: 'Mocha Floral Anarkali Nighty', price: 25, sub: 'Anarkali Nighties', flag: '',
-      desc: 'Anarkali Nighties – Elegant maternity and comfort wear.',
+      name: 'Mocha Floral Anarkali Nighty', price: 25, sub: 'Maternity Anarkali', flag: '',
+      desc: 'Maternity Anarkali – Elegant maternity and comfort wear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size',
@@ -2154,8 +2167,8 @@
       imgs: ['./Products/Maternity/Anarkali Nighties/anarkalinighties (5).jpeg']
     },
     {
-      name: 'Monochrome Bloom Anarkali Nighty', price: 25, sub: 'Anarkali Nighties', flag: '',
-      desc: 'Anarkali Nighties – Elegant maternity and comfort wear.',
+      name: 'Monochrome Bloom Anarkali Nighty', price: 25, sub: 'Maternity Anarkali', flag: '',
+      desc: 'Maternity Anarkali – Elegant maternity and comfort wear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size',
@@ -2165,8 +2178,8 @@
       imgs: ['./Products/Maternity/Anarkali Nighties/anarkalinighties (4).jpeg']
     },
     {
-      name: 'Blue Ikat Anarkali Nighty', price: 25, sub: 'Anarkali Nighties', flag: '',
-      desc: 'Anarkali Nighties – Elegant maternity and comfort wear.',
+      name: 'Blue Ikat Anarkali Nighty', price: 25, sub: 'Maternity Anarkali', flag: '',
+      desc: 'Maternity Anarkali – Elegant maternity and comfort wear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size',
@@ -2176,8 +2189,8 @@
       imgs: ['./Products/Maternity/Anarkali Nighties/anarkalinighties (6).jpeg']
     },
     {
-      name: 'Crimson Bloom Anarkali Nighty', price: 25, sub: 'Anarkali Nighties', flag: '',
-      desc: 'Anarkali Nighties – Elegant maternity and comfort wear.',
+      name: 'Crimson Bloom Anarkali Nighty', price: 25, sub: 'Maternity Anarkali', flag: '',
+      desc: 'Maternity Anarkali – Elegant maternity and comfort wear.',
       fabric: 'Rayon Cotton',
       fabricLabel: 'Fabric',
       sizeLabel: 'Free Size',
@@ -2518,7 +2531,7 @@
        Price AED 55, soft & flowy poly linen,
        sizes M–XXL wired into both the size options and the size filter. */
     {
-      name: 'Mauve Muse Cordset', price: 55, sub: 'Premium Cordset', flag: 'PREMIUM',
+      name: 'Mauve Muse Cordset', price: 55, sub: 'Premium Short Cordset', flag: 'PREMIUM',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Soft and flowy poly linen for effortless everyday elegance.',
       fabric: 'Poly Linen',
@@ -2527,7 +2540,7 @@
       imgs: ['./Products/Cordset/cordset (1).jpg', './Categories/cordset.jpg.jpeg']
     },
     {
-      name: 'Ruby Regale Cordset', price: 55, sub: 'Premium Cordset', flag: 'BEST SELLER',
+      name: 'Ruby Regale Cordset', price: 55, sub: 'Premium Short Cordset', flag: 'BEST SELLER',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Soft and flowy poly linen for effortless everyday elegance.',
       fabric: 'Poly Linen',
@@ -2536,7 +2549,7 @@
       imgs: ['./Products/Cordset/cordset (2).jpg', './Categories/cordset.jpg.jpeg']
     },
     {
-      name: 'Lilac Velvet Cordset', price: 55, sub: 'Premium Cordset', flag: 'NEW',
+      name: 'Lilac Velvet Cordset', price: 55, sub: 'Premium Short Cordset', flag: 'NEW',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Soft and flowy poly linen for effortless everyday elegance.',
       fabric: 'Poly Linen',
@@ -2545,7 +2558,7 @@
       imgs: ['./Products/Cordset/cordset (3).jpg', './Categories/cordset.jpg.jpeg']
     },
     {
-      name: 'Rose Poème Cordset', price: 55, sub: 'Premium Cordset', flag: 'LIMITED',
+      name: 'Rose Poème Cordset', price: 55, sub: 'Premium Short Cordset', flag: 'LIMITED',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Soft and flowy poly linen for effortless everyday elegance.',
       fabric: 'Poly Linen',
@@ -2565,35 +2578,35 @@
        CS001-CS004 AED 59 · CS005 AED 55 · grid face = clean name +
        price only · SKU, specs and full-screen zoom live in the modal. */
     {
-      name: 'Black Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Long Sleeve Cordset', flag: '',
+      name: 'Black Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Premium Long Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
       imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (1).jpeg', './Categories/cordset.jpg.jpeg']
     },
     {
-      name: 'Olive Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Long Sleeve Cordset', flag: '',
+      name: 'Olive Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Premium Long Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
       imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (2).jpeg', './Categories/cordset.jpg.jpeg']
     },
     {
-      name: 'Brown Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Long Sleeve Cordset', flag: '',
+      name: 'Brown Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Premium Long Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
       imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (3).jpeg', './Categories/cordset.jpg.jpeg']
     },
     {
-      name: 'Blue Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Long Sleeve Cordset', flag: '',
+      name: 'Blue Cuff Sleeve Long Co-ord Set', price: 59, sub: 'Premium Long Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
       imgs: ['./Products/Cordset/Long Sleeve Cordset/sleevecordset (5).jpeg', './Categories/cordset.jpg.jpeg']
     },
     {
-      name: 'Pink Cuff Sleeve Long Co-ord Set', price: 55, sub: 'Long Sleeve Cordset', flag: '',
+      name: 'Pink Cuff Sleeve Long Co-ord Set', price: 55, sub: 'Premium Long Cordset', flag: '',
       sizes: ['M', 'L', 'XL', 'XXL'],
       desc: 'Elegant long co-ord set with full-length cuff sleeves — a relaxed top cut to pair with its matching trousers.',
       features: 'Two-piece co-ord, full-length cuff sleeves, matching trousers',
@@ -2715,7 +2728,7 @@
        All AED 45 · grid face = name + price only · SKU, material
        description and full-screen zoom live in the detail modal. */
     {
-      name: "Women's Lace Cuff Prayer Dress – Navy Blue", price: 45, sub: "Women's Prayer Dresses", flag: 'BEST SELLER',
+      name: "Women's Lace Cuff Prayer Dress – Navy Blue", price: 45, sub: "Adult Prayer Dress", flag: 'BEST SELLER',
       desc: 'Flowy and soft premium material designed for comfortable prayer wear.',
       fabric: 'Premium Soft Fabric',
       fabricLabel: 'Material',
@@ -2724,7 +2737,7 @@
       imgs: ['./Products/Prayer Wear/prayerwear (6).jpeg', './Categories/prayerwear.jpg']
     },
     {
-      name: "Women's Lace Cuff Prayer Dress – Dusty Lavender", price: 45, sub: "Women's Prayer Dresses", flag: '',
+      name: "Women's Lace Cuff Prayer Dress – Dusty Lavender", price: 45, sub: "Adult Prayer Dress", flag: '',
       desc: 'Flowy and soft premium material designed for comfortable prayer wear.',
       fabric: 'Premium Soft Fabric',
       fabricLabel: 'Material',
@@ -2733,7 +2746,7 @@
       imgs: ['./Products/Prayer Wear/prayerwear (5).jpeg', './Categories/prayerwear.jpg']
     },
     {
-      name: "Women's Lace Cuff Prayer Dress – Light Khaki", price: 45, sub: "Women's Prayer Dresses", flag: 'NEW',
+      name: "Women's Lace Cuff Prayer Dress – Light Khaki", price: 45, sub: "Adult Prayer Dress", flag: 'NEW',
       desc: 'Flowy and soft premium material designed for comfortable prayer wear.',
       fabric: 'Premium Soft Fabric',
       fabricLabel: 'Material',
@@ -2742,7 +2755,7 @@
       imgs: ['./Products/Prayer Wear/prayerwear (7).jpeg', './Categories/prayerwear.jpg']
     },
     {
-      name: "Women's Lace Cuff Prayer Dress – Pure White", price: 45, sub: "Women's Prayer Dresses", flag: '',
+      name: "Women's Lace Cuff Prayer Dress – Pure White", price: 45, sub: "Adult Prayer Dress", flag: '',
       desc: 'Flowy and soft premium material designed for comfortable prayer wear.',
       fabric: 'Premium Soft Fabric',
       fabricLabel: 'Material',
@@ -2751,7 +2764,7 @@
       imgs: ['./Products/Prayer Wear/prayerwear (1).jpeg', './Categories/prayerwear.jpg']
     },
     {
-      name: "Women's Lace Cuff Prayer Dress – Ivory Dawn", price: 45, sub: "Women's Prayer Dresses", flag: '',
+      name: "Women's Lace Cuff Prayer Dress – Ivory Dawn", price: 45, sub: "Adult Prayer Dress", flag: '',
       desc: 'Flowy and soft premium material designed for comfortable prayer wear.',
       fabric: 'Premium Soft Fabric',
       fabricLabel: 'Material',
@@ -2760,7 +2773,7 @@
       imgs: ['./Products/Prayer Wear/prayerwear (2).jpeg', './Categories/prayerwear.jpg']
     },
     {
-      name: "Women's Lace Cuff Prayer Dress – Rose Petal", price: 45, sub: "Women's Prayer Dresses", flag: '',
+      name: "Women's Lace Cuff Prayer Dress – Rose Petal", price: 45, sub: "Adult Prayer Dress", flag: '',
       desc: 'Flowy and soft premium material designed for comfortable prayer wear.',
       fabric: 'Premium Soft Fabric',
       fabricLabel: 'Material',
@@ -2769,7 +2782,7 @@
       imgs: ['./Products/Prayer Wear/prayerwear (3).jpeg', './Categories/prayerwear.jpg']
     },
     {
-      name: "Women's Lace Cuff Prayer Dress – Aqua Tranquil", price: 45, sub: "Women's Prayer Dresses", flag: '',
+      name: "Women's Lace Cuff Prayer Dress – Aqua Tranquil", price: 45, sub: "Adult Prayer Dress", flag: '',
       desc: 'Flowy and soft premium material designed for comfortable prayer wear.',
       fabric: 'Premium Soft Fabric',
       fabricLabel: 'Material',
@@ -3158,12 +3171,12 @@
      reveals it, cleanly beneath the price line.
      ============================================================ */
   const SKU_PREFIX_BY_SUB = {
-    'Kaftan Tops': 'FA-KT', 'Kaftan Cordset': 'FA-KC', 'Kaftan Nighties': 'FA-KN',
-    'Kaftan Shirt': 'FA-KX', 'Anarkali Nighties': 'FA-AN', 'Maxi Dress': 'FA-MD',
-    'Aura Cross Cut Cordset': 'FA-AU', 'Premium Cordset': 'FA-PC', 'Long Sleeve Cordset': 'FA-SL',
+    'Kaftan Tops': 'FA-KT', 'Kaftan Cordset': 'FA-KC', 'Maternity Kaftan': 'FA-KN',
+    'Kaftan Shirt': 'FA-KX', 'Maternity Anarkali': 'FA-AN', 'Maxi Dress': 'FA-MD',
+    'Aura Cross Cut Cordset': 'FA-AU', 'Premium Short Cordset': 'FA-PC', 'Premium Long Cordset': 'FA-SL',
     'Ribbed Nightwear Sets': 'NW',
     'Jersey Hijabs': 'FA-JH', 'Chiffon Hijabs': 'FA-CH',
-    "Women's Prayer Dresses": 'FA-PD', 'Kids Prayer Wear': 'FA-KW',
+    'Adult Prayer Dress': 'FA-PD', 'Kids Prayer Wear': 'FA-KW',
     'Other Accessories': 'FA-OA', 'Pattupaavada': 'FA-PP',
     'Sleeve Covers': 'SS',
     'Frocks': 'KF'
@@ -5487,7 +5500,7 @@
       const catKey = (pathKeys && pathKeys.categoryKey) || fallbackCatKey;
       const cat = (pathKeys && pathKeys.cat) || LIVE_CATEGORY_TO_CRUMB[catKey];
       const name = String((row && row.name) || '').trim() || 'Untitled piece';
-      const metaSub = String((row && row.subcategory) || '').trim();
+      const metaSub = dynCanonicalSubLabel(row && row.subcategory);
       const sub = (pathKeys && pathKeys.sub) || metaSub;
       const ageGroup = (pathKeys && pathKeys.ageGroup) || '';
       const sizes = Array.isArray(row && row.sizes)
