@@ -177,14 +177,15 @@
         thumb: "./Collections/Name/nightwearcollection.jpg",
         thumbFallback: "./Categories/nightwear.jpg",
         subs: [
-          "Ribbed Nightwear Sets"
+          "Pyjama Set",
+          "Night Gowns"
         ],
         looks: [
           {
             id: "pink-geometric-ribbed-nightwear-set",
             title: "Pink Geometric Ribbed Nightwear Set",
             name: "Pink Geometric Ribbed Nightwear Set",
-            sub: "Ribbed Nightwear Sets",
+            sub: "Pyjama Set",
             price: 25,
             fabric: "Ribbed Fabric",
             fit: "Free Size",
@@ -192,13 +193,13 @@
             copy: "A ribbed two-piece nightwear set in a soft pink geometric print — relaxed top and matching bottoms designed for effortless, breathable comfort.",
             image: "./Products/Nightwear/nightdress (1).jpeg",
             fallback: "./Categories/nightwear.jpg",
-            alt: "Pink Geometric Ribbed Nightwear Set — Ribbed Nightwear Sets"
+            alt: "Pink Geometric Ribbed Nightwear Set — Pyjama Set"
           },
           {
             id: "green-maze-ribbed-nightwear-set",
             title: "Green Maze Ribbed Nightwear Set",
             name: "Green Maze Ribbed Nightwear Set",
-            sub: "Ribbed Nightwear Sets",
+            sub: "Pyjama Set",
             price: 25,
             fabric: "Ribbed Fabric",
             fit: "Free Size",
@@ -206,13 +207,13 @@
             copy: "A ribbed two-piece nightwear set in a fresh green maze print — relaxed top and matching bottoms designed for effortless, breathable comfort.",
             image: "./Products/Nightwear/nightdress (2).jpeg",
             fallback: "./Categories/nightwear.jpg",
-            alt: "Green Maze Ribbed Nightwear Set — Ribbed Nightwear Sets"
+            alt: "Green Maze Ribbed Nightwear Set — Pyjama Set"
           },
           {
             id: "peach-maze-ribbed-nightwear-set",
             title: "Peach Maze Ribbed Nightwear Set",
             name: "Peach Maze Ribbed Nightwear Set",
-            sub: "Ribbed Nightwear Sets",
+            sub: "Pyjama Set",
             price: 25,
             fabric: "Ribbed Fabric",
             fit: "Free Size",
@@ -220,7 +221,7 @@
             copy: "A ribbed two-piece nightwear set in a warm peach maze print — relaxed top and matching bottoms designed for effortless, breathable comfort.",
             image: "./Products/Nightwear/nightdress (3).jpeg",
             fallback: "./Categories/nightwear.jpg",
-            alt: "Peach Maze Ribbed Nightwear Set — Ribbed Nightwear Sets"
+            alt: "Peach Maze Ribbed Nightwear Set — Pyjama Set"
           }
         ]
       },
@@ -2155,6 +2156,9 @@
     "Women's Prayer Dresses": 'Adult Prayer Dress',
     'Shimmer Hijabs': 'Shimmer Hijab',
     'Printed Hijabs': 'Printed Hijab',
+    'Ribbed Nightwear Sets': 'Pyjama Set',
+    'Ribbed Nightwear Set': 'Pyjama Set',
+    'Ribbed Nightwear': 'Pyjama Set',
   };
   const canonicalSubLabel = (value) => {
     const label = String(value || '').trim();
@@ -2535,12 +2539,17 @@
     if (!collection) return;
 
     /* pill order follows the category's configured sub list, so the
-       lookbook mirrors collections.html exactly; any stocked sub that
-       is not configured yet is appended rather than dropped */
-    const present = new Set(collection.looks.map((l) => l.sub));
+       lookbook mirrors collections.html exactly (configured subs stay
+       selectable even before their first piece lands); any stocked sub
+       that is not configured yet is appended rather than dropped */
     const configured = Array.isArray(collection.subs) ? collection.subs : [];
-    const subs = configured.filter((name, i) => present.has(name) && configured.indexOf(name) === i);
-    collection.looks.forEach((l) => { if (!subs.includes(l.sub)) subs.push(l.sub); });
+    const subs = [];
+    configured.forEach((name) => {
+      if (name && !subs.includes(name)) subs.push(name);
+    });
+    collection.looks.forEach((l) => {
+      if (l.sub && !subs.includes(l.sub)) subs.push(l.sub);
+    });
 
     const chips = [{ label: `All ${collection.name}`, sub: null }]
       .concat(subs.map((name) => ({ label: name, sub: name })));

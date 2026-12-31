@@ -112,10 +112,21 @@
     hijabs: ['Jersey Hijabs', 'Chiffon Hijabs', 'Shimmer Hijab', 'Printed Hijab'],
     cordset: ['Premium Cordset', 'Long Sleeve Cordset'],
     prayerwear: ["Women's Prayer Dresses", 'Kids Prayer Wear'],
-    nightwear: ['Ribbed Nightwear Sets'],
+    nightwear: ['Pyjama Set', 'Night Gowns'],
     maternity: ['Anarkali Nighties', 'Maxi Dress', 'Aura Cross Cut Cordset', 'Zipless Feeding Gown'],
     kids: ['Pattupaavada', 'Frocks'],
     accessories: ['Sleeve Covers', 'Other Accessories'],
+  };
+  const LEGACY_SUBCATEGORY_LABELS = {
+    'Ribbed Nightwear Sets': 'Pyjama Set',
+    'Ribbed Nightwear Set': 'Pyjama Set',
+    'Ribbed Nightwear': 'Pyjama Set',
+    'Pyjama Sets': 'Pyjama Set',
+    'Night Gown': 'Night Gowns',
+  };
+  const canonicalSubcategoryLabel = (value) => {
+    const label = String(value || '').trim();
+    return LEGACY_SUBCATEGORY_LABELS[label] || label;
   };
   /* Filter-only collections follow the storefront order and include the
      virtual "New In" bucket (products flagged new_in, not a DB category). */
@@ -3875,19 +3886,22 @@
     const list = [];
     base.forEach((name) => { if (name && !list.includes(name)) list.push(name); });
     catalogSourceList().forEach((p) => {
-      if (p && p.category === categoryKey && p.subcategory && !list.includes(p.subcategory)) list.push(p.subcategory);
+      if (!p || p.category !== categoryKey || !p.subcategory) return;
+      const name = canonicalSubcategoryLabel(p.subcategory);
+      if (name && !list.includes(name)) list.push(name);
     });
-    if (selected && !list.includes(selected)) list.push(selected);
+    const wanted = canonicalSubcategoryLabel(selected);
+    if (wanted && !list.includes(wanted)) list.push(wanted);
     return [
-      `<option value=""${!selected ? ' selected' : ''}>Select sub-category</option>`,
-      ...list.map((name) => `<option value="${esc(name)}"${name === selected ? ' selected' : ''}>${esc(name)}</option>`),
+      `<option value=""${!wanted ? ' selected' : ''}>Select sub-category</option>`,
+      ...list.map((name) => `<option value="${esc(name)}"${name === wanted ? ' selected' : ''}>${esc(name)}</option>`),
     ].join('');
   }
 
   function syncCatalogProductSubcategory(selected = '') {
     if (!dom.catalogProductSubcategory) return;
     const category = dom.catalogProductCategory ? String(dom.catalogProductCategory.value || '') : '';
-    const wanted = String(selected || '');
+    const wanted = canonicalSubcategoryLabel(selected);
     dom.catalogProductSubcategory.innerHTML = catalogSubcategoryOptions(category, wanted);
     const match = Array.from(dom.catalogProductSubcategory.options || []).find((opt) => opt.value === wanted);
     dom.catalogProductSubcategory.value = match ? wanted : '';
@@ -3956,7 +3970,7 @@
       if (!catalogMatchesCategory(p, category)) return false;
       if (season !== 'all' && p.season !== season) return false;
       if (q.length >= 2) {
-        const hay = [p.name, p.sku, p.description, p.subcategory].map((v) => String(v || '').toLowerCase());
+        const hay = [p.name, p.sku, p.description, canonicalSubcategoryLabel(p.subcategory)].map((v) => String(v || '').toLowerCase());
         if (!hay.some((field) => field.includes(q))) return false;
       }
       return true;
@@ -4657,7 +4671,7 @@
     const desc = esc(product.description || '').slice(0, 90);
     const cat = esc(product.category_label || 'Accessories');
     const stock = toNumber(product.stock);
-    const sub = esc(product.subcategory || '—');
+    const sub = esc(canonicalSubcategoryLabel(product.subcategory) || '—');
 
     return `<tr data-cat-row="${esc(product.id)}">
       <td class="adm-cat-td-img">${img}</td>
@@ -5138,7 +5152,7 @@
       image_url: String(fd.get('image_url') || (dom.catalogImageUrlField && dom.catalogImageUrlField.value) || '').trim() || undefined,
     };
     if (form.querySelector('[name="subcategory"]')) {
-      data.subcategory = String(fd.get('subcategory') || '').trim();
+      data.subcategory = canonicalSubcategoryLabel(String(fd.get('subcategory') || '').trim());
     }
 
     /* Basic client-side validation before sending */
@@ -5153,11 +5167,11 @@
       return null;
     }
     if (data.subcategory) {
-      const allowedSubs = (CATALOG_SUBCATEGORIES[data.category] || []).slice();
+      const allowedSubs = (CATALOG_SUBCATEGORIES[data.category] || []).map(canonicalSubcategoryLabel);
       catalogSourceList().forEach((p) => {
-        if (p && p.category === data.category && p.subcategory && !allowedSubs.includes(p.subcategory)) {
-          allowedSubs.push(p.subcategory);
-        }
+        if (!p || p.category !== data.category || !p.subcategory) return;
+        const name = canonicalSubcategoryLabel(p.subcategory);
+        if (name && !allowedSubs.includes(name)) allowedSubs.push(name);
       });
       if (!allowedSubs.includes(data.subcategory)) {
         toast('Please select a valid sub-category.', true);

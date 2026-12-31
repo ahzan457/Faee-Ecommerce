@@ -172,10 +172,33 @@
     "Women's Prayer": 'Adult Prayer Dress',
     'Shimmer Hijabs': 'Shimmer Hijab',
     'Printed Hijabs': 'Printed Hijab',
+    'Ribbed Nightwear Sets': 'Pyjama Set',
+    'Ribbed Nightwear Set': 'Pyjama Set',
+    'Ribbed Nightwear': 'Pyjama Set',
+    'Pyjama Sets': 'Pyjama Set',
+    'Night Gown': 'Night Gowns',
   };
   const canonicalSubLabel = (value) => {
     const label = String(value || '').trim();
-    return SUB_LABEL_ALIASES[label] || label;
+    if (!label) return '';
+    if (SUB_LABEL_ALIASES[label]) return SUB_LABEL_ALIASES[label];
+    const wanted = normalize(label);
+    if (!wanted) return label;
+    for (const alias of Object.keys(SUB_LABEL_ALIASES)) {
+      if (normalize(alias) === wanted) return SUB_LABEL_ALIASES[alias];
+    }
+    const cats = window.FAEE && Array.isArray(window.FAEE.categories) ? window.FAEE.categories : [];
+    for (const cat of cats) {
+      const subs = cat && Array.isArray(cat.subs) ? cat.subs : [];
+      for (const sub of subs) {
+        const name = typeof sub === 'string' ? sub : (sub && sub.name);
+        if (name && normalize(name) === wanted) return name;
+      }
+    }
+    for (const name of Object.keys(FALLBACK_SUB_COLLECTION)) {
+      if (normalize(name) === wanted) return name;
+    }
+    return label;
   };
 
   const fallbackFor = (entry) => {
@@ -305,23 +328,30 @@
     });
   }
 
-  /* Sub-category chips mirror the storefront Hijabs config so newly added
-     subs (Shimmer Hijab / Printed Hijab) are selectable on New In too. */
+  /* Sub-category chips mirror the storefront category configs so newly
+     added subs (Shimmer / Printed Hijab, Pyjama Set / Night Gowns) are
+     selectable on New In too. */
   const FALLBACK_SUBS_BY_COLLECTION = {
     hijabs: ['Jersey Hijabs', 'Chiffon Hijabs', 'Shimmer Hijab', 'Printed Hijab'],
+    nightwear: ['Pyjama Set', 'Night Gowns'],
   };
+  const FALLBACK_SUB_COLLECTION = {};
+  Object.keys(FALLBACK_SUBS_BY_COLLECTION).forEach((key) => {
+    FALLBACK_SUBS_BY_COLLECTION[key].forEach((name) => { FALLBACK_SUB_COLLECTION[name] = key; });
+  });
 
   function subOptionsForFilter(filterKey = state.filter) {
-    if (filterKey !== 'hijabs') return [];
+    const fallback = FALLBACK_SUBS_BY_COLLECTION[filterKey];
+    if (!fallback) return [];
     const cats = window.FAEE && Array.isArray(window.FAEE.categories) ? window.FAEE.categories : [];
-    const cat = cats.find((c) => c && c.key === 'hijabs');
+    const cat = cats.find((c) => c && c.key === filterKey);
     const names = [];
     (cat && Array.isArray(cat.subs) ? cat.subs : []).forEach((sub) => {
       const name = typeof sub === 'string' ? sub : (sub && sub.name);
       if (name && !names.includes(name)) names.push(name);
     });
     if (!names.length) {
-      FALLBACK_SUBS_BY_COLLECTION.hijabs.forEach((name) => names.push(name));
+      fallback.forEach((name) => names.push(name));
     }
     return names;
   }
@@ -335,7 +365,8 @@
       return;
     }
     if (state.subFilter && !options.includes(state.subFilter)) state.subFilter = '';
-    const chips = [{ label: 'All Hijabs', value: '' }]
+    const collectionTitle = COLLECTION_TITLES[state.filter] || COLLECTION_LABELS[state.filter] || 'Items';
+    const chips = [{ label: `All ${collectionTitle}`, value: '' }]
       .concat(options.map((name) => ({ label: name, value: name })));
     subTabsWrap.innerHTML = chips.map((chip) => {
       const on = state.subFilter === chip.value;
@@ -384,7 +415,7 @@
   }
 
   function setSubFilter(sub) {
-    const wanted = String(sub || '').trim();
+    const wanted = canonicalSubLabel(sub);
     const options = subOptionsForFilter();
     state.subFilter = options.includes(wanted) ? wanted : '';
     state.page = 0;
@@ -881,7 +912,7 @@
       return canonicalSubLabel(name) === label;
     }));
     if (configured) return true;
-    return label === 'Shimmer Hijab' || label === 'Printed Hijab';
+    return Object.prototype.hasOwnProperty.call(FALLBACK_SUB_COLLECTION, label);
   }
 
   function subLabelForProduct(row) {
@@ -1074,7 +1105,9 @@
 
   function collectionFromToken(token) {
     const compact = String(token || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
-    return CATEGORY_TO_COLLECTION[compact] || '';
+    if (CATEGORY_TO_COLLECTION[compact]) return CATEGORY_TO_COLLECTION[compact];
+    const subLabel = canonicalSubLabel(token);
+    return (subLabel && FALLBACK_SUB_COLLECTION[subLabel]) || '';
   }
 
   function collectionForSubToken(token) {
@@ -1092,7 +1125,7 @@
         return CATEGORY_TO_COLLECTION[compact] || '';
       }
     }
-    if (label === 'Shimmer Hijab' || label === 'Printed Hijab') return 'hijabs';
+    if (FALLBACK_SUB_COLLECTION[label]) return FALLBACK_SUB_COLLECTION[label];
     return '';
   }
 

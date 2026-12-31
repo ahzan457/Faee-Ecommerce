@@ -1322,9 +1322,10 @@
       cta: 'EXPLORE NIGHTWEAR', alt: 'Luxurious bedtime styling in soft fabrics',
       imgs: ['./Collections/nightwearhero.jpg', './Categories/nightwear.jpg'],
       subs: [
-        { name: 'Ribbed Nightwear Sets', imgs: ['./Products/Nightwear/nightdress (1).jpeg', './Categories/nightwear.jpg'] }
+        { name: 'Pyjama Set', imgs: ['./assets/hero/pyjamasethero.jpg', './Products/Nightwear/nightdress (1).jpeg', './Categories/nightwear.jpg'] },
+        { name: 'Night Gowns', imgs: ['./assets/hero/nightgownhero.jpg', './Categories/nightwear.jpg'] }
         /* Payjams / Nighty / Robes subs retired with their placeholder
-           listings — Nightwear now carries a single stocked edit. */
+           listings — Nightwear now carries Pyjama Set + Night Gowns. */
       ]
     },
     {
@@ -1526,7 +1527,8 @@
     'Premium Short Cordset': ['Premium Cordset', 'Premium Cordsets', 'Premium Cord Set', 'Premium Cord Sets', 'Short Cordset'],
     'Premium Long Cordset': ['Long Sleeve Cordset', 'Long Sleeve Cordsets', 'Long Sleeve Cord Set', 'Long Sleeve Cord Sets'],
     'Maxi Dress': ['Maxi Dresses'],
-    'Ribbed Nightwear Sets': ['Ribbed Nightwear Set', 'Ribbed Nightwear'],
+    'Pyjama Set': ['Ribbed Nightwear Sets', 'Ribbed Nightwear Set', 'Ribbed Nightwear', 'Pyjama Sets'],
+    'Night Gowns': ['Night Gown', 'Nightgown', 'Nightgowns'],
     'Jersey Hijabs': ['Jersey Hijab'],
     'Chiffon Hijabs': ['Chiffon Hijab'],
     'Shimmer Hijab': ['Shimmer Hijabs'],
@@ -1717,7 +1719,11 @@
       longsleevecordset: 'Premium Long Cordset',
     },
     NIGHTWEAR: {
-      ribbednightwearsets: 'Ribbed Nightwear Sets',
+      pyjamaset: 'Pyjama Set',
+      pyjamasets: 'Pyjama Set',
+      ribbednightwearsets: 'Pyjama Set',
+      nightgown: 'Night Gowns',
+      nightgowns: 'Night Gowns',
     },
     HIJABS: {
       jerseyhijabs: 'Jersey Hijabs',
@@ -1743,7 +1749,7 @@
   };
   const ROOT_FOLDER_SUBCATEGORY = {
     CORDSETS: 'Premium Short Cordset',
-    NIGHTWEAR: 'Ribbed Nightwear Sets',
+    NIGHTWEAR: 'Pyjama Set',
     'PRAYER WEAR': 'Adult Prayer Dress',
   };
 
@@ -2621,8 +2627,8 @@
        The unsplash mock listings (Cloud Cotton Payjams AED 2699,
        Moon Petal Nighty AED 2399, Velvet Dusk Robe AED 2999) are
        pulled from the catalogue entirely; the Nightwear parent now
-       stocks only the real Ribbed Nightwear Sets edit below. */
-    /* --- RIBBED NIGHTWEAR SETS · Nightwear edit, 3 colours ---
+       stocks the real Pyjama Set edit below. */
+    /* --- PYJAMA SET · Nightwear edit, 3 colours ---
        Supplier-locked SKUs NW001-NW003, sequential name-to-file
        mapping 1:1 (never re-order the array):
          NW001 Pink Geometric Ribbed Nightwear Set <- nightdress (1).jpeg
@@ -2632,7 +2638,7 @@
        suppressed; codes, specs and full-screen zoom live in the
        detail modal). */
     {
-      name: 'Pink Geometric Ribbed Nightwear Set', price: 25, sub: 'Ribbed Nightwear Sets', flag: '',
+      name: 'Pink Geometric Ribbed Nightwear Set', price: 25, sub: 'Pyjama Set', flag: '',
       desc: 'A ribbed two-piece nightwear set in a soft pink geometric print — relaxed top and matching bottoms designed for effortless, breathable comfort.',
       fabric: 'Ribbed Fabric',
       fabricLabel: 'Material',
@@ -2641,7 +2647,7 @@
       imgs: ['./Products/Nightwear/nightdress (1).jpeg', './Categories/nightwear.jpg']
     },
     {
-      name: 'Green Maze Ribbed Nightwear Set', price: 25, sub: 'Ribbed Nightwear Sets', flag: '',
+      name: 'Green Maze Ribbed Nightwear Set', price: 25, sub: 'Pyjama Set', flag: '',
       desc: 'A ribbed two-piece nightwear set in a fresh green maze print — relaxed top and matching bottoms designed for effortless, breathable comfort.',
       fabric: 'Ribbed Fabric',
       fabricLabel: 'Material',
@@ -2650,7 +2656,7 @@
       imgs: ['./Products/Nightwear/nightdress (2).jpeg', './Categories/nightwear.jpg']
     },
     {
-      name: 'Peach Maze Ribbed Nightwear Set', price: 25, sub: 'Ribbed Nightwear Sets', flag: '',
+      name: 'Peach Maze Ribbed Nightwear Set', price: 25, sub: 'Pyjama Set', flag: '',
       desc: 'A ribbed two-piece nightwear set in a warm peach maze print — relaxed top and matching bottoms designed for effortless, breathable comfort.',
       fabric: 'Ribbed Fabric',
       fabricLabel: 'Material',
@@ -3177,7 +3183,7 @@
     'Kaftan Tops': 'FA-KT', 'Kaftan Cordset': 'FA-KC', 'Maternity Kaftan': 'FA-KN',
     'Kaftan Shirt': 'FA-KX', 'Maternity Anarkali': 'FA-AN', 'Maxi Dress': 'FA-MD',
     'Aura Cross Cut Cordset': 'FA-AU', 'Premium Short Cordset': 'FA-PC', 'Premium Long Cordset': 'FA-SL',
-    'Ribbed Nightwear Sets': 'NW',
+    'Pyjama Set': 'NW', 'Night Gowns': 'NG',
     'Jersey Hijabs': 'FA-JH', 'Chiffon Hijabs': 'FA-CH',
     'Shimmer Hijab': 'FA-SM', 'Printed Hijab': 'FA-PR',
     'Adult Prayer Dress': 'FA-PD', 'Kids Prayer Wear': 'FA-KW',
@@ -3341,7 +3347,7 @@
       'Cream Shoulder Sleeve Inner': 'SS001',
       'Pure White Shoulder Sleeve Inner': 'SS002',
       'Nude Skin Shoulder Sleeve Inner': 'SS003',
-      /* supplier-locked Ribbed Nightwear Sets series — EXACT codes
+      /* supplier-locked Pyjama Set series — EXACT codes
          NW001-NW003, sequential name-to-file mapping (nightdress
          files 1-3, never re-order the array) */
       'Pink Geometric Ribbed Nightwear Set': 'NW001',

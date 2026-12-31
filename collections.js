@@ -158,8 +158,8 @@
   /* Derive the active category's sub list from its configured order
      (kept selectable even before a sub has stocked pieces), then
      append any extra stocked subs found in the live product dataset.
-     Config order stays authoritative so Shimmer / Printed Hijab chips
-     render alongside the existing hijab edits. */
+     Config order stays authoritative so Shimmer / Printed Hijab and
+     Pyjama Set / Night Gowns chips render alongside stocked edits. */
   function subsForCategory(cat) {
     const owned = new Set();
     (FA.products || []).forEach((p) => {

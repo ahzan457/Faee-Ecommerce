@@ -1151,7 +1151,7 @@
   {
     "name": "Pink Geometric Ribbed Nightwear Set",
     "category": "nightwear",
-    "subcategory": "Ribbed Nightwear Sets",
+    "subcategory": "Pyjama Set",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -1166,7 +1166,7 @@
   {
     "name": "Green Maze Ribbed Nightwear Set",
     "category": "nightwear",
-    "subcategory": "Ribbed Nightwear Sets",
+    "subcategory": "Pyjama Set",
     "price": 25,
     "stock": 10,
     "sizes": [
@@ -1181,7 +1181,7 @@
   {
     "name": "Peach Maze Ribbed Nightwear Set",
     "category": "nightwear",
-    "subcategory": "Ribbed Nightwear Sets",
+    "subcategory": "Pyjama Set",
     "price": 25,
     "stock": 10,
     "sizes": [

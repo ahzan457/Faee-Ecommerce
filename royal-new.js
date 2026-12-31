@@ -111,6 +111,11 @@
     "Women's Prayer": 'Adult Prayer Dress',
     'Shimmer Hijabs': 'Shimmer Hijab',
     'Printed Hijabs': 'Printed Hijab',
+    'Ribbed Nightwear Sets': 'Pyjama Set',
+    'Ribbed Nightwear Set': 'Pyjama Set',
+    'Ribbed Nightwear': 'Pyjama Set',
+    'Pyjama Sets': 'Pyjama Set',
+    'Night Gown': 'Night Gowns',
   };
   const canonicalSubLabel = (value) => {
     const label = String(value || '').trim();

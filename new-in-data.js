@@ -262,7 +262,7 @@
       {
         id: 'pink-geometric-ribbed-nightwear',
         title: 'Pink Geometric Ribbed Nightwear Set',
-        category: 'Ribbed Nightwear Sets',
+        category: 'Pyjama Set',
         collection: 'nightwear',
         collectionLabel: 'Nightwear',
         sizeLabel: 'Free Size',
@@ -274,12 +274,12 @@
         isOffer: false,
         sizes: [],
         catalogName: 'Pink Geometric Ribbed Nightwear Set',
-        catalogSub: 'Ribbed Nightwear Sets'
+        catalogSub: 'Pyjama Set'
       },
       {
         id: 'green-maze-ribbed-nightwear',
         title: 'Green Maze Ribbed Nightwear Set',
-        category: 'Ribbed Nightwear Sets',
+        category: 'Pyjama Set',
         collection: 'nightwear',
         collectionLabel: 'Nightwear',
         sizeLabel: 'Free Size',
@@ -291,7 +291,7 @@
         isOffer: false,
         sizes: [],
         catalogName: 'Green Maze Ribbed Nightwear Set',
-        catalogSub: 'Ribbed Nightwear Sets'
+        catalogSub: 'Pyjama Set'
       }
     ])
   });
