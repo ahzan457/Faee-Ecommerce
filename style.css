@@ -4146,9 +4146,9 @@ body.ch-page { background: var(--ivory); }
 
 .d-card {
   min-width: 140px;
-  height: 190px;
-  min-height: 190px;
-  max-height: 190px;            /* uniform medium height, previous width kept */
+  height: 230px;
+  min-height: 230px;
+  max-height: 230px;            /* uniform taller arch height, current width kept */
   position: relative;
   display: block;
   border: 1px solid var(--d-gold);          /* thin luxury gold border */
@@ -6117,9 +6117,9 @@ body.ch-page { background: var(--ivory); }
   .d-cards-layer::-webkit-scrollbar { display: none; }
   .d-card {
     min-width: 136px;
-    height: 190px;
-    min-height: 190px;
-    max-height: 190px;
+    height: 230px;
+    min-height: 230px;
+    max-height: 230px;
     scroll-snap-align: start;
   }
   .d-heading { text-shadow: 0 3px 20px rgba(0, 0, 0, 0.55); }
